@@ -1,4 +1,6 @@
 "use client";
+import { useUser } from "@/hooks/auth/AuthProvider";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +16,7 @@ export type AbaDosWebhooks = keyof typeof ABAS;
 
 export function WebhooksClient({ abaInicial }: { abaInicial?: AbaDosWebhooks }) {
   const t = useT();
+  const tecnico = podeMexerNoTecnico(useUser());
   // Radix Tabs gera ids via useId; com SSR streamado (Next 15) os ids divergem
   // entre server e client e o React acusa hydration mismatch. Nenhuma outra
   // página do app SSRa Tabs no primeiro paint (todas montam pós-fetch) —
@@ -44,16 +47,20 @@ export function WebhooksClient({ abaInicial }: { abaInicial?: AbaDosWebhooks }) 
     );
   }
 
+  // Receber dados de fora é técnico; as automações são do dono (`lib/auth/niveis.ts`).
+  const pedida = abaInicial ? ABAS[abaInicial] : "sources";
+  const abaDeEntrada = !tecnico && (pedida === "sources" || pedida === "capturas") ? "rules" : pedida;
+
   return (
-    <Tabs defaultValue={abaInicial ? ABAS[abaInicial] : "sources"} className="flex-1">
+    <Tabs defaultValue={abaDeEntrada} className="flex-1">
       <TabsList className="h-auto flex-wrap justify-start">
-        <TabsTrigger value="sources">{t("Receber dados")}</TabsTrigger>
-        <TabsTrigger value="capturas">{t("Leads recebidos")}</TabsTrigger>
+        {tecnico && <TabsTrigger value="sources">{t("Receber dados")}</TabsTrigger>}
+        {tecnico && <TabsTrigger value="capturas">{t("Leads recebidos")}</TabsTrigger>}
         <TabsTrigger value="rules">{t("Automações")}</TabsTrigger>
         <TabsTrigger value="activity">{t("Atividade")}</TabsTrigger>
       </TabsList>
-      <TabsContent value="sources"><SourcesTab /></TabsContent>
-      <TabsContent value="capturas"><CapturasTab /></TabsContent>
+      {tecnico && <TabsContent value="sources"><SourcesTab /></TabsContent>}
+      {tecnico && <TabsContent value="capturas"><CapturasTab /></TabsContent>}
       <TabsContent value="rules"><RulesTab /></TabsContent>
       <TabsContent value="activity"><ActivityTab /></TabsContent>
     </Tabs>

@@ -1,6 +1,7 @@
 "use server";
 
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { supportWriteError } from "@/lib/impersonate/support";
 import { conferirDominioDeEnvio as conferirNoDns } from "@/lib/email/dominio-de-envio-dns";
@@ -38,7 +39,7 @@ export async function conferirDominioDeEnvio(): Promise<ResultadoDaConferenciaDo
   if (supportWriteError(user.support)) return { ok: false, error: "forbidden_role" };
   const org = await resolveActiveOrg(user);
   if (!org) return { ok: false, error: "forbidden_tenant" };
-  if (!podeAdministrarEmpresa(user, org)) return { ok: false, error: "forbidden_role" };
+  if (!(podeMexerNoTecnico(user) && podeAdministrarEmpresa(user, org))) return { ok: false, error: "forbidden_role" };
   if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };
 
   let conta;

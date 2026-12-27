@@ -25,6 +25,7 @@ import { z } from "zod";
 
 import { audit } from "@/lib/audit";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { ipDoCliente } from "@/lib/http/ip-do-cliente";
 import { supportWriteError } from "@/lib/impersonate/support";
@@ -76,7 +77,7 @@ export async function saveLojaIntegradaConnection(
   if (supportWriteError(authUser.support)) return { ok: false, error: "forbidden_role" };
   const activeOrg = await resolveActiveOrg(authUser);
   if (!activeOrg) return { ok: false, error: "forbidden_tenant" };
-  if (!podeAdministrarEmpresa(authUser, activeOrg)) {
+  if (!(podeMexerNoTecnico(authUser) && podeAdministrarEmpresa(authUser, activeOrg))) {
     return { ok: false, error: "forbidden_role" };
   }
   // Depois do papel, pelo mesmo motivo de `updateAdPlatformConnection.ts`:

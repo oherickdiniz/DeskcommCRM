@@ -19,6 +19,7 @@
  * `allow-same-origin` no sandbox refere-se à origem DO MÓDULO, que nunca é a do CRM
  * (`lib/extensions/modulos-na-tela.ts` descarta o módulo cuja origem é a do CRM).
  */
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -176,7 +177,7 @@ function QuadroDoModuloConectado({
 
   const organizationId = activeOrg?.orgId ?? "";
   const role = activeOrg?.role ?? null;
-  const platform = Boolean(user.is_platform_admin && !user.support);
+  const platform = menuDePlataforma(user);
   const modulosLigados = activeOrg?.modulos_ligados;
   const capacidadesLigadas = activeOrg?.capacidades_ligadas;
   const nomeDaMarca = (activeOrg?.marca?.nome ?? activeOrg?.name ?? "").slice(0, 80);

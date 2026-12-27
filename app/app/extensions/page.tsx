@@ -1,3 +1,4 @@
+import { exigirTela } from "@/lib/auth/exigir-tela";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Extensões" };
 
 export default async function ExtensionsPage() {
+  await exigirTela("/app/extensions");
   const user = await requireAuth();
   // As ações da instalação aqui exigem o código provado nesta sessão
   // (`regraPlatformAdmin`); quem as tem vai ao código antes, como no `/admin`.

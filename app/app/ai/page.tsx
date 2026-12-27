@@ -1,3 +1,4 @@
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import type { Metadata } from "next";
 import { NavHub } from "@/components/shell/NavHub";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -28,7 +29,7 @@ export default async function AiHubPage() {
   return (
     <NavHub
       group="ia"
-      isPlatformAdmin={user.is_platform_admin && !user.support}
+      isPlatformAdmin={menuDePlataforma(user)}
       role={activeOrg?.role ?? null}
       interfaceSettings={activeOrg?.interface_settings}
       modulosLigados={await modulosLigados(createAdminClient(), activeOrg?.orgId)}

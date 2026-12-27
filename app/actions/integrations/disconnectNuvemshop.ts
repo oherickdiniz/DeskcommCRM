@@ -14,6 +14,7 @@ import { supportWriteError } from "@/lib/impersonate/support";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { desligarNuvemshop, inventariarNuvemshop } from "@/lib/nuvemshop/webhooks-da-loja";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -30,7 +31,7 @@ export async function disconnectNuvemshop(): Promise<DisconnectResult> {
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) return { ok: false, error: "no_active_org" };
 
-  if (!podeAdministrarEmpresa(user, activeOrg)) {
+  if (!(podeMexerNoTecnico(user) && podeAdministrarEmpresa(user, activeOrg))) {
     return { ok: false, error: "forbidden" };
   }
   if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };

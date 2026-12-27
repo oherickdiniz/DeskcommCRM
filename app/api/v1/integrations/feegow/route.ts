@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     .safeParse(await req.json().catch(() => null));
   if (!entrada.success)
     return fail("validation_failed", "Confira o token da API.", 422, { requestId });
-  const auth = await requireRole("admin", { requestId });
+  const auth = await requireRole("admin", { requestId, resource: "feegow_config" });
   if (!auth.ok) return auth.response;
   const denied = await requireSupportWrite();
   if (denied) return denied;
@@ -73,7 +73,7 @@ export async function PUT(req: Request) {
   const input = entrada.safeParse(await req.json().catch(() => null));
   if (!input.success)
     return fail("validation_failed", "Confira os campos da integração.", 422, { requestId });
-  const auth = await requireRole("admin", { requestId });
+  const auth = await requireRole("admin", { requestId, resource: "feegow_config" });
   if (!auth.ok) return auth.response;
   const denied = await requireSupportWrite();
   if (denied) return denied;

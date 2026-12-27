@@ -13,6 +13,7 @@
  * mas só ganha o botão onde a tela de destino o aceita — link que morre em /403
  * ensina a não clicar. Atendente e leitor não veem: não decidem nada daqui.
  */
+import { canSee } from "@/lib/navigation/interface";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -118,7 +119,7 @@ export default async function RecursosOpcionaisPage() {
                       : traduzir(ROTULO_DO_ESTADO[estado], idioma)
                 }
                 ajustar={
-                  estado === "ligado" && porta && (dono || ROLE_RANK[activeOrg.role] >= ROLE_RANK[porta.minRole ?? "viewer"])
+                  estado === "ligado" && porta && canSee(porta, dono, activeOrg.role)
                     ? porta.href
                     : null
                 }

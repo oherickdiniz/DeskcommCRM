@@ -35,6 +35,7 @@ import {
   MENSAGEM_SENHA_PROVISORIA,
   senhaProvisoriaPendente,
 } from "@/lib/auth/senha-provisoria";
+import { minimoDoRecurso, podeMexerNoTecnico, recursoSoDaPlataforma } from "@/lib/auth/niveis";
 import { ROLE_RANK, type ActiveOrg, type AuthUser, type Role } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { STATUS_OPERANTE, ehOperante } from "@/lib/organizacao/operante";
@@ -134,7 +135,7 @@ async function orgDaAbaNoHeader(): Promise<string | null> {
  * Gate de rota: `const authz = await requireRole("manager", { requestId });`
  * `if (!authz.ok) return authz.response;`
  */
-export async function requireRole(min: Role, opts: RequireRoleOpts = {}): Promise<RoleCheck> {
+export async function requireRole(minPedido: Role, opts: RequireRoleOpts = {}): Promise<RoleCheck> {
   const {
     requestId,
     resource,
@@ -142,6 +143,9 @@ export async function requireRole(min: Role, opts: RequireRoleOpts = {}): Promis
     organizationId,
     permiteOrgSuspensa = false,
   } = opts;
+
+  // Três níveis de acesso: a rota pede um mínimo, `lib/auth/niveis.ts` pode subi-lo.
+  const min = minimoDoRecurso(resource, minPedido);
 
   const user = await loadAuthUser();
   if (!user) {
@@ -277,6 +281,24 @@ export async function requireRole(min: Role, opts: RequireRoleOpts = {}): Promis
       return { ok: true, user, org };
     }
     // `support_readonly` com `true`: sem atalho — segue para o rank do tenant.
+  }
+
+  // Configuração técnica é só do administrador da plataforma (`lib/auth/niveis.ts`).
+  if (recursoSoDaPlataforma(resource, min) && !podeMexerNoTecnico(user)) {
+    void audit({
+      action: "authz.denied",
+      actorUserId: user.id,
+      organizationId: org.orgId,
+      resourceType: resource ?? null,
+      requestId,
+      metadata: { reason: "platform_only", required_role: min },
+    });
+    return {
+      ok: false,
+      response: fail("forbidden_role", "Permissão insuficiente. Só o administrador da plataforma.", 403, {
+        requestId,
+      }),
+    };
   }
 
   // Role efetivo do banco (não do snapshot do cookie/membership em memória).

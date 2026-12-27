@@ -26,6 +26,8 @@ interface PublicEnv {
    * videochamada e o botão some do header. Ver `lib/video/jitsi.ts`.
    */
   JITSI_SERVER_URL?: string;
+  /** Ver `lib/auth/niveis-ligados.ts`. */
+  NIVEIS_DE_ACESSO?: string;
   APP_LOGO_URL?: string;
 }
 

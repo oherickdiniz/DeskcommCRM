@@ -1,4 +1,5 @@
 "use client";
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
 import { usePathname } from "next/navigation";
@@ -60,7 +61,7 @@ export function SidebarContent({
    */
   const intencao = usePrefetchPorIntencao();
   const todos = sidebarGroups(
-    user.is_platform_admin && !user.support,
+    menuDePlataforma(user),
     activeOrg?.role ?? null,
     activeOrg?.interface_settings,
     activeOrg?.modulos_ligados ?? [],

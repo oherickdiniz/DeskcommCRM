@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 
 import { audit } from "@/lib/audit";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { bufToBytea, encryptKey } from "@/lib/crypto/aes_gcm";
 import { logger } from "@/lib/logger";
@@ -56,7 +57,7 @@ async function autorizar(): Promise<Autorizado> {
   if (supportWriteError(authUser.support)) return { ok: false, falha: { ok: false, error: "forbidden_role" } };
   const activeOrg = await resolveActiveOrg(authUser);
   if (!activeOrg) return { ok: false, falha: { ok: false, error: "forbidden_tenant" } };
-  if (!podeAdministrarEmpresa(authUser, activeOrg)) {
+  if (!(podeMexerNoTecnico(authUser) && podeAdministrarEmpresa(authUser, activeOrg))) {
     return { ok: false, falha: { ok: false, error: "forbidden_role" } };
   }
   // DEPOIS do papel: quem nem tem o papel recebe `forbidden_role`; quem tem, é

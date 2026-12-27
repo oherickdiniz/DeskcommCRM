@@ -26,6 +26,7 @@
  * DESLIGAR segue livre mesmo com o módulo fora da instalação, para nenhuma
  * empresa ficar presa com a chave ligada; LIGAR exige a instalação.
  */
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -76,7 +77,7 @@ export async function definirModuloDaEmpresa(
   if (supportWriteError(user.support)) return { ok: false, error: "forbidden_role" };
   const org = await resolveActiveOrg(user);
   if (!org) return { ok: false, error: "forbidden_tenant" };
-  if (ROLE_RANK[org.role] < ROLE_RANK.admin) return { ok: false, error: "forbidden_role" };
+  if (!podeMexerNoTecnico(user) || ROLE_RANK[org.role] < ROLE_RANK.admin) return { ok: false, error: "forbidden_role" };
   if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };
 
   const { chave, modulo } = MODULO_DA_CAPACIDADE_DA_EMPRESA[lido.data.capacidade];

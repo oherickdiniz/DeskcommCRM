@@ -1,4 +1,5 @@
 "use client";
+import { papeisOferecidos } from "@/lib/auth/niveis";
 import { InterfaceEditor } from "@/components/team/InterfaceEditor";
 import {
   INTERFACE_COMPLETA,
@@ -93,7 +94,7 @@ export function InviteForm() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {ROLES.map((r) => (
+              {papeisOferecidos(ROLES).map((r) => (
                 <SelectItem key={r} value={r}>
                   {t(rotuloDoPapel(r))}
                 </SelectItem>

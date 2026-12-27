@@ -1,3 +1,4 @@
+import { tresNiveisLigados } from "@/lib/auth/niveis-ligados";
 import type { InterfaceSettings } from "@/lib/navigation/interface";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import type { ModuloOpcional } from "@/lib/instalacao/modulos";
@@ -85,10 +86,10 @@ export const PAPEIS_HUMANOS: ReadonlyArray<Role> = ["viewer", "agent", "manager"
 /** Rótulo pt-BR para quem configura. `ai_operator` nunca aparece em seletor de time. */
 export const ROTULO_DO_PAPEL: Record<Role, string> = {
   viewer: "Somente leitura",
-  agent: "Atendente",
+  agent: tresNiveisLigados() ? "Secretária" : "Atendente",
   ai_operator: "Assistente com autonomia de operação",
   manager: "Gerente",
-  admin: "Administrador",
+  admin: tresNiveisLigados() ? "Dono" : "Administrador",
 };
 
 /**

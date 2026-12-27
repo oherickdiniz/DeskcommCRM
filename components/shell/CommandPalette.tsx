@@ -1,4 +1,5 @@
 "use client";
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import { useMemo } from "react";
 
 import { useAuth } from "@/hooks/auth/AuthProvider";
@@ -65,10 +66,11 @@ export function CommandPalette({
   const t = useT();
   const { user, activeOrg } = useAuth();
 
+  const daPlataforma = menuDePlataforma(user);
   const visiveis = useMemo(
     () =>
       searchable(
-        user.is_platform_admin && !user.support,
+        daPlataforma,
         activeOrg?.role ?? null,
         activeOrg?.interface_settings,
         activeOrg?.modulos_ligados ?? [],
@@ -76,8 +78,7 @@ export function CommandPalette({
         activeOrg?.modulos_conectados ?? [],
       ),
     [
-      user.is_platform_admin,
-      user.support,
+      daPlataforma,
       activeOrg?.role,
       activeOrg?.interface_settings,
       activeOrg?.modulos_ligados,

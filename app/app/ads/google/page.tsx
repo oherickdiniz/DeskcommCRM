@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { primeiroInstanteDoDia } from "@/lib/agenda/google/tempo";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -77,7 +78,7 @@ export default async function GoogleAdsPage({ searchParams }: {
     {!erro && params.ok === "1" && contaDoRetorno?.propria &&
       <p role="status" className="mb-3 text-sm text-text">{t("Conta de leitura conectada.")}</p>}
     {lista.ok ? <MidiaGoogleAds hoje={hoje} atribuicao={atribuicao} contas={lista.contas} contaInicial={contaDoRetorno?.customerId}
-      carregar={carregarMidiaGoogle} podeGerenciar={podeAdministrarEmpresa(user, org)} remover={removerContaMidiaGoogle} />
+      carregar={carregarMidiaGoogle} podeGerenciar={(podeMexerNoTecnico(user) && podeAdministrarEmpresa(user, org))} remover={removerContaMidiaGoogle} />
       : <p role="alert">{t(lista.detalhe)}</p>}
   </>;
   return <VisoesGoogleAds crm={crm} midia={midia} inicial={midiaAberta ? "midia" : "crm"} />;

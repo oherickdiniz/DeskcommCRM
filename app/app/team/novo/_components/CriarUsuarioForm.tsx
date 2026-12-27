@@ -1,5 +1,6 @@
 "use client";
 
+import { papeisOferecidos } from "@/lib/auth/niveis";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -101,7 +102,7 @@ export function CriarUsuarioForm() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {ROLES.map((r) => (
+              {papeisOferecidos(ROLES).map((r) => (
                 <SelectItem key={r} value={r}>
                   {t(rotuloDoPapel(r))}
                 </SelectItem>

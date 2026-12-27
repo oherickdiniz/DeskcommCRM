@@ -1,6 +1,7 @@
 /** Apresentação por vínculo. Nunca é autorização de página, API ou ação. */
 import { z } from "zod";
 import { ROLE_RANK, type Role } from "@/lib/auth/types";
+import { minimoDaTela, telaSoDaPlataforma } from "@/lib/auth/niveis";
 import type { ModuloOpcional } from "@/lib/instalacao/modulos";
 import type { CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
 import { NAV_CATALOG, type NavMetadata, type NavDestinationId } from "./catalogo";
@@ -139,7 +140,9 @@ export function canSee(
   platform: boolean,
   role: Role | null,
 ): boolean {
-  return platform || (!!role && ROLE_RANK[role] >= ROLE_RANK[d.minRole ?? "viewer"]);
+  if (platform) return true;
+  if (telaSoDaPlataforma(d.href)) return false;
+  return !!role && ROLE_RANK[role] >= ROLE_RANK[minimoDaTela(d.href, d.minRole)];
 }
 /**
  * `modulos` são os módulos opcionais LIGADOS na instalação. Ausente = não filtra
