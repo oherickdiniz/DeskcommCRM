@@ -1,0 +1,16 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Um cliente ligou e não pode mais vir no horário marcado. Vamos resolver.": "p1-1.mp3",
+    "Ache o compromisso na lista. O Roberto quer mudar o dia da sessão.": "p1-2.mp3",
+    "Clique em Remarcar.": "p1-pedido.mp3",
+    "Abre o mesmo calendário de marcar. É só escolher o novo dia, o horário, e confirmar.": "p2-1.mp3",
+    "O cliente, o tipo de atendimento e quem atende continuam os mesmos.": "p2-2.mp3",
+    "Agora outro caso. A Camila não vai poder vir e quer desmarcar.": "p3-1.mp3",
+    "Clique em Cancelar.": "p3-pedido.mp3",
+    "Escreva o motivo. Ele é obrigatório, e ajuda a equipe a entender o que aconteceu.": "p4-1.mp3",
+    "Clicou sem querer? O botão Voltar fecha sem cancelar nada.": "p4-2.mp3",
+    "Clique em Cancelar agendamento.": "p4-pedido.mp3",
+    "Muito bem! Remarcar e cancelar do jeito certo libera o horário para outro cliente.": "fim.mp3"
+  }
+}

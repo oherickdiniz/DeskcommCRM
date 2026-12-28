@@ -1,0 +1,26 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Nem todo atendimento termina com você. Nesta aula você vai ver três saídas para uma conversa.": "p1-1.mp3",
+    "A primeira é passar para um colega, com o botão Transferir.": "p1-2.mp3",
+    "Clique em Transferir.": "p1-pedido.mp3",
+    "Escolha quem vai continuar o atendimento.": "p2-1.mp3",
+    "E conte o motivo. Assim o colega já começa sabendo do assunto.": "p2-2.mp3",
+    "Ao confirmar, a conversa passa na hora. Desta vez, vamos ficar com ela.": "p2-3.mp3",
+    "A segunda saída é o lembrete. Use quando você está esperando o cliente responder.": "p3-1.mp3",
+    "Ele fica aqui, nos três pontinhos.": "p3-2.mp3",
+    "Clique nos três pontinhos.": "p3-pedido.mp3",
+    "Aqui ficam as ações que você usa menos.": "p4-1.mp3",
+    "Clique em Lembrar.": "p4-pedido.mp3",
+    "Escolha o prazo. Se o cliente não responder até lá, a conversa volta sozinha para a sua atenção.": "p5-1.mp3",
+    "Clique na opção Em 1 hora.": "p5-pedido.mp3",
+    "Lembrete criado.": "p6-1.mp3",
+    "A terceira saída é encerrar. Quando o assunto terminou, use o botão Fechar.": "p6-2.mp3",
+    "Clique em Fechar.": "p6-pedido.mp3",
+    "O sistema pede para você confirmar. Pode ficar tranquilo, porque a conversa não é apagada.": "p7-1.mp3",
+    "Clique em Fechar para confirmar.": "p7-pedido.mp3",
+    "Atendimento encerrado. Se o cliente escrever de novo, a conversa reabre sozinha.": "p8-1.mp3",
+    "E se precisar voltar antes disso, use o botão Reabrir.": "p8-2.mp3",
+    "Muito bem! Agora você sabe passar, lembrar e encerrar. Assim nenhum cliente fica esquecido.": "fim.mp3"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Às vezes você precisa combinar algo com um colega sobre um cliente. Para isso existe a nota interna.": "p1-1.mp3",
+    "Ela fica no meio da conversa, em amarelo. Só a equipe vê. O cliente nunca recebe.": "p1-2.mp3",
+    "Para escrever uma nota, use este botão, acima do campo de mensagem.": "p1-3.mp3",
+    "Clique em Nota interna.": "p1-pedido.mp3",
+    "O botão ficou colorido. Agora o que você escrever é um recado para a equipe.": "p2-1.mp3",
+    "Confira sempre antes de escrever. Em Responder, a mensagem vai para o cliente.": "p2-2.mp3",
+    "Clique no campo para escrever o recado.": "p2-pedido.mp3",
+    "Quer avisar alguém? Digite o sinal de arroba, e aparece a lista da equipe.": "p3-1.mp3",
+    "Clique em Carlos Mendes.": "p3-pedido.mp3",
+    "O nome do Carlos entrou no texto. Ele vai receber um aviso quando você salvar.": "p4-1.mp3",
+    "Clique no aviãozinho para salvar a nota.": "p4-pedido.mp3",
+    "Seu recado está na conversa, com o seu nome e a hora.": "p5-1.mp3",
+    "Para voltar a falar com o cliente, clique em Responder antes de escrever.": "p5-2.mp3",
+    "Para terminar, clique em Responder.": "p5-pedido.mp3",
+    "Muito bem! Com a nota interna, a equipe combina tudo ali mesmo, e o cliente não vê nada.": "fim.mp3"
+  }
+}

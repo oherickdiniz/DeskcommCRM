@@ -16,20 +16,28 @@ import medidasDeAssumir from "./aulas/assumir-e-responder.medidas.json";
 import vozesDeAssumir from "./aulas/assumir-e-responder.vozes.json";
 import contato from "./aulas/achar-e-cadastrar-contato.json";
 import medidasDeContato from "./aulas/achar-e-cadastrar-contato.medidas.json";
+import vozesDeContato from "./aulas/achar-e-cadastrar-contato.vozes.json";
 import achar from "./aulas/achar-uma-conversa.json";
 import medidasDeAchar from "./aulas/achar-uma-conversa.medidas.json";
+import vozesDeAchar from "./aulas/achar-uma-conversa.vozes.json";
 import ficha from "./aulas/ficha-do-cliente.json";
 import medidasDeFicha from "./aulas/ficha-do-cliente.medidas.json";
+import vozesDeFicha from "./aulas/ficha-do-cliente.vozes.json";
 import marcar from "./aulas/marcar-um-horario.json";
 import medidasDeMarcar from "./aulas/marcar-um-horario.medidas.json";
+import vozesDeMarcar from "./aulas/marcar-um-horario.vozes.json";
 import encerrar from "./aulas/passar-e-encerrar.json";
 import medidasDeEncerrar from "./aulas/passar-e-encerrar.medidas.json";
+import vozesDeEncerrar from "./aulas/passar-e-encerrar.vozes.json";
 import recado from "./aulas/recado-para-a-equipe.json";
 import medidasDeRecado from "./aulas/recado-para-a-equipe.medidas.json";
+import vozesDeRecado from "./aulas/recado-para-a-equipe.vozes.json";
 import remarcar from "./aulas/remarcar-e-cancelar.json";
 import medidasDeRemarcar from "./aulas/remarcar-e-cancelar.medidas.json";
+import vozesDeRemarcar from "./aulas/remarcar-e-cancelar.vozes.json";
 import tarefas from "./aulas/suas-tarefas.json";
 import medidasDeTarefas from "./aulas/suas-tarefas.medidas.json";
+import vozesDeTarefas from "./aulas/suas-tarefas.vozes.json";
 import type { Caixa, Tamanho } from "./camera";
 import { Medidas, Roteiro, Vozes } from "./roteiro";
 import { tempoDeLeitura } from "./narracao";
@@ -104,14 +112,14 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown, vozesCrua
 
 export const AULAS: readonly Aula[] = [
   montarAula(assumir, medidasDeAssumir, vozesDeAssumir),
-  montarAula(achar, medidasDeAchar),
-  montarAula(ficha, medidasDeFicha),
-  montarAula(recado, medidasDeRecado),
-  montarAula(encerrar, medidasDeEncerrar),
-  montarAula(contato, medidasDeContato),
-  montarAula(marcar, medidasDeMarcar),
-  montarAula(remarcar, medidasDeRemarcar),
-  montarAula(tarefas, medidasDeTarefas),
+  montarAula(achar, medidasDeAchar, vozesDeAchar),
+  montarAula(ficha, medidasDeFicha, vozesDeFicha),
+  montarAula(recado, medidasDeRecado, vozesDeRecado),
+  montarAula(encerrar, medidasDeEncerrar, vozesDeEncerrar),
+  montarAula(contato, medidasDeContato, vozesDeContato),
+  montarAula(marcar, medidasDeMarcar, vozesDeMarcar),
+  montarAula(remarcar, medidasDeRemarcar, vozesDeRemarcar),
+  montarAula(tarefas, medidasDeTarefas, vozesDeTarefas),
 ];
 
 const ALCANCE: Record<Trilha, readonly Trilha[]> = {
