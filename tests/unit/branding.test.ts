@@ -1134,6 +1134,11 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "endpoint da API do Mercado Pago (`lib/cobranca/provedores/mercadopago.ts`): Pix e cartão em 1x com que o DONO da instalação cobra as empresas dele, com o Access Token da conta DELE. Destino do request, não marca.",
   },
+  "sdk.mercadopago.com": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "script oficial do Mercado Pago (`lib/cobranca/mercadopago-js.ts`), carregado só ao abrir o formulário do cartão na página de pagamento: é ele que põe número, validade e CVV em campos do próprio Mercado Pago. O provedor não permite hospedar cópia.",
+  },
   "www.tiendanube.com": {
     categoria: "FORNECEDOR",
     motivo:

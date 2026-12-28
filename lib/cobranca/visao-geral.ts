@@ -183,7 +183,7 @@ export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
       comoFazer: asaas
         ? "Quando a compra de teste der certo, cole em Conexão a chave de produção do Asaas (começa com $aact_prod_). Até lá, clientes reais NÃO conseguem pagar."
         : mercadoPago
-          ? "Quando a compra de teste der certo, escolha Produção em Conexão e cole o Access Token de produção. Até lá, clientes reais NÃO conseguem pagar."
+          ? "Quando a compra de teste der certo, escolha Produção em Conexão e cole as duas chaves de produção. Até lá, clientes reais NÃO conseguem pagar."
         : "Quando a compra de teste der certo, cole em Conexão a chave de produção (sk_live_ ou rk_live_). Até lá, clientes reais NÃO conseguem pagar.",
       href: "/admin/cobranca?aba=conexao",
     },

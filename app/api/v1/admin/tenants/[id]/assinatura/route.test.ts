@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({
   audit: vi.fn(),
   ligada: true,
   banco: undefined as unknown as BancoFalso,
-  adaptador: { trocarPlano: vi.fn(), lerSituacao: vi.fn() },
+  adaptador: { trocarPlano: vi.fn(), lerSituacao: vi.fn(), cancelarNoFim: vi.fn() },
 }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: async () => null }));
 vi.mock("@/lib/auth/server", () => ({ mfaEmDivida: async () => false, loadAuthUser: async () => null }));
@@ -254,6 +254,16 @@ describe("DELETE — tornar isenta (PR 2: sem lerSituacao)", () => {
     m.org = { id: TENANT, status: "suspended", suspended_kind: "cobranca" };
     expect((await (await DELETE(pedido("DELETE"), ctx())).json()).data).toEqual({ changed: true, reativada: true });
     expect(filtros(escritas()[0]!)).toEqual([["eq", "organization_id", TENANT], ["eq", "provedor", "stripe"], ["eq", "provedor_cliente_id", "cus_1"]]);
+  });
+  it("⭐ Mercado Pago com cartão automático: encerra a cobrança ANTES de apagar; se não encerra, nada é apagado", async () => {
+    m.assinatura = { ...m.assinatura, provedor: "mercadopago", provedor_cliente_id: "org:x", provedor_assinatura_id: "mp.x" };
+    h.adaptador.cancelarNoFim.mockRejectedValueOnce(new ErroDoProvedor(503, "provedor_fora", true));
+    expect((await DELETE(pedido("DELETE"), ctx())).status).toBe(503);
+    expect(escritas()).toEqual([]);
+    h.adaptador.cancelarNoFim.mockResolvedValueOnce(undefined);
+    expect((await DELETE(pedido("DELETE"), ctx())).status).toBe(200);
+    expect(h.adaptador.cancelarNoFim).toHaveBeenLastCalledWith("mp.x");
+    expect(escritas()).toHaveLength(1);
   });
   it("leitura do provedor que falha: 503 e nada apagado", async () => {
     m.assinatura = { ...m.assinatura, provedor: "stripe", provedor_cliente_id: "cus_1" };

@@ -158,11 +158,11 @@ export async function DELETE(_req: NextRequest, rota: Rota) {
 
   const { data: lida, error: erroDeLeitura } = await admin
     .from("cobranca_assinaturas")
-    .select("plano_id, provedor, provedor_cliente_id")
+    .select("plano_id, provedor, provedor_cliente_id, provedor_assinatura_id")
     .eq("organization_id", tenantId)
     .maybeSingle();
   if (erroDeLeitura) return fail("internal_error", "Não foi possível ler a assinatura", 500, { requestId });
-  const linha = lida as { plano_id: string; provedor: ProvedorDeCobranca | null; provedor_cliente_id: string | null } | null;
+  const linha = lida as { plano_id: string; provedor: ProvedorDeCobranca | null; provedor_cliente_id: string | null; provedor_assinatura_id: string | null } | null;
 
   let apagada: { plano_id: string } | null = null;
   if (linha) {
@@ -171,6 +171,11 @@ export async function DELETE(_req: NextRequest, rota: Rota) {
     if (linha.provedor && linha.provedor_cliente_id) {
       let vivas: number;
       try {
+        // No Mercado Pago a assinatura é esta linha: não há "lá" onde cancelar. O que
+        // continuaria cobrando é o cartão automático, e isentar o encerra antes de apagar.
+        if (linha.provedor === "mercadopago" && linha.provedor_assinatura_id) {
+          await adaptador(linha.provedor).cancelarNoFim(linha.provedor_assinatura_id);
+        }
         vivas = (await adaptador(linha.provedor).lerSituacao({ clienteRef: linha.provedor_cliente_id, organizacao: tenantId })).assinaturasVivas;
       } catch (e) {
         logger.warn("cobranca.isencao_sem_leitura", { organization_id: tenantId, erro: e instanceof Error ? e.message : "desconhecido" });

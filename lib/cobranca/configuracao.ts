@@ -52,6 +52,11 @@ export async function chaveDoProvedor(id: ProvedorDeCobranca): Promise<string | 
   return doBanco(await valorDaInstalacao("ASAAS_API_KEY"));
 }
 
+/** A Public Key do Mercado Pago: vai ao navegador de quem paga, para o cartão ser digitado nos campos do provedor. */
+export async function chavePublicaDoMercadoPago(): Promise<string | null> {
+  return doBanco(await valorDaInstalacao("MERCADOPAGO_PUBLIC_KEY"));
+}
+
 /** O segredo com que o aviso do provedor é conferido: o `whsec_` da Stripe, o token do Asaas. */
 export async function segredoDoWebhook(id: ProvedorDeCobranca): Promise<string | null> {
   if (id === "stripe") return doBanco(await valorDaInstalacao("STRIPE_WEBHOOK_SECRET"));

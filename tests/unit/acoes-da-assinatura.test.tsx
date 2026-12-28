@@ -302,7 +302,7 @@ describe("Asaas no Plano e cobrança (PR 3b)", () => {
   });
 });
 
-describe("Mercado Pago: paga por link, sem débito automático", () => {
+describe("Mercado Pago: Pix pelo link, cartão cobrado sozinho", () => {
   it("⭐ assinar mostra o link numa aba nova, fica na tela com o Já paguei, e não pede CPF", async () => {
     h.post.mockResolvedValue({ data: { url: "https://crm.example.com/cobranca/pagar/x" } });
     render(<AcoesDaAssinatura {...acoes({ provedor: "mercadopago", estado: "trial", temProvedor: false, assinaturasVivas: 0 })} />);
@@ -311,7 +311,7 @@ describe("Mercado Pago: paga por link, sem débito automático", () => {
     expect((await screen.findByRole("link", { name: "Ir para o pagamento" })).getAttribute("href")).toBe("https://crm.example.com/cobranca/pagar/x");
     expect(h.abrir).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Já paguei" })).toBeTruthy();
-    expect(screen.getByText(/A cobrança não é automática/)).toBeTruthy();
+    expect(screen.getByText(/No Pix, você paga cada período por este link; no cartão, a cobrança sai sozinha/)).toBeTruthy();
   });
 
   it("⭐ 'Já paguei' no teste, sem pagamento: não promete cobrança automática", async () => {
@@ -321,7 +321,14 @@ describe("Mercado Pago: paga por link, sem débito automático", () => {
     expect(await screen.findByText(/Ainda não identificamos o pagamento/)).toBeTruthy();
   });
 
-  it("em dia com link: adiantar, sem portal para gerenciar", () => {
+  it("⭐ em dia sem link (cartão cobrando): gerenciar leva à página onde se troca ou para o cartão", async () => {
+    h.post.mockResolvedValue({ data: { url: "https://crm.example.com/cobranca/pagar/x" } });
+    render(<AcoesDaAssinatura {...acoes({ provedor: "mercadopago", linkDePagamento: null })} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Gerenciar pagamento" }));
+    await waitFor(() => expect(h.abrir).toHaveBeenCalledWith("https://crm.example.com/cobranca/pagar/x"));
+  });
+
+  it("em dia com link: adiantar, sem outro botão para a mesma página", () => {
     render(<AcoesDaAssinatura {...acoes({ provedor: "mercadopago", linkDePagamento: "https://crm.example.com/cobranca/pagar/x" })} />);
     expect(screen.getByRole("link", { name: "Adiantar a próxima mensalidade" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Gerenciar pagamento" })).toBeNull();

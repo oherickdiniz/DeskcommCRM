@@ -10,7 +10,7 @@ import { LIMITE_DA_RECONCILIACAO, rodadaDaCobranca } from "./rodada";
 
 interface Mundo {
   reconciliaveis: Array<{ organization_id: string; relida_em: string | null; precisa_reler: boolean }>;
-  todas: string[];
+  todas: Array<string | { organization_id: string; estado: string; provedor_assinatura_id: string }>;
   planos: Array<{ id: string; teto_ia_usd_cents: number }>;
   assinaturasDePlano: Array<{ organization_id: string; plano_id: string }>;
   orgs: Array<{ id: string; status: string; locale: string | null }>;
@@ -23,7 +23,7 @@ function responder(c: Cadeia): Resposta {
   if (c.tabela === "cobranca_planos") return { data: m.planos };
   if (c.tabela === "organizations") return { data: m.orgs };
   if (valorDoFiltro(c, "in", "plano_id") !== undefined) return { data: m.assinaturasDePlano };
-  return { data: m.todas.map((organization_id) => ({ organization_id })) };
+  return { data: m.todas.map((x) => (typeof x === "string" ? { organization_id: x } : x)) };
 }
 function rpc(nome: string, args: Record<string, unknown>): Resposta {
   if (nome === "fn_cobranca_reconciliaveis") return { data: m.reconciliaveis };
@@ -55,6 +55,18 @@ describe("rodadaDaCobranca", () => {
     expect(orgsSincronizadas()[1]).toBe("lida-0");
     expect(orgsSincronizadas()).not.toContain("fresca");
     expect(r.relidas).toBe(50);
+  });
+
+  it("⭐ quem deve e cadastrou o cartão automático é relido toda hora; quem está em dia, não", async () => {
+    const ref = "mp.mabc1234.1.mes.20270110.20270210.10.r2c938084abcd-1";
+    m.todas = [
+      { organization_id: "deve", estado: "em_atraso", provedor_assinatura_id: ref },
+      { organization_id: "em-dia", estado: "ativa", provedor_assinatura_id: ref },
+      { organization_id: "deve-no-pix", estado: "em_atraso", provedor_assinatura_id: "mp.mabc1234.0.mes.0.0.0" },
+    ];
+    await rodar();
+    expect(orgsSincronizadas()).toEqual(["deve"]);
+    expect(h.aplicarRegua.mock.calls.map((c) => c[1])).toEqual(["em-dia", "deve-no-pix"]);
   });
 
   it("⭐ leitura que falha na reconciliação não deixa a régua rodar para essa empresa", async () => {

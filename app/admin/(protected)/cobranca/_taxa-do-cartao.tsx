@@ -53,7 +53,7 @@ export function TaxaDoCartao({ percentual }: { percentual: number }) {
           className="w-28"
         />
         <p id="taxa-do-cartao-ajuda" className="text-xs text-muted-foreground">
-          {t("De 0 a {n}%. O preço do plano é o do Pix; no cartão, em 1x, entra este acréscimo. Vale para os próximos pagamentos.").replace("{n}", String(TAXA_DO_CARTAO_MAXIMA))}
+          {t("De 0 a {n}%. O preço do plano é o do Pix; no cartão entra este acréscimo. Quem já tem o cartão cadastrado continua no valor que aceitou, até trocar de cartão ou de plano.").replace("{n}", String(TAXA_DO_CARTAO_MAXIMA))}
         </p>
       </div>
       <p className="text-sm" aria-live="polite">

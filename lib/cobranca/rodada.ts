@@ -18,6 +18,7 @@ import type { AcaoDaRegua } from "@/lib/cobranca/regua";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { normalizarIdioma, type Idioma } from "@/lib/i18n/idiomas";
 import { logger } from "@/lib/logger";
+import { esperaCobrancaNoCartao } from "@/lib/cobranca/provedores/mercadopago";
 import { ehOperante } from "@/lib/organizacao/operante";
 
 import { aplicarRegua, sincronizar, type DependenciasDaCobranca } from "./sincronizar";
@@ -90,26 +91,38 @@ export async function rodadaDaCobranca(admin: SupabaseClient, deps: Dependencias
     }
   }
 
-  const todas: Array<{ organization_id: string }> = [];
+  type Resumida = { organization_id: string; estado: string; provedor_assinatura_id: string | null };
+  const todas: Resumida[] = [];
   let inicio = 0;
   for (let pagina = 0; pagina < 100; pagina++) {
     const { data: lote, error: erroDoLote } = await admin
       .from("cobranca_assinaturas")
-      .select("organization_id")
+      .select("organization_id, estado, provedor_assinatura_id")
       .not("organization_id", "is", null)
       // range sem ordem total não é paginação: o Postgres não garante a mesma ordem entre duas leituras
       .order("organization_id", { ascending: true })
       .range(inicio, inicio + PAGE_SIZE - 1);
     if (erroDoLote) throw new Error(`cobranca: assinaturas ilegíveis (${erroDoLote.code ?? "sem_codigo"})`);
-    const linhasDoLote = (lote ?? []) as Array<{ organization_id: string }>;
+    const linhasDoLote = (lote ?? []) as Resumida[];
     if (linhasDoLote.length === 0) break;
     todas.push(...linhasDoLote);
     inicio += linhasDoLote.length;
     if (linhasDoLote.length < PAGE_SIZE) break;
   }
-  for (const { organization_id: org } of todas) {
+  for (const { organization_id: org, estado, provedor_assinatura_id: ref } of todas) {
     if (jaVistas.has(org)) continue;
     try {
+      // O cartão automático do Mercado Pago não avisa: quem deve e cadastrou o cartão
+      // voltaria só na releitura de 6 horas. Aqui, volta na hora seguinte à cobrança.
+      if (estado === "em_atraso" && esperaCobrancaNoCartao(ref)) {
+        const r = await sincronizar(admin, org, deps);
+        if (r.tipo === "falhou") resumo.falhas += 1;
+        if (r.tipo === "aplicada") {
+          resumo.relidas += 1;
+          contar(r.acao);
+        }
+        continue;
+      }
       contar(await aplicarRegua(admin, org, deps));
     } catch (e) {
       falhou(org, e);

@@ -1506,6 +1506,9 @@ export const AUDIT_ACTIONS = [
   "cobranca.org_reativada",
   "cobranca.rodada",
   "cobranca.regua_salva",
+  // A cobrança automática no cartão (Mercado Pago) parou pela página de pagamento, a
+  // pedido ou por outra escolha (metadata.motivo). Público: sem ator, quem age é o link.
+  "cobranca.cartao_automatico_parado",
   // A taxa do cartão do Mercado Pago (metadata: de, para, em %).
   "cobranca.taxa_do_cartao_salva",
   // #2609, a conferência da releitura: o preço da assinatura NO PROVEDOR
