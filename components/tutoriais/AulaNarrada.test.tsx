@@ -90,3 +90,24 @@ it("sem voz em português, avisa que segue pelas legendas", () => {
   fireEvent.click(botao("Com voz"));
   expect(screen.queryByText(/não tem voz em português/)).toBeNull();
 });
+
+it("com a narração gravada, toca o áudio de cada fala e só ele; desligar a voz cala", () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue();
+  const gravada = structuredClone(aula);
+  gravada.passos[0]!.falas.forEach((f, i) => (f.audio = `/voz/${i}.mp3`));
+  render(<AulaNarrada aula={gravada} />);
+  fireEvent.click(botao("Começar a aula"));
+  const som = play.mock.contexts[0] as HTMLAudioElement;
+  expect(som.src).toMatch(/\/voz\/0\.mp3$/);
+  expect(screen.queryByText(/não tem voz em português/)).toBeNull();
+  act(() => som.onended!(new Event("ended")));
+  expect(legenda()).toBe("Segunda fala.");
+  expect(som.src).toMatch(/\/voz\/1\.mp3$/);
+  pause.mockClear();
+  fireEvent.click(botao("Com voz"));
+  expect(pause).toHaveBeenCalled();
+  expect(play).toHaveBeenCalledTimes(2);
+  passar();
+  expect(legenda()).toBe("Clique no botão.");
+});

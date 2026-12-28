@@ -1,0 +1,26 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Olá! Nesta aula você vai aprender a pegar um cliente que a IA passou para a equipe, e a responder.": "p1-1.mp3",
+    "Suas conversas ficam à esquerda. A aba Fila mostra quem está esperando por uma pessoa.": "p1-2.mp3",
+    "A Mariana está esperando. O número na conversa dela mostra as mensagens que ninguém leu ainda.": "p1-3.mp3",
+    "Agora é com você: clique na conversa da Mariana.": "p1-pedido.mp3",
+    "Quando a IA passa um cliente para a equipe, ela deixa este resumo.": "p2-1.mp3",
+    "Aqui você vê o motivo, sem precisar ler a conversa inteira.": "p2-2.mp3",
+    "Para cuidar da Mariana, use o botão Assumir e responder.": "p2-3.mp3",
+    "Clique em Assumir e responder.": "p2-pedido.mp3",
+    "Pronto, a conversa é sua. Seu nome aparece aqui, e a equipe sabe quem está cuidando dela.": "p3-1.mp3",
+    "A IA continua parada nesta conversa. Agora só você responde.": "p3-2.mp3",
+    "Ela saiu da Fila e foi para a aba Minhas. É ali que ficam os clientes que estão com você.": "p3-3.mp3",
+    "Para responder, clique no campo de mensagem.": "p3-pedido.mp3",
+    "Escreva sua resposta aqui. Cuidado: a tecla Enter já envia. Para pular uma linha, aperte Shift e Enter.": "p4-1.mp3",
+    "Está sem ideia? A estrelinha pede uma sugestão para a IA. Nada é enviado sem você aprovar.": "p4-2.mp3",
+    "Estes botões são as respostas rápidas: textos prontos para as perguntas que mais chegam.": "p5-1.mp3",
+    "A Mariana quer falar com a nutricionista, então já existe um texto para isso.": "p5-2.mp3",
+    "Clique em Horários da nutricionista.": "p5-pedido.mp3",
+    "O texto entrou no campo, já com o nome da Mariana. Ele ainda não foi enviado.": "p6-1.mp3",
+    "Leia, mude o que quiser e, quando estiver bom, use o botão Enviar.": "p6-2.mp3",
+    "Para terminar, clique em Enviar.": "p6-pedido.mp3",
+    "Muito bem! Agora você já sabe assumir um cliente e responder. Quando quiser, faça igual no seu Inbox.": "fim.mp3"
+  }
+}

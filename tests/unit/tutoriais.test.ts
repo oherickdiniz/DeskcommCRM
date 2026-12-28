@@ -1,15 +1,16 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import roteiro from "@/lib/tutoriais/aulas/assumir-e-responder.json";
 import medidas from "@/lib/tutoriais/aulas/assumir-e-responder.medidas.json";
+import vozes from "@/lib/tutoriais/aulas/assumir-e-responder.vozes.json";
 import type { AuthUser } from "@/lib/auth/types";
 import { NAV_CATALOG } from "@/lib/navigation/catalogo";
 import { enquadrar, noPalco } from "@/lib/tutoriais/camera";
 import { AULAS, aulaPara, guiasDe, montarAula, trilhasDe, type Aula } from "@/lib/tutoriais/catalogo";
-import { escolherVoz, falar, tempoDeLeitura } from "@/lib/tutoriais/narracao";
+import { escolherVoz, falar, tempoDeLeitura, tocar } from "@/lib/tutoriais/narracao";
 
 const pessoa = (plataforma: boolean) =>
   ({
@@ -45,6 +46,24 @@ describe("as aulas publicadas", () => {
   it.each(AULAS)("$id: toda foto existe e a saída leva a uma tela do menu", (aula) => {
     for (const p of aula.passos) expect(existsSync(path.join("public", p.foto)), p.foto).toBe(true);
     expect(NAV_CATALOG.map((d) => d.href as string)).toContain(aula.abrir.href);
+  });
+
+  it.each(AULAS)("$id: toda gravação existe, e nenhuma sobra", (aula) => {
+    const usados = [
+      ...aula.passos.flatMap((p) => [...p.falas.map((f) => f.audio), p.clique?.audio]),
+      aula.audioDoFim,
+    ].filter((a) => a !== undefined);
+    if (usados.length === 0) return; // aula sem gravação: voz do navegador
+    for (const a of usados) expect(existsSync(path.join("public", a)), a).toBe(true);
+    const naPasta = readdirSync(path.join("public/tutoriais", aula.id, "voz"));
+    expect(naPasta.sort()).toEqual(usados.map((a) => path.posix.basename(a)).sort());
+  });
+
+  it("frase mudada sem regravar é recusada; sem gravação nenhuma, vale a voz do navegador", () => {
+    const outra = structuredClone(roteiro);
+    outra.passos[1]!.falas[0]!.texto = "Frase nova.";
+    expect(() => montarAula(outra, medidas, vozes)).toThrow(/grave a voz de "Frase nova\."/);
+    expect(montarAula(outra, medidas).passos[1]!.falas[0]!.audio).toBeUndefined();
   });
 
   it("roteiro mudado sem refazer as fotos é recusado", () => {
@@ -116,5 +135,55 @@ describe("a voz", () => {
     vi.advanceTimersByTime(60_000);
     expect(aoTerminar).toHaveBeenCalledTimes(1);
     expect(sintese.cancel).toHaveBeenCalled();
+  });
+});
+
+describe("a voz gravada", () => {
+  class Som {
+    static unico: Som;
+    static instancias = 0;
+    src = "";
+    playbackRate = 1;
+    onended: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    play = vi.fn(() => Promise.resolve());
+    pause = vi.fn();
+    constructor() {
+      Som.unico = this;
+      Som.instancias++;
+    }
+  }
+  const fala = { texto: "uma frase curta de teste", audio: "/a.mp3", velocidade: 1.25 };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("Audio", Som);
+    vi.stubGlobal("window", {});
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("segue quando o áudio acaba, e o tocador é sempre o mesmo (exigência do iPhone)", () => {
+    const aoTerminar = vi.fn();
+    tocar({ ...fala, aoTerminar });
+    expect([Som.unico.src, Som.unico.playbackRate]).toEqual(["/a.mp3", 1.25]);
+    Som.unico.onended!();
+    expect(aoTerminar).toHaveBeenCalledTimes(1);
+    tocar({ ...fala, audio: "/b.mp3", aoTerminar })();
+    expect(Som.instancias).toBe(1);
+    vi.advanceTimersByTime(60_000);
+    expect(aoTerminar).toHaveBeenCalledTimes(1); // interrompida, não segue
+  });
+
+  it.each([
+    ["o arquivo falha", () => Som.unico.onerror!()],
+    ["a rede para", () => vi.advanceTimersByTime(20_000)],
+  ])("quando %s, a aula segue sem travar", (_caso, falhar) => {
+    const aoTerminar = vi.fn();
+    tocar({ ...fala, aoTerminar });
+    falhar();
+    vi.advanceTimersByTime(20_000);
+    expect(aoTerminar).toHaveBeenCalledTimes(1);
   });
 });

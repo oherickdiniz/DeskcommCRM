@@ -5,15 +5,17 @@
  *   administrador → tudo    dono → dono e atendente    atendente → só atendente
  *
  * Para incluir uma aula: roteiro em `aulas/`, fotos com
- * `curso/capturar-tutoriais.ts` e uma linha em `AULAS`.
+ * `curso/capturar-tutoriais.ts`, a narração gravada (opcional) e uma linha em
+ * `AULAS`. Sem gravação, a aula usa a voz do navegador.
  */
 import { ehAdministradorDaPlataforma } from "@/lib/auth/niveis";
 import { roleAtLeast, type AuthUser, type Role } from "@/lib/auth/types";
 
 import assumir from "./aulas/assumir-e-responder.json";
 import medidasDeAssumir from "./aulas/assumir-e-responder.medidas.json";
+import vozesDeAssumir from "./aulas/assumir-e-responder.vozes.json";
 import type { Caixa, Tamanho } from "./camera";
-import { Medidas, Roteiro } from "./roteiro";
+import { Medidas, Roteiro, Vozes } from "./roteiro";
 import { tempoDeLeitura } from "./narracao";
 
 export type Trilha = Roteiro["trilha"];
@@ -25,20 +27,29 @@ export type Aula = {
   titulo: string;
   resumo: string;
   fim: string;
+  /** `audio` é a gravação daquele texto; ausente, lê a voz do navegador. */
+  audioDoFim?: string | undefined;
   abrir: { href: string; rotulo: string };
   foto: Tamanho;
   minutos: number;
   passos: Array<{
     id: string;
     foto: string;
-    falas: Array<{ texto: string; foco: Caixa | null }>;
-    clique: { caixa: Caixa; pedido: string } | null;
+    falas: Array<{ texto: string; foco: Caixa | null; audio?: string | undefined }>;
+    clique: { caixa: Caixa; pedido: string; audio?: string | undefined } | null;
   }>;
 };
 
-export function montarAula(roteiroCru: unknown, medidasCruas: unknown): Aula {
+export function montarAula(roteiroCru: unknown, medidasCruas: unknown, vozesCruas?: unknown): Aula {
   const r = Roteiro.parse(roteiroCru);
   const m = Medidas.parse(medidasCruas);
+  const vozes = vozesCruas === undefined ? null : Vozes.parse(vozesCruas).arquivos;
+  // Tudo gravado ou nada: duas vozes na mesma aula soam como defeito.
+  const gravado = (texto: string) => {
+    if (!vozes) return undefined;
+    if (!vozes[texto]) throw new Error(`aula ${r.id}: grave a voz de "${texto}"`);
+    return `/tutoriais/${r.id}/voz/${vozes[texto]}`;
+  };
   const passos = r.passos.map((p) => {
     const medida = m.passos[p.id];
     const medidaCompleta =
@@ -50,8 +61,11 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown): Aula {
     return {
       id: p.id,
       foto: `/tutoriais/${r.id}/${p.id}.jpg`,
-      falas: p.falas.map((f, i) => ({ texto: f.texto, foco: medida.falas[i] ?? null })),
-      clique: medida.clicar && p.pedido ? { caixa: medida.clicar, pedido: p.pedido } : null,
+      falas: p.falas.map((f, i) => ({ texto: f.texto, foco: medida.falas[i] ?? null, audio: gravado(f.texto) })),
+      clique:
+        medida.clicar && p.pedido
+          ? { caixa: medida.clicar, pedido: p.pedido, audio: gravado(p.pedido) }
+          : null,
     };
   });
   const lidos = passos.flatMap((p) => [...p.falas.map((f) => f.texto), p.clique?.pedido ?? ""]);
@@ -61,6 +75,7 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown): Aula {
     titulo: r.titulo,
     resumo: r.resumo,
     fim: r.fim,
+    audioDoFim: gravado(r.fim),
     abrir: r.abrir,
     foto: { w: m.largura, h: m.altura },
     minutos: Math.max(
@@ -71,7 +86,7 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown): Aula {
   };
 }
 
-export const AULAS: readonly Aula[] = [montarAula(assumir, medidasDeAssumir)];
+export const AULAS: readonly Aula[] = [montarAula(assumir, medidasDeAssumir, vozesDeAssumir)];
 
 const ALCANCE: Record<Trilha, readonly Trilha[]> = {
   administrador: ["administrador", "dono", "atendente"],

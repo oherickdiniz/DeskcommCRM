@@ -46,7 +46,7 @@ async function main() {
   const { chromium } = await import("@playwright/test");
   const filtro = process.argv[2];
   const roteiros = readdirSync(AULAS)
-    .filter((f) => f.endsWith(".json") && !f.endsWith(".medidas.json"))
+    .filter((f) => /^[a-z0-9-]+\.json$/.test(f)) // sem os .medidas.json e .vozes.json
     .filter((f) => !filtro || f === `${filtro}.json`)
     .map((f) => Roteiro.parse(JSON.parse(readFileSync(path.join(AULAS, f), "utf8"))));
   if (!roteiros.length) throw new Error("nenhuma aula com esse nome");

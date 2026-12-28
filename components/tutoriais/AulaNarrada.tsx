@@ -16,7 +16,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { marcarAssistida } from "@/lib/tutoriais/assistidas";
 import { enquadrar, noPalco, type Tamanho } from "@/lib/tutoriais/camera";
 import type { Aula } from "@/lib/tutoriais/catalogo";
-import { aoMudarAsVozes, falar, vozDoNavegador } from "@/lib/tutoriais/narracao";
+import { aoMudarAsVozes, falar, tocar, vozDoNavegador } from "@/lib/tutoriais/narracao";
 import {
   ArrowsClockwise,
   CaretLeft,
@@ -77,13 +77,16 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
 
   // A voz segue o momento: muda a fala, muda a voz; saiu de cena, ela para.
   const lido = momento === "tocando" ? fala.texto : momento === "fim" ? aula.fim : (clique?.pedido ?? null);
+  const gravado = momento === "tocando" ? fala.audio : momento === "fim" ? aula.audioDoFim : clique?.audio;
+  const audio = comVoz ? gravado : undefined;
+  // Com gravação, a lista de vozes do navegador chegar atrasada não recomeça a fala.
+  const vozUsada = comVoz && !audio ? voz : null;
   const temClique = passo.clique !== null;
   const ultimaFala = indice.fala === passo.falas.length - 1;
   useEffect(() => {
     if (lido === null) return;
-    return falar({
+    const leitura = {
       texto: lido,
-      voz: comVoz ? voz : null,
       velocidade,
       aoTerminar: () => {
         if (momento !== "tocando") return;
@@ -91,8 +94,9 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
         else if (temClique) setMomento("sua-vez");
         else irPara(indice.passo + 1);
       },
-    });
-  }, [lido, comVoz, voz, velocidade, momento, ultimaFala, temClique, irPara, indice.passo]);
+    };
+    return audio ? tocar({ ...leitura, audio }) : falar({ ...leitura, voz: vozUsada });
+  }, [lido, audio, vozUsada, velocidade, momento, ultimaFala, temClique, irPara, indice.passo]);
 
   useEffect(() => {
     if (suaVez) alvoRef.current?.focus({ preventScroll: true });
@@ -184,7 +188,7 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
       <p
         data-testid="legenda-da-aula"
         lang={errou ? undefined : "pt-BR"}
-        aria-live={comVoz && voz ? "off" : "polite"}
+        aria-live={audio || vozUsada ? "off" : "polite"}
         className={cn(
           "min-h-20 text-base leading-relaxed sm:min-h-8 sm:text-lg",
           suaVez && "font-semibold",
@@ -231,7 +235,7 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
           </Button>
         </span>
       </div>
-      {comVoz && !voz && emAula && (
+      {comVoz && !fala.audio && !voz && emAula && (
         <p className="text-sm text-muted-foreground">
           {t("Este navegador não tem voz em português. A aula segue pelas legendas.")}
         </p>

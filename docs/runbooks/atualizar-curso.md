@@ -192,6 +192,11 @@ CURSO_URL=http://127.0.0.1:3460 pnpm exec tsx --env-file=.env.e2e curso/capturar
 A bancada precisa dos três níveis de acesso ligados (sem `NIVEIS_DE_ACESSO=original`): o menu da foto
 é o que o cliente vê. Aula nova também entra em `AULAS`, em `lib/tutoriais/catalogo.ts`.
 
+A narração gravada é opcional: um mp3 por frase em `public/tutoriais/<aula>/voz/`, ligado ao texto em
+`<aula>.vozes.json`. Frase mudada pede só a gravação dela, e a aula não abre até isso ser feito (o teste
+`tests/unit/tutoriais.test.ts` diz qual falta). Sem `<aula>.vozes.json`, lê a voz do navegador. Os áudios
+são gerados fora do CRM (a primeira aula usou a ElevenLabs), então nenhuma chave vai para a instalação.
+
 ## 4. Retomar uma falha e validar
 
 Falha em seletor, navegação, medição, screenshot ou gravação de manifesto mantém a captura

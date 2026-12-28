@@ -5058,10 +5058,10 @@ Tela: menu › **Tutoriais**, ao lado de Ajuda. As fotos são do CRM real com da
 | J84.2 | Assistir e clicar junto | P1 | A voz explica, a imagem aproxima e a aula espera o clique; no lugar errado, avisa e continua esperando | `components/tutoriais/AulaNarrada.test.tsx`; `evidence/tutoriais/sua-vez.jpg` |
 | J84.3 | Terminar | P2 | Oferece abrir a tela ensinada, e a lista marca a aula como concluída neste navegador | os mesmos testes; `evidence/tutoriais/fim.jpg` |
 | J84.4 | Assistir no celular (375 px) | P1 | O destaque cabe na imagem, os botões cabem na tela e nada transborda | `evidence/tutoriais/celular.jpg` |
-| J84.5 | Sem voz em português, ou voz desligada | P2 | A aula segue pelas legendas, no tempo de leitura | `tests/unit/tutoriais.test.ts` |
+| J84.5 | Áudio que não carrega, ou voz desligada | P2 | A voz do navegador assume; sem ela, a aula segue pelas legendas, no tempo de leitura | `tests/unit/tutoriais.test.ts` |
 
-**Provado pela tela** com `next dev` sobre um Supabase local novo do `supabase/baseline.sql`, nos logins de atendente, gerente e administrador, com as
-vozes do Windows no Chrome. **Não provado:** o build de produção, iPhone e Android (cada aparelho tem a própria voz) e a qualidade da voz ao ouvido.
+**Provado pela tela** com `next dev` sobre um Supabase local novo do `supabase/baseline.sql`, nos logins de atendente, gerente e administrador, no
+Chrome: os 21 áudios gravados tocaram até o fim em 1280 px e em 375 px, e com os áudios bloqueados a aula seguiu. **Não provado:** o build de produção, iPhone e Android.
 
 ## J82 — Publicar o agente vendo o que muda, e ser avisado do rascunho que um aplicativo salvou `[P1]` (2026-12-23)
 

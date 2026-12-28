@@ -1,7 +1,8 @@
 /**
- * A voz da aula: a do próprio navegador (`speechSynthesis`), sem custo, sem
- * chave e sem mandar nada para fora. Sem voz em português, a aula segue pelas
- * legendas, no tempo de leitura.
+ * A voz da aula. Primeiro a GRAVADA, que vai junto com o CRM: tocar não custa
+ * nada, não usa chave e não manda nada para fora. Sem gravação, ou se o áudio
+ * não tocar, a voz do próprio navegador (`speechSynthesis`). Sem voz em
+ * português, a aula segue pelas legendas, no tempo de leitura.
  */
 const PALAVRAS_POR_SEGUNDO = 2.4;
 /** As vozes dos sistemas leem devagar no ritmo 1: medido, 1,8 palavra por segundo. */
@@ -38,16 +39,58 @@ export function aoMudarAsVozes(aviso: () => void): () => void {
   return () => sintese.removeEventListener?.("voiceschanged", aviso);
 }
 
-/**
- * Lê a fala em voz alta (ou só conta o tempo, sem `voz`) e chama `aoTerminar`
- * uma única vez. Devolve quem interrompe; interrompida, não chama nada.
- */
-export function falar(fala: {
+type Leitura = {
   texto: string;
   voz: SpeechSynthesisVoice | null;
   velocidade: number;
   aoTerminar: () => void;
-}): () => void {
+};
+
+/**
+ * UM tocador para a aula inteira: o iPhone só deixa tocar sozinho o elemento que
+ * já tocou uma vez a partir de um toque da pessoa (o "Começar a aula").
+ */
+let tocador: HTMLAudioElement | null = null;
+
+/** Toca a fala gravada, com o mesmo contrato de `falar`. Falhou, a voz do navegador assume. */
+export function tocar(fala: Omit<Leitura, "voz"> & { audio: string }): () => void {
+  const som = (tocador ??= new Audio());
+  let calar = () => {};
+  let acabou = false;
+  const soltar = () => {
+    acabou = true;
+    clearTimeout(relogio);
+    som.onended = null;
+    som.onerror = null;
+    som.pause();
+  };
+  const reserva = () => {
+    if (acabou) return;
+    soltar();
+    calar = falar({ ...fala, voz: vozDoNavegador() });
+  };
+  // Rede parada não avisa nada: sem este relógio a aula ficaria muda para sempre.
+  const relogio = setTimeout(reserva, tempoDeLeitura(fala.texto, fala.velocidade) * 2 + 4_000);
+  som.onended = () => {
+    if (acabou) return;
+    soltar();
+    fala.aoTerminar();
+  };
+  som.onerror = reserva;
+  som.src = fala.audio;
+  som.playbackRate = fala.velocidade;
+  som.play().catch(reserva);
+  return () => {
+    soltar();
+    calar();
+  };
+}
+
+/**
+ * Lê a fala em voz alta (ou só conta o tempo, sem `voz`) e chama `aoTerminar`
+ * uma única vez. Devolve quem interrompe; interrompida, não chama nada.
+ */
+export function falar(fala: Leitura): () => void {
   let acabou = false;
   const terminar = () => {
     if (acabou) return;

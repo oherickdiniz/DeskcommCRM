@@ -90,8 +90,8 @@
       "lane": "tela",
       "col": 3,
       "type": "external",
-      "label": "Voz do navegador",
-      "sublabel": "speechSynthesis, em lib/tutoriais/narracao.ts; sem chave e sem custo"
+      "label": "Voz gravada ou do navegador",
+      "sublabel": "lib/tutoriais/narracao.ts: mp3 de public/tutoriais/<aula>/voz/; se faltar ou falhar, speechSynthesis. Sem chave e sem custo"
     },
     {
       "id": "telaEnsinada",

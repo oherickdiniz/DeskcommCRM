@@ -12,5 +12,5 @@ velocidade ou desligar a voz e acompanhar pelas legendas.
 Cada login vê as próprias aulas e as de quem está abaixo dele: o atendente vê
 as dele, o dono vê as dele e as do atendente, e o administrador vê todas.
 
-A primeira aula é **Assumir um cliente e responder**. A voz é a do próprio
-navegador: não tem custo nem precisa de chave.
+A primeira aula é **Assumir um cliente e responder**. A narração
+já vem gravada com o CRM: assistir não tem custo nem precisa de chave.

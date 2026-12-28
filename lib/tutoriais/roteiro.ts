@@ -70,3 +70,15 @@ export const Medidas = z
   })
   .strict();
 export type Medidas = z.infer<typeof Medidas>;
+
+/**
+ * A narração gravada (`<id>.vozes.json`): cada texto do roteiro e o arquivo que o
+ * diz, em `public/tutoriais/<id>/voz/`. A chave é o TEXTO de propósito: mudou a
+ * frase, a gravação antiga deixa de valer e a aula não abre até regravar.
+ */
+export const Vozes = z
+  .object({
+    modelo: z.string().min(1),
+    arquivos: z.record(z.string(), z.string().regex(/^[a-z0-9-]+\.mp3$/)),
+  })
+  .strict();
