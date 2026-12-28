@@ -117,7 +117,7 @@ describe("cobranca_assinaturas — uma linha por organização", () => {
       expect(e, coluna).toContain("23514");
       expect(e, coluna).toContain(`cobranca_assinaturas_${coluna}_check`);
     }
-    const e = erroDe(`update public.cobranca_assinaturas set provedor = 'mercadopago' where organization_id = '${ORG_2}';`);
+    const e = erroDe(`update public.cobranca_assinaturas set provedor = 'pagseguro' where organization_id = '${ORG_2}';`);
     expect(e).toContain("cobranca_assinaturas_provedor_check");
   });
 

@@ -4,7 +4,7 @@
  * O provedor é INSUMO, não fonte de regra: teste grátis, régua e limites moram
  * no nosso banco. O que o provedor responde é a `Situacao`, sempre RELIDA na
  * API; o webhook só acorda a leitura (`SinalDoWebhook`). Stripe (PR 3a) e Asaas
- * (PR 3b) cabem no mesmo encaixe; Mercado Pago, depois.
+ * (PR 3b), Efi e Mercado Pago cabem no mesmo encaixe.
  *
  * Sem SDK: cada adaptador recebe `fetch` e a chave por injeção, lida a cada
  * uso. Toda falha de transporte, de HTTP ou de forma da resposta sai do
@@ -176,8 +176,12 @@ export interface AdaptadorDeCobranca {
    *
    * Os dois campos convivem: o `organizacao` é o recorte da leitura no Asaas, o
    * `assinaturaRef` é o atalho do Efi. Nenhum deles afrouxa o outro.
+   *
+   * O Mercado Pago não tem assinatura no provedor: a `assinaturaRef` É a assinatura
+   * (a leitura a devolve avançada), e `cancelaNoFim` é a marca da linha, a única
+   * memória do cancelamento pedido. Os outros sabem isso do provedor e a ignoram.
    */
-  lerSituacao(p: { clienteRef: string; organizacao: string; assinaturaRef?: string | null }): Promise<Situacao>;
+  lerSituacao(p: { clienteRef: string; organizacao: string; assinaturaRef?: string | null; cancelaNoFim?: boolean }): Promise<Situacao>;
   /** Atualiza o preço recorrente sem mudar a data de renovação. Pode recusar com ErroDoProvedor não transitório. */
   trocarPlano(p: { assinaturaRef: string; plano: PlanoParaProvedor }): Promise<void>;
   /**

@@ -301,3 +301,29 @@ describe("Asaas no Plano e cobrança (PR 3b)", () => {
     );
   });
 });
+
+describe("Mercado Pago: paga por link, sem débito automático", () => {
+  it("⭐ assinar mostra o link numa aba nova, fica na tela com o Já paguei, e não pede CPF", async () => {
+    h.post.mockResolvedValue({ data: { url: "https://crm.example.com/cobranca/pagar/x" } });
+    render(<AcoesDaAssinatura {...acoes({ provedor: "mercadopago", estado: "trial", temProvedor: false, assinaturasVivas: 0 })} />);
+    expect(screen.queryByLabelText("CPF ou CNPJ de quem paga")).toBeNull();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Assinar" }));
+    expect((await screen.findByRole("link", { name: "Ir para o pagamento" })).getAttribute("href")).toBe("https://crm.example.com/cobranca/pagar/x");
+    expect(h.abrir).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Já paguei" })).toBeTruthy();
+    expect(screen.getByText(/A cobrança não é automática/)).toBeTruthy();
+  });
+
+  it("⭐ 'Já paguei' no teste, sem pagamento: não promete cobrança automática", async () => {
+    h.post.mockResolvedValue({ data: { estado: "trial", assinaturas_vivas: 1, org_operante: true } });
+    render(<AcoesDaAssinatura {...acoes({ provedor: "mercadopago", estado: "trial" })} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Já paguei" }));
+    expect(await screen.findByText(/Ainda não identificamos o pagamento/)).toBeTruthy();
+  });
+
+  it("em dia com link: adiantar, sem portal para gerenciar", () => {
+    render(<AcoesDaAssinatura {...acoes({ provedor: "mercadopago", linkDePagamento: "https://crm.example.com/cobranca/pagar/x" })} />);
+    expect(screen.getByRole("link", { name: "Adiantar a próxima mensalidade" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Gerenciar pagamento" })).toBeNull();
+  });
+});

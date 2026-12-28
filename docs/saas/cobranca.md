@@ -1,6 +1,6 @@
 # Cobrar os seus clientes
 
-Com a **Stripe**, o **Asaas** ou o **Efi Bank** conectados, o próprio DeskcommCRM cobra cada empresa-cliente,
+Com a **Stripe**, o **Asaas**, o **Efi Bank** ou o **Mercado Pago** conectados, o próprio DeskcommCRM cobra cada empresa-cliente,
 avisa quem atrasou, suspende quem não paga e libera quem pagou. A cobrança vem **desligada**
 em toda instalação: quem não revende nunca a vê.
 
@@ -12,7 +12,7 @@ O desenho e as decisões estão na spec
 [`../superpowers/specs/2026-09-29-cobranca-do-revendedor-design.md`](../superpowers/specs/2026-09-29-cobranca-do-revendedor-design.md)
 e na [ADR-0004](../adr/0004-cobranca-do-revendedor.md).
 
-## Stripe, Asaas ou Efi Bank
+## Stripe, Asaas, Efi Bank ou Mercado Pago
 
 | | Stripe (conta Brasil) | Asaas |
 |---|---|---|
@@ -32,15 +32,32 @@ pagamento **não é cadastrado no painel do Efi**: a URL e o token viajam em cad
 por esta instalação, então não há passo manual e não há o que colar no painel dele. **Ele cobra só em
 real**: com o Efi conectado, plano em dólar ou euro é recusado na criação, como no Asaas.
 
+**Mercado Pago.** Pix ou **cartão de crédito em 1x**, com **preços diferentes**: o preço do plano é o
+do Pix, e no cartão entra um acréscimo que você define (padrão 5%: R$ 500,00 no Pix, R$ 525,00 no
+cartão). Quem mostra os dois preços é uma página do próprio sistema (`/cobranca/pagar/…`), que abre
+sem login; cada botão leva ao Mercado Pago só com a forma escolhida. Quem tem saldo na conta Mercado
+Pago pode usá-lo nos dois casos, pelo valor da forma que escolheu. Diferenças que importam:
+
+- **Não é débito automático.** O cliente paga cada mês pelo link, que aparece para ele a partir de
+  10 dias antes do vencimento e segue no aviso do dia do vencimento.
+- **Pagou antes** do vencimento, não perde dias. **Pagou atrasado**, dentro da tolerância da régua,
+  mantém o dia do vencimento; depois dela, o mês novo começa no dia do pagamento.
+- **Não há portal nem CPF a pedir**, e o aviso de pagamento não é cadastrado no painel: o endereço
+  viaja em cada cobrança.
+- **Só em real**, e só com conta Mercado Pago do Brasil.
+- **O acréscimo é seu; a tarifa do Mercado Pago também.** Ela sai do valor que o cliente pagou.
+- **Estorno e contestação** feitos no painel do Mercado Pago voltam o período a "devido" quando são
+  do último pagamento. Dois pagamentos do mesmo mês aparecem em "Problemas para resolver".
+
 Vende para pequena empresa brasileira que paga no Pix ou no boleto? **Asaas** (fatura avulsa) ou
-**Efi Bank** (boleto recorrente). Cliente que
+**Efi Bank** (boleto recorrente). Quer cobrar mais no cartão do que no Pix? **Mercado Pago**. Cliente que
 prefere cartão no automático? **Stripe.** Uma instalação trabalha com um provedor por vez.
 Trocar de provedor só é possível enquanto nenhuma empresa paga de verdade pelo provedor atual:
 depois disso a tela recusa, para não deixar essas assinaturas sem leitura.
 
 ## Antes de começar
 
-- O sistema num endereço **https público**. Os dois provedores só avisam pagamento num
+- O sistema num endereço **https público**. Os provedores só avisam pagamento num
   endereço assim; com o domínio errado, a tela da Conexão avisa e não deixa conectar. O
   endereço vem da instalação (`NEXT_PUBLIC_APP_URL` no `.env`), não do navegador.
 - O **envio de e-mail** configurado (painel › E-mail). Sem ele, os avisos de atraso aparecem
@@ -100,6 +117,19 @@ cria o produto do plano na Stripe.
 
 Se a credencial estiver errada, o Efi responde 401 e a tela diz para conferir o par
 (Client-Id/Client-Secret) daquele ambiente — os outros provedores seguem intactos.
+
+### Mercado Pago
+
+1. No Mercado Pago, em **Suas integrações**, crie uma aplicação com o produto **Checkout Pro**. Para
+   receber Pix, a conta precisa ter uma **chave Pix** cadastrada.
+2. Em **Credenciais de teste** (depois, **de produção**), copie o **Access Token**, não a Public Key.
+3. Em **Ambiente**, escolha **Teste** ou **Produção**, conforme a credencial; cole o Access Token e
+   clique em **Testar e conectar**. O começo do token não diz mais o ambiente, por isso a pergunta.
+4. No quadro **Pix e cartão de crédito**, ajuste o **Acréscimo no cartão (%)**, de 0 a 30, e clique em
+   **Salvar taxa**. Vale para os próximos pagamentos, inclusive de quem já assinou.
+
+Com credencial de teste, o Mercado Pago **não manda aviso de pagamento**: depois de pagar, clique em
+**Já paguei**, ou espere a leitura do agendador. Reconectar mantém os links já enviados.
 
 Quem avisa o pagador é a régua do sistema, e ele pede ao Asaas que não mande os avisos dele.
 Mesmo assim, quem paga pode receber também o aviso padrão do Asaas: na conta de testes, a
@@ -165,12 +195,17 @@ seletor; o próprio `?plano=` escolhe a moeda do plano, então não é preciso j
    - **Efi Bank:** clique em **Assinar**, escolha **boleto** (ou cartão) na página do Efi e pague
      no ambiente de homologação; volte e clique em **Já paguei**. O boleto de homologação não é
      liquidado automaticamente, então use o simulador do próprio Efi ou o cartão de teste dele.
+   - **Mercado Pago:** clique em **Assinar** e em **Ir para o pagamento**, escolha **Pix** ou **Cartão**
+     e pague com um cartão de teste do Mercado Pago; volte e clique em **Já paguei**.
 3. Em **Cobrança › Visão geral**, a lista "Primeira cobrança: o que falta" mostra o que ainda
    falta.
 4. Deu certo? Volte à **Conexão** e troque pela credencial de produção (`sk_live_`/`rk_live_`,
-   `$aact_prod_` ou `producao:client_id:client_secret`). Até lá, clientes reais **não conseguem pagar**, e uma faixa avisa disso. Se
+   `$aact_prod_`, `producao:client_id:client_secret`, ou o Access Token de produção do Mercado Pago). Até lá, clientes reais **não conseguem pagar**, e uma faixa avisa disso. Se
    alguma empresa assinou em teste, a tela avisa que ela volta para o teste grátis; confirme em
    **Publicar mesmo assim**.
+
+O Mercado Pago ainda **não** foi provado contra uma conta de verdade, nem de teste: só por testes
+automatizados. Faça a compra de teste antes de publicar.
 
 A compra de teste pela tela foi provada contra a Stripe de verdade, em modo de teste. Com o
 Asaas, ela foi provada contra a conta de testes do Asaas por programa e, pela tela, contra um
@@ -334,7 +369,7 @@ Uma empresa que já existia não ganha indicação retroativa — a atribuição
 
 ## Nota fiscal
 
-O DeskcommCRM **não emite nota fiscal**, com nenhum dos dois provedores. Emitir é obrigação
+O DeskcommCRM **não emite nota fiscal**, com nenhum dos provedores. Emitir é obrigação
 sua, como prestador do serviço. O Asaas oferece emissão de nota de serviço na conta dele;
 confira com o seu contador antes de ligar.
 

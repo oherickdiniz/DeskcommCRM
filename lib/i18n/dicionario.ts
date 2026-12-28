@@ -20133,6 +20133,84 @@ export const DICIONARIO: Traducoes = {
   "Informe a chave de API do Asaas para começar.": { es: "Ingresa la clave de API de Asaas para empezar." },
   "Troque a chave, o ambiente ou o fluxo de retorno.": { es: "Cambia la clave, el entorno o el flujo de retorno." },
   "Chave de API do Asaas": { es: "Clave de API de Asaas" },
+  // ── Mercado Pago (Pix e cartão em 1x com acréscimo) ──
+  "{n} cliente(s) pagaram o mesmo período duas vezes. Devolva um dos pagamentos no painel do Mercado Pago.": {
+    es: "{n} cliente(s) pagaron el mismo período dos veces. Devuelve uno de los pagos en el panel de Mercado Pago.",
+  },
+  "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@example.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança e pague com um cartão de teste do Mercado Pago. Em modo de teste ele não manda aviso: depois de pagar, clique em Já paguei.": {
+    es: "Crea una empresa de prueba con otro correo tuyo (ej.: tu+prueba@example.com), abre la invitación en una ventana de incógnito, haz clic en Suscribirse en Plan y facturación y paga con una tarjeta de prueba de Mercado Pago. En modo de prueba no envía avisos: después de pagar, haz clic en Ya pagué.",
+  },
+  "Quando a compra de teste der certo, escolha Produção em Conexão e cole o Access Token de produção. Até lá, clientes reais NÃO conseguem pagar.": {
+    es: "Cuando la compra de prueba funcione, elige Producción en Conexión y pega el Access Token de producción. Hasta entonces, los clientes reales NO pueden pagar.",
+  },
+  "Seu pagamento está pronto. Escolha Pix ou cartão de crédito em 1x.": {
+    es: "Tu pago está listo. Elige Pix o tarjeta de crédito en 1 cuota.",
+  },
+  "Ir para o pagamento": { es: "Ir al pago" },
+  "O pagamento abre numa nova aba. A cobrança não é automática: a cada período, pague por este link. Depois de pagar, volte aqui e clique em Já paguei.": {
+    es: "El pago se abre en una pestaña nueva. El cobro no es automático: en cada período, paga por este enlace. Después de pagar, vuelve aquí y haz clic en Ya pagué.",
+  },
+  "Pagamento processado pelo Mercado Pago: Pix ou cartão de crédito em 1x. A cobrança não é automática: a cada período você recebe um link para pagar.": {
+    es: "Pago procesado por Mercado Pago: Pix o tarjeta de crédito en 1 cuota. El cobro no es automático: en cada período recibes un enlace para pagar.",
+  },
+  "O Mercado Pago só avisa pagamentos num endereço https público (ex.: https://crm.example.com). Configure o domínio do sistema com HTTPS e volte aqui.": {
+    es: "Mercado Pago solo avisa los pagos en una dirección https pública (ej.: https://crm.example.com). Configura el dominio del sistema con HTTPS y vuelve aquí.",
+  },
+  "o cliente escolhe Pix ou cartão de crédito em 1x, e você decide quanto o cartão custa a mais. Não é débito automático: a cada mês ele recebe um link e paga.": {
+    es: "el cliente elige Pix o tarjeta de crédito en 1 cuota, y tú decides cuánto más cuesta la tarjeta. No es débito automático: cada mes recibe un enlace y paga.",
+  },
+  "Teste (nenhum pagamento é real)": { es: "Prueba (ningún pago es real)" },
+  "Produção (pagamentos reais)": { es: "Producción (pagos reales)" },
+  "No Mercado Pago: Suas integrações › sua aplicação (produto Checkout Pro) › Credenciais de teste ou de produção. Copie o Access Token, não a Public Key. Para receber Pix, a conta precisa ter uma chave Pix cadastrada.": {
+    es: "En Mercado Pago: Tus integraciones › tu aplicación (producto Checkout Pro) › Credenciales de prueba o de producción. Copia el Access Token, no la Public Key. Para recibir Pix, la cuenta debe tener una clave Pix registrada.",
+  },
+  "Taxa salva.": { es: "Recargo guardado." },
+  "Pix e cartão de crédito": { es: "Pix y tarjeta de crédito" },
+  "Acréscimo no cartão (%)": { es: "Recargo en la tarjeta (%)" },
+  "De 0 a {n}%. O preço do plano é o do Pix; no cartão, em 1x, entra este acréscimo. Vale para os próximos pagamentos.": {
+    es: "De 0 a {n}%. El precio del plan es el de Pix; en la tarjeta, en 1 cuota, se suma este recargo. Vale para los próximos pagos.",
+  },
+  "Exemplo: {pix} no Pix, {cartao} no cartão.": {
+    es: "Ejemplo: {pix} con Pix, {cartao} con tarjeta.",
+  },
+  "Salvar taxa": { es: "Guardar recargo" },
+  "A taxa vai de 0 a 30%, com até duas casas.": {
+    es: "El recargo va de 0 a 30%, con hasta dos decimales.",
+  },
+  "Não foi possível salvar a taxa.": { es: "No se pudo guardar el recargo." },
+  "Ajuste do upgrade": { es: "Ajuste del cambio de plan" },
+  "Plano anual": { es: "Plan anual" },
+  "Plano mensal": { es: "Plan mensual" },
+  "Está tudo em dia: pago até {data}.": { es: "Todo está al día: pagado hasta el {data}." },
+  "Não há nada a pagar neste link agora.": { es: "No hay nada que pagar en este enlace ahora." },
+  "Ainda não identificamos o pagamento. Se você acabou de pagar, confira de novo em instantes.": {
+    es: "Aún no identificamos el pago. Si acabas de pagar, comprueba de nuevo en unos instantes.",
+  },
+  "Pagar com Pix": { es: "Pagar con Pix" },
+  "Cartão de crédito em 1x": { es: "Tarjeta de crédito en 1 cuota" },
+  "No cartão há um acréscimo de {n}%.": { es: "Con tarjeta hay un recargo del {n}%." },
+  "O pagamento é feito na página do Mercado Pago.": {
+    es: "El pago se hace en la página de Mercado Pago.",
+  },
+  "Ir para o sistema": { es: "Ir al sistema" },
+  "Esta forma de pagamento não está disponível agora. Use a outra.": {
+    es: "Esta forma de pago no está disponible ahora. Usa la otra.",
+  },
+  "O Mercado Pago cobra só em real. Para dólar ou euro, conecte a Stripe.": {
+    es: "Mercado Pago cobra solo en reales. Para dólar o euro, conecta Stripe.",
+  },
+  "O Mercado Pago não aceitou esta credencial. Confira se copiou o Access Token inteiro, de uma conta do Brasil.": {
+    es: "Mercado Pago no aceptó esta credencial. Comprueba que copiaste el Access Token completo, de una cuenta de Brasil.",
+  },
+  "Este Access Token não tem permissão para cobrar. Copie o da sua aplicação, em Suas integrações › Credenciais.": {
+    es: "Este Access Token no tiene permiso para cobrar. Copia el de tu aplicación, en Tus integraciones › Credenciales.",
+  },
+  "O Mercado Pago não respondeu. Tente de novo em alguns minutos.": {
+    es: "Mercado Pago no respondió. Inténtalo de nuevo en unos minutos.",
+  },
+  "Este Access Token é de teste. Escolha Teste no campo Ambiente, ou cole o Access Token de produção.": {
+    es: "Este Access Token es de prueba. Elige Prueba en el campo Entorno, o pega el Access Token de producción.",
+  },
   "Credencial do Efi": { es: "Credencial de Efi" },
   "O aviso de pagamento no Efi": { es: "El aviso de pago en Efi" },
   "boleto recorrente com link de pagamento do próprio Efi, que também aceita Pix e cartão na página dele. Pede a credencial da aplicação (Client-Id e Client-Secret).": {

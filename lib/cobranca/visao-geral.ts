@@ -15,7 +15,7 @@ import { provedorDaInstalacao } from "@/lib/cobranca/configuracao";
 import { modoDoProvedor } from "@/lib/cobranca/provedores";
 import { baseDeTesteDaCobranca } from "@/lib/cobranca/provedores/base-de-teste";
 import { urlDoWebhookDaCobranca } from "@/lib/cobranca/url";
-import { PROVEDORES_DE_COBRANCA, type Modo, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
+import { cobraPorLink, PROVEDORES_DE_COBRANCA, type Modo, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 import { emailConfigurado } from "@/lib/email/roteador";
 import { env } from "@/lib/env";
 import { estadoParaTela } from "@/lib/instalacao/config";
@@ -49,7 +49,7 @@ export interface PassoDoChecklist {
   href: string | null;
 }
 
-const CHAVE_DO_PROVEDOR: Record<ProvedorDeCobranca, string> = { stripe: "STRIPE_SECRET_KEY", asaas: "ASAAS_API_KEY", efi: "EFI_CLIENT" };
+const CHAVE_DO_PROVEDOR: Record<ProvedorDeCobranca, string> = { stripe: "STRIPE_SECRET_KEY", asaas: "ASAAS_API_KEY", efi: "EFI_CLIENT", mercadopago: "MERCADOPAGO_CREDENCIAL" };
 
 export async function lerVisaoGeral(admin: SupabaseClient): Promise<DadosDaVisaoGeral> {
   const provedor = await provedorDaInstalacao();
@@ -103,10 +103,10 @@ export async function lerVisaoGeral(admin: SupabaseClient): Promise<DadosDaVisao
     ultimaLeituraEm: relidas.at(-1) ?? null,
     // Checkout concluído em teste grátis também conta: a Stripe só cobra quando o
     // teste acaba (14 dias por padrão), e o passo não pode ficar desmarcado até lá.
-    // No Asaas, NÃO: o Assinar cria a assinatura ACTIVE sem pagamento nenhum, e o
+    // No Asaas e no Mercado Pago, NÃO: o Assinar cria a assinatura sem pagamento nenhum, e o
     // clique de quem fechou a fatura sem pagar passaria por compra.
     compraConcluida: assinaturas.some(
-      (a) => a.estado === "ativa" || (a.estado === "trial" && a.assinaturas_vivas > 0 && a.provedor !== "asaas"),
+      (a) => a.estado === "ativa" || (a.estado === "trial" && a.assinaturas_vivas > 0 && !cobraPorLink(a.provedor ?? null)),
     ),
     emailPronto,
     planoDoCadastro: planoDoCadastro.data !== null,
@@ -122,6 +122,7 @@ export async function lerVisaoGeral(admin: SupabaseClient): Promise<DadosDaVisao
 
 export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
   const asaas = d.provedor === "asaas";
+  const mercadoPago = d.provedor === "mercadopago";
   return [
     {
       id: "chave",
@@ -163,6 +164,8 @@ export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
           ? "Em produção, faça uma compra real de valor baixo com uma empresa sua e cancele depois — ou pule este passo."
           : asaas
             ? "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@example.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança informando um CPF válido e, no painel do sandbox do Asaas, confirme o recebimento da cobrança."
+            : mercadoPago
+              ? "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@example.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança e pague com um cartão de teste do Mercado Pago. Em modo de teste ele não manda aviso: depois de pagar, clique em Já paguei."
             : "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@seudominio.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança e pague com o cartão 4242 4242 4242 4242 (qualquer validade futura e qualquer CVC).",
       href: "/admin/tenants/new",
     },
@@ -179,6 +182,8 @@ export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
       titulo: "Troque para a chave de produção",
       comoFazer: asaas
         ? "Quando a compra de teste der certo, cole em Conexão a chave de produção do Asaas (começa com $aact_prod_). Até lá, clientes reais NÃO conseguem pagar."
+        : mercadoPago
+          ? "Quando a compra de teste der certo, escolha Produção em Conexão e cole o Access Token de produção. Até lá, clientes reais NÃO conseguem pagar."
         : "Quando a compra de teste der certo, cole em Conexão a chave de produção (sk_live_ ou rk_live_). Até lá, clientes reais NÃO conseguem pagar.",
       href: "/admin/cobranca?aba=conexao",
     },

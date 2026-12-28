@@ -280,6 +280,8 @@ function mascarar<T>(input: T, op: Escrita<T>): T {
   // resto). Também ANTES de CPF e telefone, pelo mesmo motivo da chave acima.
   t = op.trocar(t, /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}/g, "[CHAVE]");
   t = op.trocar(t, /\bwhsec_[\w+/=]{8,}/g, "[CHAVE]");
+  // O Access Token do Mercado Pago: APP_USR-<app>-<data>-<hash>-<conta> (ou TEST-…).
+  t = op.trocar(t, /\b(?:APP_USR|TEST)-\d{6,}-[\w-]{8,}/g, "[CHAVE]");
   t = op.trocar(t, /\$aact_[\w+/=:-]{8,}/g, "[CHAVE]");
   // E-mail antes dos números, para o telefone não comer dígito de dentro do
   // endereço e deixar o resto dele passar.

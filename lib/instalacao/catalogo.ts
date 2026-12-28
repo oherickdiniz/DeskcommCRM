@@ -265,6 +265,35 @@ export const CATALOGO_DA_INSTALACAO: readonly ChaveDaInstalacao[] = [
     controle: "edita",
     telaDona: "cobranca",
   },
+  {
+    chave: "MERCADOPAGO_CREDENCIAL",
+    rotulo: "Access Token do Mercado Pago",
+    explicacao:
+      "A credencial que deixa o sistema criar cobranças por Pix e cartão e ler pagamentos na sua conta do Mercado Pago, precedida do ambiente (teste ou producao).",
+    grupo: "integracao",
+    natureza: "segredo",
+    controle: "edita",
+    telaDona: "cobranca",
+  },
+  {
+    chave: "MERCADOPAGO_WEBHOOK_TOKEN",
+    rotulo: "Segredo dos avisos e links de pagamento do Mercado Pago",
+    explicacao:
+      "Confere os avisos de pagamento e assina os links que os clientes recebem. É criado sozinho quando você conecta; não há nada a cadastrar no painel do Mercado Pago.",
+    grupo: "integracao",
+    natureza: "segredo",
+    controle: "edita",
+    telaDona: "cobranca",
+  },
+  {
+    chave: "COBRANCA_TAXA_CARTAO_PERCENTUAL",
+    rotulo: "Taxa do cartão no Mercado Pago (%)",
+    explicacao: "Quanto o cartão custa a mais que o Pix, de 0 a 30%. O padrão é 5%: R$ 500 no Pix, R$ 525 no cartão.",
+    grupo: "integracao",
+    natureza: "numero",
+    controle: "edita",
+    telaDona: "cobranca",
+  },
 
   // ── DIAGNÓSTICO: de partida ───────────────────────────────────────────────
   {

@@ -14,7 +14,9 @@ import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
 import { copyToClipboard } from "@/lib/clipboard";
-import type { ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
+import { PROVEDORES_DE_COBRANCA, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
+
+import { TaxaDoCartao } from "./_taxa-do-cartao";
 
 interface AvisoManual {
   url: string;
@@ -57,17 +59,21 @@ export function ConexaoDaCobranca({
   modo,
   last4,
   urlDoWebhook,
+  taxaDoCartao,
 }: {
   provedor: string | null;
   modo: string | null;
   last4: string | null;
   urlDoWebhook: string | null;
+  taxaDoCartao: number;
 }) {
   const t = useT();
   const router = useRouter();
   const [escolhido, setEscolhido] = useState<ProvedorDeCobranca>(
-    provedor === "asaas" || provedor === "efi" ? provedor : "stripe",
+    PROVEDORES_DE_COBRANCA.find((id) => id === provedor) ?? "stripe",
   );
+  // O Access Token do Mercado Pago não diz mais se é de teste: quem cola responde.
+  const [ambiente, setAmbiente] = useState<"" | "teste" | "producao">("");
   const [chave, setChave] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [aPublicar, setAPublicar] = useState<number | null>(null);
@@ -75,6 +81,7 @@ export function ConexaoDaCobranca({
   const [manual, setManual] = useState<AvisoManual | null>(null);
   const asaas = escolhido === "asaas";
   const efi = escolhido === "efi";
+  const mercadoPago = escolhido === "mercadopago";
   // ponytail: o último segmento é o provedor (`urlDoWebhookDaCobranca`); trocá-lo aqui evita levar o env do servidor à tela.
   const urlDoEscolhido = urlDoWebhook === null ? null : urlDoWebhook.replace(/\/[a-z]+$/, `/${escolhido}`);
 
@@ -84,7 +91,7 @@ export function ConexaoDaCobranca({
     try {
       const { data: r } = await apiClient.post<{ data: { modo: string; webhook: "automatico" | { manual: AvisoManual }; publicadas: number } }>(
         "/api/v1/admin/cobranca/conexao",
-        { provedor: escolhido, chave: chave.trim(), ...(confirmar ? { confirmar_publicacao: true } : {}) },
+        { provedor: escolhido, chave: mercadoPago ? `${ambiente}:${chave.trim()}` : chave.trim(), ...(confirmar ? { confirmar_publicacao: true } : {}) },
       );
       setChave("");
       setAPublicar(null);
@@ -112,12 +119,15 @@ export function ConexaoDaCobranca({
   }
 
   return (
+    <div className="space-y-6">
     <Card className="max-w-2xl space-y-4 p-6">
       {urlDoEscolhido === null && (
         // Antes do clique, não depois de um 422: o endereço vem da instalação, fora desta tela.
         <p role="alert" className="rounded-md border p-3 text-sm">
           {efi
             ? t("O Efi só avisa pagamentos num endereço https público (ex.: https://crm.example.com). Configure o domínio do sistema com HTTPS e volte aqui.")
+            : mercadoPago
+            ? t("O Mercado Pago só avisa pagamentos num endereço https público (ex.: https://crm.example.com). Configure o domínio do sistema com HTTPS e volte aqui.")
             : asaas
             ? t("O Asaas só avisa pagamentos num endereço https público (ex.: https://crm.example.com). Configure o domínio do sistema com HTTPS e volte aqui.")
             : t("A Stripe só avisa pagamentos num endereço https público (ex.: https://crm.example.com). Configure o domínio do sistema com HTTPS e volte aqui.")}
@@ -138,11 +148,12 @@ export function ConexaoDaCobranca({
           id="provedor"
           className="h-9 rounded-md border bg-background px-2 text-sm"
           value={escolhido}
-          onChange={(e) => setEscolhido(e.target.value === "asaas" || e.target.value === "efi" ? e.target.value : "stripe")}
+          onChange={(e) => setEscolhido(PROVEDORES_DE_COBRANCA.find((id) => id === e.target.value) ?? "stripe")}
         >
           <option value="stripe">Stripe</option>
           <option value="asaas">Asaas</option>
           <option value="efi">Efi Bank</option>
+          <option value="mercadopago">Mercado Pago</option>
         </select>
         <ul className="space-y-1 pt-1 text-sm text-muted-foreground">
           <li>
@@ -156,24 +167,46 @@ export function ConexaoDaCobranca({
             {t("boleto recorrente com link de pagamento do próprio Efi, que também aceita Pix e cartão na página dele. Pede a credencial da aplicação (Client-Id e Client-Secret).")}
           </li>
           <li>
+            <span className="font-medium text-foreground">Mercado Pago</span>
+            {" — "}
+            {t("o cliente escolhe Pix ou cartão de crédito em 1x, e você decide quanto o cartão custa a mais. Não é débito automático: a cada mês ele recebe um link e paga.")}
+          </li>
+          <li>
             <span className="font-medium text-foreground">Stripe</span>
             {" — "}
             {t("cobra o cartão sozinho todo mês e aceita boleto, mas não tem Pix.")}
           </li>
         </ul>
       </div>
+      {mercadoPago && (
+        <div className="space-y-1">
+          <Label htmlFor="ambiente">{t("Ambiente")}</Label>
+          <select
+            id="ambiente"
+            className="h-9 rounded-md border bg-background px-2 text-sm"
+            value={ambiente}
+            onChange={(e) => setAmbiente(e.target.value === "teste" || e.target.value === "producao" ? e.target.value : "")}
+          >
+            <option value="">{t("Escolha")}</option>
+            <option value="teste">{t("Teste (nenhum pagamento é real)")}</option>
+            <option value="producao">{t("Produção (pagamentos reais)")}</option>
+          </select>
+        </div>
+      )}
       <div className="space-y-1">
-        <Label htmlFor="chave-secreta">{asaas ? t("Chave de API do Asaas") : efi ? t("Credencial do Efi") : t("Chave secreta")}</Label>
+        <Label htmlFor="chave-secreta">{mercadoPago ? "Access Token" : asaas ? t("Chave de API do Asaas") : efi ? t("Credencial do Efi") : t("Chave secreta")}</Label>
         <Input
           id="chave-secreta"
           type="password"
           autoComplete="off"
           value={chave}
           onChange={(e) => setChave(e.target.value)}
-          placeholder={asaas ? "$aact_hmlg_…" : efi ? "teste:client_id:client_secret" : "sk_test_… / rk_test_…"}
+          placeholder={mercadoPago ? "APP_USR-…" : asaas ? "$aact_hmlg_…" : efi ? "teste:client_id:client_secret" : "sk_test_… / rk_test_…"}
         />
         <p className="text-xs text-muted-foreground">
-          {asaas
+          {mercadoPago
+            ? t("No Mercado Pago: Suas integrações › sua aplicação (produto Checkout Pro) › Credenciais de teste ou de produção. Copie o Access Token, não a Public Key. Para receber Pix, a conta precisa ter uma chave Pix cadastrada.")
+            : asaas
             ? t("No Asaas: menu Integrações › Chaves de API. Comece pela conta de sandbox do Asaas; troque pela chave de produção quando a compra de teste der certo.")
             : efi
               ? t("No Efi: Aplicações › sua aplicação › API de Cobranças. Cole no formato ambiente:client_id:client_secret (ambiente = teste ou producao). Homologação e produção são pares DIFERENTES de chaves.")
@@ -198,7 +231,7 @@ export function ConexaoDaCobranca({
           </Button>
         </div>
       )}
-      <Button disabled={ocupado || chave.trim().length < 10 || urlDoEscolhido === null} onClick={() => void conectar(false)}>
+      <Button disabled={ocupado || chave.trim().length < 10 || (mercadoPago && ambiente === "") || urlDoEscolhido === null} onClick={() => void conectar(false)}>
         {t("Testar e conectar")}
       </Button>
       {urlDoEscolhido && (
@@ -258,5 +291,7 @@ export function ConexaoDaCobranca({
         </section>
       )}
     </Card>
+    {mercadoPago && <TaxaDoCartao percentual={taxaDoCartao} />}
+    </div>
   );
 }

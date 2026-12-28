@@ -38,6 +38,7 @@ import { adaptador, modoDoProvedor } from "@/lib/cobranca/provedores";
 import { baseDeTesteDaCobranca } from "@/lib/cobranca/provedores/base-de-teste";
 import { ErroDoProvedor } from "@/lib/cobranca/provedores/contrato";
 import { credencialDaChave } from "@/lib/cobranca/provedores/efi";
+import { credencialDoMercadoPago } from "@/lib/cobranca/provedores/mercadopago";
 import { aplicarRegua } from "@/lib/cobranca/sincronizar";
 import { urlDoWebhookDaCobranca } from "@/lib/cobranca/url";
 import { PROVEDORES_DE_COBRANCA, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
@@ -62,6 +63,7 @@ const CREDENCIAIS: Record<ProvedorDeCobranca, { chave: string; segredo: string }
   stripe: { chave: "STRIPE_SECRET_KEY", segredo: "STRIPE_WEBHOOK_SECRET" },
   asaas: { chave: "ASAAS_API_KEY", segredo: "ASAAS_WEBHOOK_TOKEN" },
   efi: { chave: "EFI_CLIENT", segredo: "EFI_WEBHOOK_TOKEN" },
+  mercadopago: { chave: "MERCADOPAGO_CREDENCIAL", segredo: "MERCADOPAGO_WEBHOOK_TOKEN" },
 };
 
 type MotivoDaRecusa = "chave_invalida" | "sem_permissao" | "provedor_fora" | "modo_divergente";
@@ -84,6 +86,12 @@ const MOTIVO_DA_RECUSA: Record<ProvedorDeCobranca, Record<MotivoDaRecusa, string
     sem_permissao: "Esta aplicação do Efi não tem a API de Cobranças habilitada. No painel do Efi, edite a aplicação e ative a API de Cobranças.",
     provedor_fora: "O Efi não respondeu. Tente de novo em alguns minutos.",
     modo_divergente: "Com o endereço de teste ligado, só vale a credencial de homologação (comece com teste:).",
+  },
+  mercadopago: {
+    chave_invalida: "O Mercado Pago não aceitou esta credencial. Confira se copiou o Access Token inteiro, de uma conta do Brasil.",
+    sem_permissao: "Este Access Token não tem permissão para cobrar. Copie o da sua aplicação, em Suas integrações › Credenciais.",
+    provedor_fora: "O Mercado Pago não respondeu. Tente de novo em alguns minutos.",
+    modo_divergente: "Este Access Token é de teste. Escolha Teste no campo Ambiente, ou cole o Access Token de produção.",
   },
 };
 
@@ -118,6 +126,9 @@ export async function POST(req: NextRequest) {
       422,
       { requestId, details: { motivo: "chave_formato_invalido" } },
     );
+  }
+  if (provedor === "mercadopago" && credencialDoMercadoPago(chave) === null) {
+    return fail("chave_recusada", MOTIVO_DA_RECUSA.mercadopago.chave_invalida, 422, { requestId, details: { motivo: "chave_formato_invalido" } });
   }
   if (provedor === "asaas" && /^\$aact_(?!prod_|hmlg_)/.test(chave)) {
     return fail(

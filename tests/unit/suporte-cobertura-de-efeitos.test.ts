@@ -53,6 +53,9 @@ it("todo handler mutante do app declara guarda de suporte ou é infraestrutura i
   // Encerrar delegação só revoga a própria sessão, validada por auth.uid/session_id
   // no RPC. Precisa funcionar mesmo depois da revogação da agência.
   if(path==="app/api/v1/agencia/sessao/encerrar/route.ts")continue;
+  // A página de pagamento do Mercado Pago: quem paga não tem sessão, e a autoridade é o
+  // token HMAC do link, conferido dentro da rota. O acompanhamento de suporte nunca age por ela.
+  if(path==="app/api/v1/cobranca/pagar/route.ts")continue;
   // O chat no site (spec 36, F1): as duas POST que o VISITANTE chama não têm sessão de
   // quem administra; quem autoriza é a chave pública e o token de visitante, conferidos
   // dentro da rota. O acompanhamento de suporte nunca age por elas. Só estas duas: a

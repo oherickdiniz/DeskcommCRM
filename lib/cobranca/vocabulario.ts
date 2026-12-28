@@ -11,7 +11,7 @@
 export const ESTADOS_DA_ASSINATURA = ["trial", "ativa", "em_atraso", "cancelada"] as const;
 export type EstadoDaAssinatura = (typeof ESTADOS_DA_ASSINATURA)[number];
 
-export const PROVEDORES_DE_COBRANCA = ["stripe", "asaas", "efi"] as const;
+export const PROVEDORES_DE_COBRANCA = ["stripe", "asaas", "efi", "mercadopago"] as const;
 export type ProvedorDeCobranca = (typeof PROVEDORES_DE_COBRANCA)[number];
 
 export const MODOS = ["teste", "producao"] as const;
@@ -38,6 +38,14 @@ export const MOEDAS = ["BRL", "USD", "EUR", "AOA"] as const;
 export const MOEDAS_DO_ASAAS: readonly Moeda[] = ["BRL"];
 /** As moedas que o Efi cobra: ele não tem moeda (só BRL), mesma régua do Asaas. */
 export const MOEDAS_DO_EFI: readonly Moeda[] = ["BRL"];
+/** O Mercado Pago cobra na moeda do país da conta, e aqui só conta do Brasil conecta. */
+export const MOEDAS_DO_MERCADO_PAGO: readonly Moeda[] = ["BRL"];
+/**
+ * Quem não debita sozinho nem tem portal: o cliente abre um link e paga cada mês, e
+ * a página do provedor não o traz de volta logado. As telas mostram o link numa aba
+ * nova e o "Já paguei".
+ */
+export const cobraPorLink = (p: string | null): boolean => p === "asaas" || p === "mercadopago";
 export type Moeda = (typeof MOEDAS)[number];
 
 export const AVISOS_DA_REGUA = ["trial_acabando", "venceu", "suspende_em_breve", "suspensa"] as const;

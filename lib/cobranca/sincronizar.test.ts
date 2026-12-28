@@ -143,6 +143,20 @@ describe("sincronizar", () => {
     expect(ler).toHaveBeenCalledWith({ clienteRef: "cus_1", organizacao: ORG, assinaturaRef: "sub_1" });
   });
 
+  it("⭐ Mercado Pago: a leitura parte da linha, e um cancelamento (ou assinatura nova) no meio a descarta", async () => {
+    m.linha = { ...LINHA, provedor: "mercadopago", provedor_cliente_id: `org:${ORG}`, provedor_assinatura_id: "mp.a", cancela_no_fim: true };
+    ler.mockResolvedValue(situacao({ assinaturaRef: "mp.a", cancelaNoFim: true }));
+    expect(await rodar()).toMatchObject({ tipo: "aplicada" });
+    expect(ler).toHaveBeenLastCalledWith({ clienteRef: `org:${ORG}`, organizacao: ORG, assinaturaRef: "mp.a", cancelaNoFim: true });
+
+    m.linha = { ...LINHA, provedor: "mercadopago", provedor_cliente_id: `org:${ORG}`, provedor_assinatura_id: "mp.a", cancela_no_fim: false };
+    ler.mockResolvedValue(situacao({ assinaturaRef: "mp.a" }));
+    m.casPerdidos = 1;
+    m.aoPerder = () => { m.linha = { ...m.linha, cancela_no_fim: true }; };
+    expect(await rodar()).toEqual({ tipo: "descartada" });
+    expect(m.linha?.cancela_no_fim).toBe(true);
+  });
+
   it("⭐ trial vencido: aviso final há 49 h passa direto pela tolerância de 7 — suspensa, com mensagem de ASSINAR", async () => {
     m.linha = {
       ...LINHA, provedor: null, provedor_cliente_id: null, provedor_assinatura_id: null,

@@ -143,6 +143,14 @@ describe("checklist com o Asaas (PR 3b)", () => {
     expect(passo(asaas, "publicar")?.comoFazer).toContain("NÃO conseguem pagar");
   });
 
+  it("⭐ Mercado Pago: a compra de teste e a publicação falam do Mercado Pago, sem cartão nem chave da Stripe", () => {
+    const mp = { ...VAZIA, provedor: "mercadopago" as const, modo: "teste" as const, chaveLast4: "0001" };
+    expect(passo(mp, "compra")?.comoFazer).toContain("cartão de teste do Mercado Pago");
+    expect(passo(mp, "compra")?.comoFazer).not.toContain("4242");
+    expect(passo(mp, "publicar")?.comoFazer).toContain("Access Token de produção");
+    expect(passo(mp, "publicar")?.comoFazer).not.toContain("sk_live_");
+  });
+
   it("controle: a Stripe segue com o texto de sempre", () => {
     const stripe = { ...VAZIA, provedor: "stripe" as const, modo: "teste" as const, chaveLast4: "4242" };
     expect(passo(stripe, "aviso")?.href).toBeNull();
