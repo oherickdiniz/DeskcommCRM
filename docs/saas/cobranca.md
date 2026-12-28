@@ -32,26 +32,45 @@ pagamento **não é cadastrado no painel do Efi**: a URL e o token viajam em cad
 por esta instalação, então não há passo manual e não há o que colar no painel dele. **Ele cobra só em
 real**: com o Efi conectado, plano em dólar ou euro é recusado na criação, como no Asaas.
 
-**Mercado Pago.** Pix ou **cartão de crédito em 1x**, com **preços diferentes**: o preço do plano é o
+**Mercado Pago.** Pix ou **cartão de crédito cobrado sozinho**, com **preços diferentes**: o preço do plano é o
 do Pix, e no cartão entra um acréscimo que você define (padrão 5%: R$ 500,00 no Pix, R$ 525,00 no
 cartão). Quem mostra os dois preços é uma página do próprio sistema (`/cobranca/pagar/…`), que abre
 sem login; cada botão leva ao Mercado Pago só com a forma escolhida. Quem tem saldo na conta Mercado
 Pago pode usá-lo nos dois casos, pelo valor da forma que escolheu. Diferenças que importam:
 
-- **Não é débito automático.** O cliente paga cada mês pelo link, que aparece para ele a partir de
-  10 dias antes do vencimento e segue no aviso do dia do vencimento.
+- **No Pix, não é débito automático.** O cliente paga cada mês pelo link, que aparece para ele a
+  partir de 10 dias antes do vencimento e segue no aviso do dia do vencimento.
+- **No cartão, é.** O cliente cadastra o cartão uma vez, na página do Mercado Pago, e a cobrança sai
+  sozinha a cada período. O número do cartão não passa por este sistema. Se ele já pagou o mês ou está
+  no teste grátis, a primeira cobrança sai no último dia; senão, logo depois do cadastro.
+- **O e-mail tem de ser o da conta Mercado Pago de quem paga.** A página pede, e o Mercado Pago recusa
+  a cobrança se a pessoa entrar lá com outro. O e-mail não fica guardado aqui.
+- **Cartão recusado:** quem decide quantas vezes tentar de novo é o Mercado Pago. Aqui a empresa
+  entra em atraso, com os avisos e a tolerância de sempre, e o link volta a aparecer para ela
+  cadastrar outro cartão ou pagar com Pix.
+- **Trocar, parar e cancelar:** em **Gerenciar pagamento**, o cliente troca o cartão ou para a
+  cobrança automática. Trocar de cartão, pagar com Pix depois de uma recusa, cancelar a assinatura ou
+  tornar a empresa isenta encerra a cobrança no Mercado Pago antes; se ele não confirmar, a tela avisa
+  e nada muda.
+- **Trocar de plano** muda o valor das próximas cobranças no cartão. A diferença do upgrade é paga à
+  parte, por Pix ou cartão em 1x. Mudar o acréscimo não mexe em quem já cadastrou o cartão.
+- **A confirmação do cartão pode levar até 1 hora:** o Mercado Pago não avisa as cobranças de
+  assinatura neste sistema, que confere de hora em hora quem está devendo. **Já paguei** confere na hora.
 - **Pagou antes** do vencimento, não perde dias. **Pagou atrasado**, dentro da tolerância da régua,
   mantém o dia do vencimento; depois dela, o mês novo começa no dia do pagamento.
-- **Não há portal nem CPF a pedir**, e o aviso de pagamento não é cadastrado no painel: o endereço
+- **Não há CPF a pedir**, e o aviso de pagamento do Pix não é cadastrado no painel: o endereço
   viaja em cada cobrança.
+- **Para testar o cartão**, a credencial de teste comum (`TEST-…`) não serve: o Mercado Pago só aceita
+  assinatura com o Access Token (`APP_USR-…`) de uma **conta de teste de vendedor**, com o Ambiente em
+  Teste, e um **comprador de teste** pagando. As duas contas são criadas no painel dele.
 - **Só em real**, e só com conta Mercado Pago do Brasil.
 - **O acréscimo é seu; a tarifa do Mercado Pago também.** Ela sai do valor que o cliente pagou.
 - **Estorno e contestação** feitos no painel do Mercado Pago voltam o período a "devido" quando são
   do último pagamento. Dois pagamentos do mesmo mês aparecem em "Problemas para resolver".
 
 Vende para pequena empresa brasileira que paga no Pix ou no boleto? **Asaas** (fatura avulsa) ou
-**Efi Bank** (boleto recorrente). Quer cobrar mais no cartão do que no Pix? **Mercado Pago**. Cliente que
-prefere cartão no automático? **Stripe.** Uma instalação trabalha com um provedor por vez.
+**Efi Bank** (boleto recorrente). Quer Pix e cartão no automático, com o cartão mais caro? **Mercado Pago**. Cliente que
+só usa cartão no automático? **Stripe.** Uma instalação trabalha com um provedor por vez.
 Trocar de provedor só é possível enquanto nenhuma empresa paga de verdade pelo provedor atual:
 depois disso a tela recusa, para não deixar essas assinaturas sem leitura.
 

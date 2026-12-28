@@ -169,7 +169,7 @@ export function ConexaoDaCobranca({
           <li>
             <span className="font-medium text-foreground">Mercado Pago</span>
             {" — "}
-            {t("o cliente escolhe Pix ou cartão de crédito em 1x, e você decide quanto o cartão custa a mais. Não é débito automático: a cada mês ele recebe um link e paga.")}
+            {t("o cliente escolhe: Pix, pago todo mês por um link, ou cartão de crédito, cobrado sozinho todo mês. Você decide quanto o cartão custa a mais.")}
           </li>
           <li>
             <span className="font-medium text-foreground">Stripe</span>

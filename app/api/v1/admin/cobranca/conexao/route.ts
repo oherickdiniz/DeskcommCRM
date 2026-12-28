@@ -38,7 +38,7 @@ import { adaptador, modoDoProvedor } from "@/lib/cobranca/provedores";
 import { baseDeTesteDaCobranca } from "@/lib/cobranca/provedores/base-de-teste";
 import { ErroDoProvedor } from "@/lib/cobranca/provedores/contrato";
 import { credencialDaChave } from "@/lib/cobranca/provedores/efi";
-import { credencialDoMercadoPago } from "@/lib/cobranca/provedores/mercadopago";
+import { credencialDoMercadoPago, esperaCobrancaNoCartao } from "@/lib/cobranca/provedores/mercadopago";
 import { aplicarRegua } from "@/lib/cobranca/sincronizar";
 import { urlDoWebhookDaCobranca } from "@/lib/cobranca/url";
 import { PROVEDORES_DE_COBRANCA, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
@@ -358,15 +358,17 @@ async function contarAssinaturasComProvedor(
 ): Promise<{ contagem: Map<string, number>; umCliente: Map<string, string> } | "erro"> {
   const { data, error } = await admin
     .from("cobranca_assinaturas")
-    .select("provedor, modo, provedor_cliente_id")
+    .select("provedor, modo, provedor_cliente_id, provedor_assinatura_id")
     .not("provedor", "is", null);
   if (error) return "erro";
   const contagem = new Map<string, number>();
   const umCliente = new Map<string, string>();
-  for (const l of (data ?? []) as Array<{ provedor: string; modo: string | null; provedor_cliente_id: string | null }>) {
+  for (const l of (data ?? []) as Array<{ provedor: string; modo: string | null; provedor_cliente_id: string | null; provedor_assinatura_id: string | null }>) {
     const k = `${l.provedor}:${l.modo}`;
     contagem.set(k, (contagem.get(k) ?? 0) + 1);
     if (l.provedor_cliente_id && !umCliente.has(k)) umCliente.set(k, l.provedor_cliente_id);
+    // O Mercado Pago não tem cliente: quem prova a conta é uma cobrança automática no cartão.
+    if (l.provedor === "mercadopago" && esperaCobrancaNoCartao(l.provedor_assinatura_id)) umCliente.set(k, l.provedor_assinatura_id!);
   }
   return { contagem, umCliente };
 }

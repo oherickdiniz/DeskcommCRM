@@ -20143,21 +20143,21 @@ export const DICIONARIO: Traducoes = {
   "Quando a compra de teste der certo, escolha Produção em Conexão e cole o Access Token de produção. Até lá, clientes reais NÃO conseguem pagar.": {
     es: "Cuando la compra de prueba funcione, elige Producción en Conexión y pega el Access Token de producción. Hasta entonces, los clientes reales NO pueden pagar.",
   },
-  "Seu pagamento está pronto. Escolha Pix ou cartão de crédito em 1x.": {
-    es: "Tu pago está listo. Elige Pix o tarjeta de crédito en 1 cuota.",
+  "Seu pagamento está pronto. Escolha Pix, ou cartão de crédito cobrado sozinho.": {
+    es: "Tu pago está listo. Elige Pix, o tarjeta de crédito con cobro automático.",
   },
   "Ir para o pagamento": { es: "Ir al pago" },
-  "O pagamento abre numa nova aba. A cobrança não é automática: a cada período, pague por este link. Depois de pagar, volte aqui e clique em Já paguei.": {
-    es: "El pago se abre en una pestaña nueva. El cobro no es automático: en cada período, paga por este enlace. Después de pagar, vuelve aquí y haz clic en Ya pagué.",
+  "O pagamento abre numa nova aba. No Pix, você paga cada período por este link; no cartão, a cobrança sai sozinha. Depois de pagar, volte aqui e clique em Já paguei.": {
+    es: "El pago se abre en una pestaña nueva. Con Pix, pagas cada período por este enlace; con tarjeta, el cobro es automático. Después de pagar, vuelve aquí y haz clic en Ya pagué.",
   },
-  "Pagamento processado pelo Mercado Pago: Pix ou cartão de crédito em 1x. A cobrança não é automática: a cada período você recebe um link para pagar.": {
-    es: "Pago procesado por Mercado Pago: Pix o tarjeta de crédito en 1 cuota. El cobro no es automático: en cada período recibes un enlace para pagar.",
+  "Pagamento processado pelo Mercado Pago. No Pix, a cada período você recebe um link para pagar; no cartão de crédito, a cobrança sai sozinha.": {
+    es: "Pago procesado por Mercado Pago. Con Pix, en cada período recibes un enlace para pagar; con tarjeta de crédito, el cobro es automático.",
   },
   "O Mercado Pago só avisa pagamentos num endereço https público (ex.: https://crm.example.com). Configure o domínio do sistema com HTTPS e volte aqui.": {
     es: "Mercado Pago solo avisa los pagos en una dirección https pública (ej.: https://crm.example.com). Configura el dominio del sistema con HTTPS y vuelve aquí.",
   },
-  "o cliente escolhe Pix ou cartão de crédito em 1x, e você decide quanto o cartão custa a mais. Não é débito automático: a cada mês ele recebe um link e paga.": {
-    es: "el cliente elige Pix o tarjeta de crédito en 1 cuota, y tú decides cuánto más cuesta la tarjeta. No es débito automático: cada mes recibe un enlace y paga.",
+  "o cliente escolhe: Pix, pago todo mês por um link, ou cartão de crédito, cobrado sozinho todo mês. Você decide quanto o cartão custa a mais.": {
+    es: "el cliente elige: Pix, pagado cada mes por un enlace, o tarjeta de crédito, con cobro automático cada mes. Tú decides cuánto más cuesta la tarjeta.",
   },
   "Teste (nenhum pagamento é real)": { es: "Prueba (ningún pago es real)" },
   "Produção (pagamentos reais)": { es: "Producción (pagos reales)" },
@@ -20167,8 +20167,8 @@ export const DICIONARIO: Traducoes = {
   "Taxa salva.": { es: "Recargo guardado." },
   "Pix e cartão de crédito": { es: "Pix y tarjeta de crédito" },
   "Acréscimo no cartão (%)": { es: "Recargo en la tarjeta (%)" },
-  "De 0 a {n}%. O preço do plano é o do Pix; no cartão, em 1x, entra este acréscimo. Vale para os próximos pagamentos.": {
-    es: "De 0 a {n}%. El precio del plan es el de Pix; en la tarjeta, en 1 cuota, se suma este recargo. Vale para los próximos pagos.",
+  "De 0 a {n}%. O preço do plano é o do Pix; no cartão entra este acréscimo. Quem já tem o cartão cadastrado continua no valor que aceitou, até trocar de cartão ou de plano.": {
+    es: "De 0 a {n}%. El precio del plan es el de Pix; en la tarjeta se suma este recargo. Quien ya registró su tarjeta sigue con el valor que aceptó, hasta cambiar de tarjeta o de plan.",
   },
   "Exemplo: {pix} no Pix, {cartao} no cartão.": {
     es: "Ejemplo: {pix} con Pix, {cartao} con tarjeta.",
@@ -20186,12 +20186,31 @@ export const DICIONARIO: Traducoes = {
   "Ainda não identificamos o pagamento. Se você acabou de pagar, confira de novo em instantes.": {
     es: "Aún no identificamos el pago. Si acabas de pagar, comprueba de nuevo en unos instantes.",
   },
+  "Cartão cadastrado: a próxima cobrança sai sozinha em {data}.": { es: "Tarjeta registrada: el próximo cobro sale solo el {data}." },
+  "Cartão cadastrado: a cobrança está sendo processada.": { es: "Tarjeta registrada: el cobro se está procesando." },
+  "A cobrança no cartão ainda não foi aprovada. Cadastre outro cartão ou pague com Pix.": { es: "El cobro en la tarjeta aún no fue aprobado. Registra otra tarjeta o paga con Pix." },
+  "Pronto! Seu cartão está cadastrado e a cobrança sai sozinha.": { es: "¡Listo! Tu tarjeta está registrada y el cobro es automático." },
+  "Cobrança automática encerrada. O cartão não será mais cobrado.": { es: "Cobro automático terminado. No se cobrará más a la tarjeta." },
+  "Trocar o cartão": { es: "Cambiar la tarjeta" },
+  "Cartão de crédito, cobrado sozinho": { es: "Tarjeta de crédito, cobro automático" },
+  "/ano": { es: "/año" },
+  "E-mail da conta Mercado Pago de quem vai pagar": { es: "Correo de la cuenta de Mercado Pago de quien va a pagar" },
+  "Use o mesmo e-mail na página do Mercado Pago: com outro, a cobrança é recusada. Ele não fica guardado neste sistema.": { es: "Usa el mismo correo en la página de Mercado Pago: con otro, el cobro se rechaza. No se guarda en este sistema." },
+  "{valor} por ano, cobrados sozinhos no cartão.": { es: "{valor} por año, cobrados automáticamente en la tarjeta." },
+  "{valor} por mês, cobrados sozinhos no cartão.": { es: "{valor} por mes, cobrados automáticamente en la tarjeta." },
+  "A primeira cobrança sai em {data}.": { es: "El primer cobro sale el {data}." },
+  "A primeira cobrança sai logo depois do cadastro.": { es: "El primer cobro sale justo después del registro." },
+  "Você pode parar quando quiser, nesta página.": { es: "Puedes detenerlo cuando quieras, en esta página." },
+  "O cartão atual deixa de ser cobrado assim que você continuar.": { es: "La tarjeta actual deja de cobrarse en cuanto continúes." },
+  "Continuar no Mercado Pago": { es: "Continuar en Mercado Pago" },
+  "Parar a cobrança automática": { es: "Detener el cobro automático" },
+  "O cartão deixa de ser cobrado, e as próximas mensalidades passam a ser pagas por aqui. A assinatura continua.": { es: "La tarjeta deja de cobrarse y las próximas mensualidades se pagan por aquí. La suscripción continúa." },
+  "Parar de cobrar o cartão": { es: "Dejar de cobrar la tarjeta" },
+  "O Mercado Pago não abriu o cadastro do cartão. Confira o e-mail de quem vai pagar ou use o Pix.": { es: "Mercado Pago no abrió el registro de la tarjeta. Comprueba el correo de quien va a pagar o usa Pix." },
+  "Informe o e-mail de quem vai pagar.": { es: "Indica el correo de quien va a pagar." },
+  "Sua assinatura mudou agora há pouco. Recarregue a página e tente de novo.": { es: "Tu suscripción cambió hace un momento. Recarga la página e inténtalo de nuevo." },
   "Pagar com Pix": { es: "Pagar con Pix" },
   "Cartão de crédito em 1x": { es: "Tarjeta de crédito en 1 cuota" },
-  "No cartão há um acréscimo de {n}%.": { es: "Con tarjeta hay un recargo del {n}%." },
-  "O pagamento é feito na página do Mercado Pago.": {
-    es: "El pago se hace en la página de Mercado Pago.",
-  },
   "Ir para o sistema": { es: "Ir al sistema" },
   "Esta forma de pagamento não está disponível agora. Use a outra.": {
     es: "Esta forma de pago no está disponible ahora. Usa la otra.",

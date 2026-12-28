@@ -148,7 +148,7 @@ export function ContinuarPagamento(p: Props) {
       )}
       {recado && <p role={falhou ? "alert" : "status"} aria-live="polite" className="text-sm">{recado}</p>}
       {p.provedor === "asaas" && <p className="text-sm text-muted-foreground">{t("Pagamento processado pelo Asaas. Escolha entre as formas disponíveis na fatura; as próximas cobranças seguem as condições apresentadas pelo provedor.")}</p>}
-      {p.provedor === "mercadopago" && <p className="text-sm text-muted-foreground">{t("Pagamento processado pelo Mercado Pago: Pix ou cartão de crédito em 1x. A cobrança não é automática: a cada período você recebe um link para pagar.")}</p>}
+      {p.provedor === "mercadopago" && <p className="text-sm text-muted-foreground">{t("Pagamento processado pelo Mercado Pago. No Pix, a cada período você recebe um link para pagar; no cartão de crédito, a cobrança sai sozinha.")}</p>}
     </div>
   );
 }

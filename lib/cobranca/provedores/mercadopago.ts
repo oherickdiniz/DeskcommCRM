@@ -1,14 +1,15 @@
 /**
  * O ADAPTADOR DO MERCADO PAGO da cobrança do revendedor.
  *
- * Por que existe ao lado do Asaas: Pix e cartão em 1x com preços DIFERENTES (o
- * cartão leva uma taxa). O Checkout Pro cobra um preço só por checkout, e a
- * assinatura do Mercado Pago só cobra cartão. Então não há assinatura no provedor:
+ * Por que existe ao lado do Asaas: Pix e cartão com preços DIFERENTES (o cartão
+ * leva uma taxa). O Checkout Pro cobra um preço só por checkout, e a assinatura do
+ * Mercado Pago só cobra cartão. Então a assinatura é nossa, e a dele é só um MEIO de
+ * pagar os períodos dela, ao lado do Pix:
  *
  * - **A assinatura é nossa e cabe na referência** (`provedor_assinatura_id`):
- *   `mp.<id>.<n>.<mes|ano>.<desde>.<ate>.<dia>[.x]` — quantos períodos já foram
- *   pagos, o último período pago (dias civis de São Paulo), o dia de vencimento e
- *   se terminou. `lerSituacao` lê no provedor SÓ a cobrança seguinte e a última
+ *   `mp.<id>.<n>.<mes|ano>.<desde>.<ate>.<dia>[.<c|r|p><cartão>-<contadas>][.x]` —
+ *   quantos períodos já foram pagos, o último período pago (dias civis de São Paulo),
+ *   o dia de vencimento, a cobrança automática no cartão e se terminou. `lerSituacao` lê no provedor SÓ a cobrança seguinte e a última
  *   paga, e devolve a referência avançada. Por isso a busca do provedor, que só
  *   alcança 12 meses, basta também para plano anual.
  * - **Cada cobrança tem referência própria** (`external_reference`):
@@ -16,6 +17,13 @@
  *   pagamento em dobro (`assinaturasVivas: 2`, que a Visão geral mostra).
  * - **O checkout é a página `/cobranca/pagar/<token>`**, que mostra Pix e cartão e
  *   chama `criarPreferencia` com o preço do banco. A preferência vale 30 minutos.
+ * - **O cartão da mensalidade é automático** (`/preapproval`, a assinatura deles): a
+ *   pessoa cadastra o cartão na página do Mercado Pago, e cada cobrança aprovada paga
+ *   um período da NOSSA assinatura. A referência guarda quantas já foram contadas.
+ *   Existe no máximo UMA cobrança automática por empresa: qualquer escolha nova a
+ *   encerra antes (`encerrarCartao`), senão a mesma mensalidade sairia duas vezes.
+ *   Assinatura não aceita `notification_url`: quem descobre a cobrança é a releitura
+ *   (a volta da página, "Já paguei" e o cron).
  *
  * Regras, cada uma com caso em mercadopago.test.ts:
  * - A credencial é `<teste|producao>:<Access Token>`: o começo do token não diz mais
@@ -31,6 +39,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import { carimboDoAviso, carimboDoAvisoConfere, tokenDaPagina, type TipoDaPagina } from "@/lib/cobranca/pagina-de-pagamento";
+import { valorNoCartao } from "@/lib/cobranca/taxa-do-cartao";
 import { MOEDAS_DO_MERCADO_PAGO, type Intervalo } from "@/lib/cobranca/vocabulario";
 import { logger } from "@/lib/logger";
 
@@ -47,11 +56,17 @@ const DIA_MS = 86_400_000;
 const VALIDADE_DA_PREFERENCIA_MS = 30 * 60_000;
 /** A próxima mensalidade aparece para pagar a partir de 10 dias antes. */
 const ANTECEDENCIA_DO_LINK_MS = 10 * DIA_MS;
+/** O Mercado Pago cobra ao longo do dia: sem recusa, a cobrança do cartão só conta como atrasada depois disto. */
+const FOLGA_DO_CARTAO_MS = 2 * DIA_MS;
+/** Página de `/authorized_payments/search`; o teto cobre mais de 12 anos de mensalidades. */
+const COBRANCAS_POR_PAGINA = 15;
+const PAGINAS_DE_COBRANCAS = 10;
 const HOSTS_DE_LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const CODIGO_SEGURO = /^[A-Za-z0-9_.:-]{1,80}$/;
 const CREDENCIAL = /^(teste|producao):((?:APP_USR|TEST)-[A-Za-z0-9_-]{10,250})$/;
 const REF_DA_ORG = /^org:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
-const REF_DA_ASSINATURA = /^mp\.([a-z0-9]{6,12})\.(\d{1,4})\.(mes|ano)\.(0|\d{8})\.(0|\d{8})\.(\d{1,2})(\.x)?$/;
+const REF_DA_ASSINATURA = /^mp\.([a-z0-9]{6,12})\.(\d{1,4})\.(mes|ano)\.(0|\d{8})\.(0|\d{8})\.(\d{1,2})(?:\.([crp])([A-Za-z0-9]{8,64})-(\d{1,4}))?(\.x)?$/;
+const ID_DO_CARTAO = /^[A-Za-z0-9]{8,64}$/;
 const REF_DO_AJUSTE = /^crm-aj-[0-9a-f]{32}$/;
 const UUID = z.string().uuid();
 
@@ -82,20 +97,42 @@ export interface AssinaturaDoMercadoPago {
   readonly ate: string;
   /** O dia do mês do vencimento: 31 vira 28 em fevereiro e volta a 31 em março. */
   readonly dia: number;
+  /** A cobrança automática no cartão, quando já se cadastrou uma. */
+  readonly cartao?: CartaoAutomatico;
   readonly encerrada: boolean;
 }
+
+export interface CartaoAutomatico {
+  /** O id da assinatura no Mercado Pago (`/preapproval/{id}`). */
+  readonly id: string;
+  /** `ativo`: cobra sozinho. `recusado`: ativo, mas a cobrança não passou. `parado`: à espera do cartão, pausado ou encerrado. */
+  readonly estado: "ativo" | "recusado" | "parado";
+  /** Quantas cobranças aprovadas dele já viraram período pago. */
+  readonly contadas: number;
+}
+const LETRA = { ativo: "c", recusado: "r", parado: "p" } as const;
+const ESTADO_DA_LETRA: Record<string, CartaoAutomatico["estado"]> = { c: "ativo", r: "recusado", p: "parado" };
 
 export function lerAssinatura(ref: string | null | undefined): AssinaturaDoMercadoPago | null {
   const m = ref ? REF_DA_ASSINATURA.exec(ref) : null;
   if (!m) return null;
   return {
     id: m[1]!, pagos: Number(m[2]), intervalo: m[3] === "ano" ? "ano" : "mes",
-    desde: m[4]!, ate: m[5]!, dia: Number(m[6]), encerrada: m[7] !== undefined,
+    desde: m[4]!, ate: m[5]!, dia: Number(m[6]),
+    ...(m[8] ? { cartao: { id: m[8], estado: ESTADO_DA_LETRA[m[7]!]!, contadas: Number(m[9]) } } : {}),
+    encerrada: m[10] !== undefined,
   };
 }
 
 export function escreverAssinatura(a: AssinaturaDoMercadoPago): string {
-  return `mp.${a.id}.${a.pagos}.${a.intervalo}.${a.desde}.${a.ate}.${a.dia}${a.encerrada ? ".x" : ""}`;
+  const cartao = a.cartao ? `.${LETRA[a.cartao.estado]}${a.cartao.id}-${a.cartao.contadas}` : "";
+  return `mp.${a.id}.${a.pagos}.${a.intervalo}.${a.desde}.${a.ate}.${a.dia}${cartao}${a.encerrada ? ".x" : ""}`;
+}
+
+/** A assinatura tem uma cobrança automática no cartão que pode entrar a qualquer hora. */
+export function esperaCobrancaNoCartao(ref: string | null | undefined): boolean {
+  const a = lerAssinatura(ref);
+  return a !== null && a.cartao !== undefined && !a.encerrada;
 }
 
 /** A `external_reference` da próxima cobrança da assinatura (até 64: letras, números, `-` e `_`). */
@@ -126,6 +163,17 @@ export function horaDePagar(a: AssinaturaDoMercadoPago, agora: Date): boolean {
 export const vencimentoDe = (a: AssinaturaDoMercadoPago): Date | null => fimDoDia(a.ate);
 
 /**
+ * Quando o cartão cadastrado agora faz a primeira cobrança: no começo do último dia
+ * já pago (ou do teste grátis), ou `null` = já, porque não há dia pago pela frente.
+ */
+export function primeiraCobrancaDoCartao(a: AssinaturaDoMercadoPago, agora: Date): Date | null {
+  const fim = fimDoDia(a.ate);
+  if (fim === null) return null;
+  const inicio = new Date(fim.getTime() - DIA_MS + 5 * 60_000);
+  return inicio > agora ? inicio : null;
+}
+
+/**
  * O período que um pagamento compra. Pagou antes do fim do teste ou do vencimento:
  * começa onde o anterior acaba (ninguém perde dias). Pagou atrasado dentro da
  * tolerância: também, porque usou esses dias. Pagou depois dela: a empresa esteve
@@ -153,6 +201,15 @@ const busca = z.object({ results: z.array(pagamento) });
 const usuario = z.object({ site_id: z.string().nullish(), tags: z.array(z.string()).nullish() });
 const meios = z.array(z.object({ id: z.string(), payment_type_id: z.string() }));
 const preferencia = z.object({ id: z.string(), init_point: z.string() });
+const assinaturaNoCartao = z.object({ id: z.string().regex(ID_DO_CARTAO), status: z.string(), date_created: z.string().nullish() });
+const cobrancasDoCartao = z.object({
+  paging: z.object({ total: z.number() }).nullish(),
+  results: z.array(z.object({
+    debit_date: z.string().nullish(),
+    date_created: z.string().nullish(),
+    payment: z.object({ status: z.string().nullish() }).nullish(),
+  })),
+});
 
 /** Dinheiro que entrou e ficou. Em disputa ainda não foi devolvido. */
 const PAGO = new Set(["approved", "in_mediation"]);
@@ -193,6 +250,8 @@ export interface DependenciasDoMercadoPago {
   lerSegredo: () => Promise<string | null>;
   /** A tolerância da régua: até ela, pagar atrasado não muda o dia do vencimento. */
   tolerancia: () => Promise<number>;
+  /** O acréscimo do cartão (%), para a troca de plano mudar o valor da cobrança automática. */
+  percentual: () => Promise<number>;
 }
 
 export interface AdaptadorDoMercadoPago extends AdaptadorDeCobranca {
@@ -205,6 +264,17 @@ export interface AdaptadorDoMercadoPago extends AdaptadorDeCobranca {
     forma: FormaDePagamento;
     urlDeVolta: string;
   }): Promise<string>;
+  /** Abre o cadastro da cobrança automática. Nada é cobrado até a pessoa pôr o cartão na página devolvida. */
+  criarCobrancaNoCartao(p: {
+    orgId: string;
+    assinatura: AssinaturaDoMercadoPago;
+    titulo: string;
+    valorCents: number;
+    email: string;
+    urlDeVolta: string;
+  }): Promise<{ id: string; url: string }>;
+  /** Encerra a cobrança automática de vez. Só volta sem erro se o Mercado Pago disser que ela acabou. */
+  encerrarCartao(id: string): Promise<void>;
 }
 
 export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): AdaptadorDoMercadoPago {
@@ -225,8 +295,8 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     return c;
   }
 
-  /** GET repete em transitório; POST só em 429, que é recusa antes de processar. */
-  async function chamar(metodo: "GET" | "POST", caminho: string, corpo?: Record<string, unknown>): Promise<unknown> {
+  /** GET e PUT (que grava sempre o mesmo valor) repetem em transitório; POST só em 429, que é recusa antes de processar. */
+  async function chamar(metodo: "GET" | "POST" | "PUT", caminho: string, corpo?: Record<string, unknown>): Promise<unknown> {
     const { token } = await credencial();
     const base = (dep.baseUrl ?? MERCADO_PAGO_API_BASE).replace(/\/+$/, "");
     for (let tentativa = 1; ; tentativa += 1) {
@@ -273,6 +343,14 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     return `${publica}/cobranca/pagar/${tokenDaPagina(orgId, tipo, segredo)}`;
   }
 
+  function enderecoSeguro(url: string): string {
+    const esquema = URL.canParse(url) ? new URL(url).protocol : "";
+    if (esquema !== "https:" && !(esquema === "http:" && dep.baseUrl !== undefined)) {
+      throw new ErroDoProvedor(200, "resposta_invalida", false);
+    }
+    return url;
+  }
+
   async function pagamentosDe(referencia: string): Promise<Pagamento[]> {
     const { modo } = await credencial();
     const q = new URLSearchParams({
@@ -281,6 +359,47 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     });
     const { results } = ler(busca, await chamar("GET", `/v1/payments/search?${q}`));
     return modo === "producao" ? results.filter((p) => p.live_mode !== false) : results;
+  }
+
+  const lerCartao = async (id: string) => ler(assinaturaNoCartao, await chamar("GET", `/preapproval/${id}`));
+
+  /** Todas as cobranças que o cartão automático já fez, da mais antiga à mais nova. */
+  async function cobrancasDe(id: string): Promise<Array<{ status: string; em: number }>> {
+    const todas: Array<{ status: string; em: number }> = [];
+    for (let pagina = 0; pagina < PAGINAS_DE_COBRANCAS; pagina += 1) {
+      const q = new URLSearchParams({ preapproval_id: id, limit: String(COBRANCAS_POR_PAGINA), offset: String(todas.length) });
+      const { results, paging } = ler(cobrancasDoCartao, await chamar("GET", `/authorized_payments/search?${q}`));
+      todas.push(...results.map((x) => ({ status: x.payment?.status ?? "", em: Date.parse(x.debit_date ?? x.date_created ?? "") })));
+      if (results.length === 0 || todas.length >= (paging?.total ?? 0)) break;
+    }
+    if (todas.some((x) => PAGO.has(x.status) && !Number.isFinite(x.em))) throw new ErroDoProvedor(200, "resposta_invalida", false);
+    return todas.sort((x, y) => (x.em || 0) - (y.em || 0));
+  }
+
+  /**
+   * A assinatura com o que o cartão automático pagou (ou devolveu) desde a última leitura.
+   * `coberta`: o cartão foi cadastrado antes do vencimento e nada foi recusado, então a
+   * cobrança deste período está a caminho. Quem cadastrou já devendo segue devendo até pagar.
+   */
+  async function comOCartao(a: AssinaturaDoMercadoPago, c: CartaoAutomatico): Promise<{ a: AssinaturaDoMercadoPago; coberta: boolean }> {
+    const [lido, cobrancas, tolerancia] = await Promise.all([lerCartao(c.id), cobrancasDe(c.id), dep.tolerancia()]);
+    const pagas = cobrancas.filter((x) => PAGO.has(x.status));
+    let r = a;
+    // ponytail: estorno e cobrança nova entre duas leituras se anulam; as leituras são de horas, as cobranças, de um mês.
+    pagas.slice(c.contadas).forEach((x, i) => {
+      // A 1ª cobrança define o dia do Mercado Pago. Manter o vencimento antigo deixaria
+      // todo mês seguinte "atrasado" pelos mesmos dias: atrasada, ela recomeça o período.
+      r = avancar(r, new Date(x.em), c.contadas + i === 0 ? 0 : tolerancia);
+    });
+    if (pagas.length < c.contadas && r.pagos > 0) r = { ...r, pagos: r.pagos - 1, ate: r.desde, desde: "0" };
+
+    const ultima = cobrancas.filter((x) => x.status !== "").at(-1);
+    const fim = fimDoDia(r.ate)?.getTime() ?? 0;
+    const cadastro = Date.parse(lido.date_created ?? "") || 0;
+    const devidaDesde = Math.max(fim, cadastro);
+    const recusado = ultima?.status === "rejected" || (devidaDesde > 0 && agora().getTime() - devidaDesde > FOLGA_DO_CARTAO_MS);
+    const estado = lido.status !== "authorized" ? "parado" : recusado ? "recusado" : "ativo";
+    return { a: { ...r, cartao: { id: c.id, estado, contadas: pagas.length } }, coberta: estado === "ativo" && cadastro <= fim };
   }
 
   const adaptador: AdaptadorDoMercadoPago = {
@@ -320,8 +439,17 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     async removerWebhooks() {
       return 0;
     },
+    /** Com a referência de quem tem cartão automático, confere que a cobrança dele está NESTA conta. */
     async clienteExiste(clienteRef) {
-      return REF_DA_ORG.test(clienteRef);
+      const cartao = lerAssinatura(clienteRef)?.cartao;
+      if (!cartao) return REF_DA_ORG.test(clienteRef) || lerAssinatura(clienteRef) !== null;
+      try {
+        await lerCartao(cartao.id);
+        return true;
+      } catch (e) {
+        if (e instanceof ErroDoProvedor && (e.status === 404 || e.status === 403)) return false;
+        throw e;
+      }
     },
     verificarWebhook: verificarWebhookMercadoPago,
     async garantirCliente(org) {
@@ -369,7 +497,9 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
 
       const proxima = (await pagamentosDe(referenciaDaCobranca(orgId, a, a.pagos))).filter((x) => PAGO.has(x.status));
       if (a.encerrada) {
-        return { ...situacao(a, { vivas: 0, link: null, cancelaNoFim: false, agora: agora() }), pagamentoSemAssinaturaViva: proxima.length > 0 };
+        // Encerrada não reabre: a referência fica como estava, e o pagamento vira aviso ao dono.
+        const pagou = proxima.length > 0 || (a.cartao !== undefined && (await comOCartao(a, a.cartao)).a.cartao!.contadas > a.cartao.contadas);
+        return { ...situacao(a, { vivas: 0, link: null, cancelaNoFim: false, agora: agora() }), pagamentoSemAssinaturaViva: pagou };
       }
       let emDobro = false;
       if (proxima.length > 0) {
@@ -388,6 +518,10 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
         }
       }
 
+      // Depois do Pix: os dois podem ter entrado entre duas leituras, e cada um paga um período.
+      let coberta = false;
+      if (a.cartao) ({ a, coberta } = await comOCartao(a, a.cartao));
+
       const instante = agora();
       const fim = fimDoDia(a.ate);
       const cancelaNoFim = p.cancelaNoFim === true;
@@ -396,18 +530,67 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
       if (cancelaNoFim && (a.pagos === 0 || fim === null || fim <= instante)) {
         return situacao({ ...a, encerrada: true }, { vivas: 0, link: null, cancelaNoFim: false, agora: instante });
       }
-      const link = horaDePagar(a, instante) && !cancelaNoFim ? await urlDaPagina(orgId, "mensalidade") : null;
-      return situacao(a, { vivas: emDobro ? 2 : 1, link, cancelaNoFim, agora: instante });
+      // Com o cartão cobrando sozinho não há o que pagar por link; recusado, há.
+      const link = horaDePagar(a, instante) && !cancelaNoFim && a.cartao?.estado !== "ativo" ? await urlDaPagina(orgId, "mensalidade") : null;
+      return situacao(a, { vivas: emDobro ? 2 : 1, link, cancelaNoFim, agora: instante, coberta });
     },
 
-    /** O preço não mora no provedor: a página cobra o plano gravado (o agendado, senão o atual). */
+    /**
+     * No link, o preço não mora no provedor: a página cobra o plano gravado (o agendado,
+     * senão o atual). No cartão automático, mora: a próxima cobrança já sai no valor novo.
+     */
     async trocarPlano(p) {
       exigirReal(p.plano);
+      const cartao = lerAssinatura(p.assinaturaRef)?.cartao;
+      if (!cartao) return;
+      const { status } = await lerCartao(cartao.id);
+      // Cadastro aberto com o preço velho: morre, e a página abre outro com o preço certo.
+      if (status !== "authorized") return adaptador.encerrarCartao(cartao.id);
+      const valor = valorNoCartao(p.plano.precoCents, await dep.percentual());
+      await chamar("PUT", `/preapproval/${cartao.id}`, { auto_recurring: { transaction_amount: valor / 100, currency_id: "BRL" } });
     },
-    /** Idem: quem cancela é a marca da linha, que `lerSituacao` recebe. */
-    async cancelarNoFim() {},
-    async urlDeGerenciar() {
-      return null;
+    /** Quem cancela é a marca da linha, que `lerSituacao` recebe; aqui só o cartão para de ser cobrado. */
+    async cancelarNoFim(assinaturaRef) {
+      const cartao = lerAssinatura(assinaturaRef)?.cartao;
+      if (cartao) await adaptador.encerrarCartao(cartao.id);
+    },
+    /** A nossa página: cadastrar, trocar ou parar o cartão. */
+    async urlDeGerenciar(p) {
+      return urlDaPagina(uuidDaOrg(p.organizacao), "mensalidade");
+    },
+
+    async encerrarCartao(id) {
+      if (!ID_DO_CARTAO.test(id)) throw new ErroDoProvedor(422, "cartao_de_outro_provedor", false);
+      if ((await lerCartao(id)).status === "cancelled") return;
+      try {
+        await chamar("PUT", `/preapproval/${id}`, { status: "cancelled" });
+      } catch (e) {
+        // A resposta pode ter se perdido com o cancelamento feito: quem decide é a releitura.
+        if ((await lerCartao(id)).status !== "cancelled") throw e;
+      }
+    },
+
+    async criarCobrancaNoCartao(p) {
+      const inicio = primeiraCobrancaDoCartao(p.assinatura, agora());
+      const criada = ler(
+        preferencia.extend({ id: z.string().regex(ID_DO_CARTAO) }),
+        await chamar("POST", "/preapproval", {
+          reason: p.titulo.slice(0, 60),
+          external_reference: `crm-${uuidDaOrg(p.orgId).replaceAll("-", "")}-${p.assinatura.id}-cartao`,
+          // Obrigatório, e o Mercado Pago recusa quem pagar com outro e-mail. Não é guardado aqui.
+          payer_email: p.email,
+          back_url: p.urlDeVolta,
+          auto_recurring: {
+            frequency: p.assinatura.intervalo === "ano" ? 12 : 1,
+            frequency_type: "months",
+            transaction_amount: p.valorCents / 100,
+            currency_id: "BRL",
+            ...(inicio === null ? {} : { start_date: inicio.toISOString() }),
+          },
+          status: "pending",
+        }),
+      );
+      return { id: criada.id, url: enderecoSeguro(criada.init_point) };
     },
 
     async criarPreferencia(p) {
@@ -440,11 +623,7 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
           expiration_date_to: data(new Date(instante.getTime() + VALIDADE_DA_PREFERENCIA_MS)),
         }),
       );
-      const esquema = URL.canParse(criada.init_point) ? new URL(criada.init_point).protocol : "";
-      if (esquema !== "https:" && !(esquema === "http:" && dep.baseUrl !== undefined)) {
-        throw new ErroDoProvedor(200, "resposta_invalida", false);
-      }
-      return criada.init_point;
+      return enderecoSeguro(criada.init_point);
     },
   };
   return adaptador;
@@ -452,13 +631,15 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
 
 function situacao(
   a: AssinaturaDoMercadoPago | null,
-  p: { vivas: number; link: string | null; cancelaNoFim: boolean; agora: Date },
+  p: { vivas: number; link: string | null; cancelaNoFim: boolean; agora: Date; coberta?: boolean },
 ): Situacao {
   const jaPagou = a !== null && a.pagos > 0;
   // Sem nada pago, `ate` é o fim do teste grátis, que a linha já guarda: não é período pago.
   const fim = jaPagou ? fimDoDia(a.ate) : null;
   const viva = a !== null && !a.encerrada;
-  const emAtraso = viva && fim !== null && fim <= p.agora;
+  // O cartão automático cobra ao longo do dia do vencimento: só há atraso se ele não passou.
+  const emAtraso = viva && fim !== null && fim <= p.agora && !p.coberta;
+  const fimDoTeste = viva && p.coberta && !jaPagou ? fimDoDia(a.ate) : null;
   return {
     assinaturaRef: a === null ? null : escreverAssinatura(a),
     existe: viva && jaPagou,
@@ -471,11 +652,12 @@ function situacao(
     // O período corre de fim de dia a fim de dia: o mesmo relógio nas duas pontas.
     periodoPagoDesde: jaPagou ? fimDoDia(a.desde) : null,
     jaPagou,
-    emTesteNoProvedorAte: null,
+    // Teste grátis com o cartão já cadastrado: a 1ª cobrança sai no último dia dele.
+    emTesteNoProvedorAte: fimDoTeste === null ? null : new Date(fimDoTeste.getTime() + FOLGA_DO_CARTAO_MS),
     pagamentoSemAssinaturaViva: false,
     linkDePagamento: p.link,
     precoCents: null,
-    statusBruto: a === null ? "sem_assinatura" : [`pagos_${a.pagos}`, a.encerrada ? "encerrada" : null, emAtraso ? "em_atraso" : null].filter(Boolean).join(":"),
+    statusBruto: a === null ? "sem_assinatura" : [`pagos_${a.pagos}`, a.encerrada ? "encerrada" : null, a.cartao ? `cartao_${a.cartao.estado}` : null, emAtraso ? "em_atraso" : null].filter(Boolean).join(":"),
   };
 }
 

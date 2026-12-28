@@ -49,7 +49,7 @@ Pergunte, uma por vez, e pule o que já estiver claro:
 | Já tem cliente criado no painel? | Não | `docs/saas/README.md`, etapas 3 e 4 |
 | Vai cobrar dentro do sistema? | Sim | `docs/saas/cobranca.md` |
 | Os clientes pagam como? | Pix ou boleto | Asaas |
-| | Pix, ou cartão em 1x por um valor maior | Mercado Pago (paga cada mês por um link; não é débito automático) |
+| | Pix, ou cartão no automático por um valor maior | Mercado Pago (o Pix, cada mês por um link; o cartão, cobrado sozinho) |
 | | Cartão no automático | Stripe |
 | | Outro jeito | O caminho manual, no fim de `cobranca.md` |
 

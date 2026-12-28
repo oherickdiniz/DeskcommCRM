@@ -122,10 +122,11 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
   const podeAssinar = p.assinaturasVivas === 0 && p.estado !== "ativa";
   // Em atraso com assinatura viva e sem fatura pagável agora (pausada; incobrável
   // sem página): o único caminho é trocar o cartão no portal — e a tela diz isso.
-  // Asaas e Mercado Pago não têm portal: "gerenciar" seria o link da cobrança, que já é o Pagar agora.
+  // O Asaas não tem portal: "gerenciar" seria o link da cobrança, que já é o Pagar agora. No
+  // Mercado Pago é a nossa página, onde se cadastra, troca ou para o cartão automático.
   const porLink = cobraPorLink(p.provedor);
-  const temPortal = !porLink;
-  const soPeloPortal = temPortal && emDivida && p.temProvedor && p.assinaturasVivas > 0 && !link;
+  const temPortal = !porLink || p.provedor === "mercadopago";
+  const soPeloPortal = !porLink && emDivida && p.temProvedor && p.assinaturasVivas > 0 && !link;
   // O Asaas só cria o cliente com CPF/CNPJ; quem já é cliente lá (reassinar) não digita de novo.
   const pedeDocumento = exigeDocumento(p.provedor, p.temProvedor);
   const documentoNormalizado = documentoDoPagador(documento);
@@ -171,7 +172,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
       return true;
     }
     if (r.estado === "ativa") setRecado(t("Pagamento confirmado. Obrigado!"));
-    // No Mercado Pago ninguém debita sozinho: sem pagamento, não há "tudo certo".
+    // No Mercado Pago o cartão pode não estar cadastrado: aqui não se sabe, então não há "tudo certo".
     else if (r.estado === "trial" && r.assinaturas_vivas > 0 && p.provedor !== "mercadopago") setRecado(t("Tudo certo: a primeira cobrança sai no fim do teste grátis."));
     else setRecado(t("Ainda não identificamos o pagamento. Se pagou por boleto, a compensação leva até 1 dia útil."));
     router.refresh();
@@ -241,7 +242,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
       )}
       {fatura && (
         <div className="space-y-2 rounded-md border p-3 text-sm">
-          <p>{t(p.provedor === "mercadopago" ? "Seu pagamento está pronto. Escolha Pix ou cartão de crédito em 1x." : "Sua fatura está pronta. Pague por Pix, boleto ou cartão.")}</p>
+          <p>{t(p.provedor === "mercadopago" ? "Seu pagamento está pronto. Escolha Pix, ou cartão de crédito cobrado sozinho." : "Sua fatura está pronta. Pague por Pix, boleto ou cartão.")}</p>
           <Button asChild>
             <a href={fatura} target="_blank" rel="noopener noreferrer">
               {t(p.provedor === "mercadopago" ? "Ir para o pagamento" : "Abrir a fatura")}
@@ -256,7 +257,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
       )}
       {p.provedor === "mercadopago" && (fatura !== null || link !== null) && (
         <p className="text-xs text-muted-foreground">
-          {t("O pagamento abre numa nova aba. A cobrança não é automática: a cada período, pague por este link. Depois de pagar, volte aqui e clique em Já paguei.")}
+          {t("O pagamento abre numa nova aba. No Pix, você paga cada período por este link; no cartão, a cobrança sai sozinha. Depois de pagar, volte aqui e clique em Já paguei.")}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -312,7 +313,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
             {t("Já paguei")}
           </Button>
         )}
-        {temPortal && p.temProvedor && p.assinaturasVivas > 0 && !soPeloPortal && (
+        {temPortal && p.temProvedor && p.assinaturasVivas > 0 && !soPeloPortal && !(p.provedor === "mercadopago" && link) && (
           <Button variant="outline" disabled={ocupado} onClick={gerenciar}>
             {t("Gerenciar pagamento")}
           </Button>

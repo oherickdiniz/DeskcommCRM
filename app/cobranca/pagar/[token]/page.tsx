@@ -16,8 +16,8 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Pagamento", robots: { index: false, follow: false }, referrer: "no-referrer" as const };
 
 /**
- * A página de pagamento do Mercado Pago: Pix pelo preço do plano, cartão em 1x com a
- * taxa. Pública (quem paga pode não ter login) e só LÊ: abrir a página, ou um
+ * A página de pagamento do Mercado Pago: Pix pelo preço do plano, ou o cartão com a
+ * taxa, cobrado sozinho a cada período (no ajuste do upgrade, uma vez só). Pública (quem paga pode não ter login) e só LÊ: abrir a página, ou um
  * programa de mensagens pré-visualizar o link, não chama o provedor nem grava nada.
  */
 export default async function PagarPage({ params, searchParams }: {
@@ -31,7 +31,19 @@ export default async function PagarPage({ params, searchParams }: {
   if (cobranca === null) notFound();
   const [marca, idioma] = await Promise.all([marcaDaSaida(null), idiomaDoVisitante(cobranca.idioma)]);
   const t = (texto: string) => traduzir(texto, idioma);
-  const aPagar = cobranca.tipo === "a_pagar" ? cobranca : null;
+  const dia = (d: Date) => formatadorDeData(idioma, null, { dateStyle: "short" }).format(d);
+  const precos = cobranca.tipo === "nada_a_pagar" ? null : cobranca;
+  const mensal = cobranca.tipo === "mensalidade" ? cobranca : null;
+  const cartao = mensal?.assinatura.cartao?.estado ?? null;
+  const situacao =
+    precos === null ? t("Não há nada a pagar neste link agora.")
+    : cartao === "ativo"
+      ? mensal!.inicioNoCartao
+        ? t("Cartão cadastrado: a próxima cobrança sai sozinha em {data}.").replace("{data}", dia(mensal!.inicioNoCartao))
+        : t("Cartão cadastrado: a cobrança está sendo processada.")
+    : cartao === "recusado" ? t("A cobrança no cartão ainda não foi aprovada. Cadastre outro cartão ou pague com Pix.")
+    : mensal && !mensal.aPagar && mensal.pagoAte ? t("Está tudo em dia: pago até {data}.").replace("{data}", dia(mensal.pagoAte))
+    : null;
 
   return (
     <IdiomaProvider locale={idioma}>
@@ -42,26 +54,25 @@ export default async function PagarPage({ params, searchParams }: {
             <h1 className="text-2xl font-semibold">{t("Pagamento")}</h1>
             <p>{cobranca.empresa}</p>
           </header>
-          {aPagar && (
+          {precos && (
             <p className="text-sm">
-              {aPagar.pagina === "ajuste" ? `${t("Ajuste do upgrade")}: ` : ""}
-              {aPagar.plano}
-              {aPagar.pagina === "mensalidade" && ` · ${t(aPagar.intervalo === "ano" ? "Plano anual" : "Plano mensal")}`}
+              {precos.tipo === "ajuste" ? `${t("Ajuste do upgrade")}: ` : ""}
+              {precos.plano}
+              {precos.tipo === "mensalidade" && ` · ${t(precos.intervalo === "ano" ? "Plano anual" : "Plano mensal")}`}
             </p>
           )}
-          {cobranca.tipo === "nada_a_pagar" && (
-            <p className="text-sm">
-              {cobranca.pagoAte
-                ? t("Está tudo em dia: pago até {data}.").replace("{data}", formatadorDeData(idioma, null, { dateStyle: "short" }).format(cobranca.pagoAte))
-                : t("Não há nada a pagar neste link agora.")}
-            </p>
-          )}
+          {situacao && <p className="text-sm">{situacao}</p>}
           <EscolherPagamento
             token={token}
-            voltouDe={typeof voltou === "string" ? voltou : null}
-            pix={aPagar && formatCents(aPagar.pixCents, "BRL")}
-            cartao={aPagar && formatCents(aPagar.cartaoCents, "BRL")}
-            taxa={aPagar && aPagar.percentual > 0 ? new Intl.NumberFormat(idioma, { maximumFractionDigits: 2 }).format(aPagar.percentual) : null}
+            // O Mercado Pago acrescenta os parâmetros dele ao endereço de volta: só a nossa referência interessa.
+            voltouDe={typeof voltou === "string" ? (/^crm-[a-z0-9-]{1,60}/.exec(voltou)?.[0] ?? null) : null}
+            pix={precos && (!mensal || mensal.aPagar) ? formatCents(precos.pixCents, "BRL") : null}
+            cartao={precos && formatCents(precos.cartaoCents, "BRL")}
+            automatico={mensal && {
+              cobrando: cartao === "ativo" || cartao === "recusado",
+              intervalo: mensal.intervalo,
+              inicio: mensal.inicioNoCartao && dia(mensal.inicioNoCartao),
+            }}
           />
         </Card>
       </main>
