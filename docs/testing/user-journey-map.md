@@ -5048,6 +5048,21 @@ Tela: IA › Memória, como gerente. A anotação nasce pendente (`crm_save_org_
 
 **Não provado pela tela:** a jornada inteira no navegador, com um agente real anotando.
 
+## J84 — Aprender o CRM por uma aula narrada, clicando junto `[P1]` (2026-12-28)
+
+Tela: menu › **Tutoriais**, ao lado de Ajuda. As fotos são do CRM real com dados fictícios (`curso/capturar-tutoriais.ts`).
+
+| Caso | O quê | Prioridade | Prova | Onde |
+|---|---|---|---|---|
+| J84.1 | Cada login abre a lista | P1 | O atendente vê só as aulas dele; o dono, as dele e as do atendente; o administrador, todas. Guia sem aula pronta não aparece | `tests/unit/tutoriais.test.ts`; `evidence/tutoriais/lista.jpg` |
+| J84.2 | Assistir e clicar junto | P1 | A voz explica, a imagem aproxima e a aula espera o clique; no lugar errado, avisa e continua esperando | `components/tutoriais/AulaNarrada.test.tsx`; `evidence/tutoriais/sua-vez.jpg` |
+| J84.3 | Terminar | P2 | Oferece abrir a tela ensinada, e a lista marca a aula como concluída neste navegador | os mesmos testes; `evidence/tutoriais/fim.jpg` |
+| J84.4 | Assistir no celular (375 px) | P1 | O destaque cabe na imagem, os botões cabem na tela e nada transborda | `evidence/tutoriais/celular.jpg` |
+| J84.5 | Sem voz em português, ou voz desligada | P2 | A aula segue pelas legendas, no tempo de leitura | `tests/unit/tutoriais.test.ts` |
+
+**Provado pela tela** com `next dev` sobre um Supabase local novo do `supabase/baseline.sql`, nos logins de atendente, gerente e administrador, com as
+vozes do Windows no Chrome. **Não provado:** o build de produção, iPhone e Android (cada aparelho tem a própria voz) e a qualidade da voz ao ouvido.
+
 ## J82 — Publicar o agente vendo o que muda, e ser avisado do rascunho que um aplicativo salvou `[P1]` (2026-12-23)
 
 Tela: Agente de IA › o agente › **Publicar vN**. A caixa de confirmação mostrava só quantos caracteres o texto ganhou ou

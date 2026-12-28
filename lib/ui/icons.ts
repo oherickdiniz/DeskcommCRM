@@ -49,6 +49,8 @@ export {
   WifiHigh,
   Brain,
   ArrowsClockwise,
+  SpeakerHigh,
+  SpeakerSlash,
   Dot,
   // actions
   ArrowBendUpLeft,

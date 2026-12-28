@@ -24206,6 +24206,26 @@ export const DICIONARIO: Traducoes = {
   "Botões no card do negócio que abrem outro sistema com o dado do cliente já preenchido. Aceitam tel:, http:// e https://. Marcadores: {{telefone}}, {{nome}}, {{primeiro_nome}}, {{email}} e {{documento}}; campos personalizados entram como {{chave}}, {{lead.chave}} ou {{contact.chave}}.": {
     es: "Botones en la tarjeta del negocio que abren otro sistema con el dato del cliente ya rellenado. Aceptan tel:, http:// y https://. Marcadores: {{telefone}}, {{nome}}, {{primeiro_nome}}, {{email}} y {{documento}}; los campos personalizados entran como {{chave}}, {{lead.chave}} o {{contact.chave}}.",
   },
+  // Tutoriais narrados (`lib/tutoriais`).
+  "Tutoriais": { es: "Tutoriales" },
+  "Aulas curtas e narradas, tela por tela, sobre o que o seu acesso pode fazer.": { es: "Clases cortas y narradas, pantalla por pantalla, sobre lo que puede hacer tu acceso." },
+  "Aulas curtas e narradas: a tela mostra o caminho e você clica junto.": { es: "Clases cortas y narradas: la pantalla muestra el camino y tú haces clic también." },
+  "Aprenda {nome} tela por tela": { es: "Aprende {nome} pantalla por pantalla" },
+  "Tutorial do administrador": { es: "Tutorial del administrador" },
+  "Tutorial do dono": { es: "Tutorial del dueño" },
+  "Tutorial do atendente": { es: "Tutorial del agente" },
+  "Todos os tutoriais": { es: "Todos los tutoriales" },
+  "Cerca de {n} min": { es: "Cerca de {n} min" },
+  "Aula concluída": { es: "Clase completada" },
+  "Começar a aula": { es: "Comenzar la clase" },
+  "Ver de novo": { es: "Ver de nuevo" },
+  "Quase! Clique no lugar que está piscando.": { es: "¡Casi! Haz clic en el lugar que parpadea." },
+  "Avançar": { es: "Avanzar" },
+  "Com voz": { es: "Con voz" },
+  "Sem voz": { es: "Sin voz" },
+  "Velocidade da voz": { es: "Velocidad de la voz" },
+  "Clique aqui": { es: "Haz clic aquí" },
+  "Este navegador não tem voz em português. A aula segue pelas legendas.": { es: "Este navegador no tiene voz en portugués. La clase sigue con subtítulos." },
   // Ajuda dentro do produto (issue #3567, fatia F1). O bloco inteiro é da tela
   // `/app/ajuda`, do rodapé do menu e do hub de Configurações — mesmas frases
   // nos três lugares, uma entrada por frase.

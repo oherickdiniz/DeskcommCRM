@@ -1,0 +1,157 @@
+{
+  "id": "assumir-e-responder",
+  "trilha": "atendente",
+  "titulo": "Assumir um cliente e responder",
+  "resumo": "Pegue um cliente que a IA passou para a equipe e responda com um texto seu ou com uma resposta pronta.",
+  "fim": "Muito bem! Agora você já sabe assumir um cliente e responder. Quando quiser, faça igual no seu Inbox.",
+  "abrir": { "href": "/app/inbox", "rotulo": "Abrir o Inbox" },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/inbox",
+      "falas": [
+        { "texto": "Olá! Nesta aula você vai aprender a pegar um cliente que a IA passou para a equipe, e a responder." },
+        {
+          "texto": "Suas conversas ficam à esquerda. A aba Fila mostra quem está esperando por uma pessoa.",
+          "foco": { "role": "tab", "nome": "^Fila", "regex": true }
+        },
+        {
+          "texto": "A Mariana está esperando. O número na conversa dela mostra as mensagens que ninguém leu ainda.",
+          "foco": { "css": "[data-conversation-id=\"be100000-0000-4000-8000-000000000001\"]" }
+        }
+      ],
+      "clicar": { "css": "[data-conversation-id=\"be100000-0000-4000-8000-000000000001\"]" },
+      "pedido": "Agora é com você: clique na conversa da Mariana."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": { "css": "[data-conversation-id=\"be100000-0000-4000-8000-000000000001\"]" }
+        },
+        { "acao": "aguardar", "alvo": { "testid": "cartao-passagem" } }
+      ],
+      "falas": [
+        {
+          "texto": "Quando a IA passa um cliente para a equipe, ela deixa este resumo.",
+          "foco": { "testid": "cartao-passagem" }
+        },
+        {
+          "texto": "Aqui você vê o motivo, sem precisar ler a conversa inteira.",
+          "foco": { "testid": "passagem-motivo" }
+        },
+        {
+          "texto": "Para cuidar da Mariana, use o botão Assumir e responder.",
+          "foco": { "testid": "passagem-assumir" }
+        }
+      ],
+      "clicar": { "testid": "passagem-assumir" },
+      "pedido": "Clique em Assumir e responder."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        { "acao": "click", "alvo": { "testid": "passagem-assumir" } },
+        {
+          "acao": "aguardar",
+          "alvo": { "texto": "Ana", "dentro": { "testid": "comando-da-conversa" } }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto, a conversa é sua. Seu nome aparece aqui, e a equipe sabe quem está cuidando dela.",
+          "foco": { "testid": "comando-da-conversa" }
+        },
+        {
+          "texto": "A IA continua parada nesta conversa. Agora só você responde.",
+          "foco": { "testid": "badge-atendimento-humano" }
+        },
+        {
+          "texto": "Ela saiu da Fila e foi para a aba Minhas. É ali que ficam os clientes que estão com você.",
+          "foco": { "role": "tab", "nome": "^Minhas", "regex": true }
+        }
+      ],
+      "clicar": { "role": "textbox", "nome": "Mensagem", "exato": true },
+      "pedido": "Para responder, clique no campo de mensagem."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": { "role": "textbox", "nome": "Mensagem", "exato": true },
+          "valor": "Oi, Mariana! Aqui é a Ana, da recepção."
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva sua resposta aqui. Cuidado: a tecla Enter já envia. Para pular uma linha, aperte Shift e Enter.",
+          "foco": { "role": "textbox", "nome": "Mensagem", "exato": true }
+        },
+        {
+          "texto": "Está sem ideia? A estrelinha pede uma sugestão para a IA. Nada é enviado sem você aprovar.",
+          "foco": { "role": "button", "nome": "Sugerir resposta", "exato": true }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": { "role": "textbox", "nome": "Mensagem", "exato": true },
+          "valor": ""
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Estes botões são as respostas rápidas: textos prontos para as perguntas que mais chegam.",
+          "foco": { "testid": "barra-de-recursos" }
+        },
+        {
+          "texto": "A Mariana quer falar com a nutricionista, então já existe um texto para isso.",
+          "foco": {
+            "role": "button",
+            "nome": "Horários da nutricionista",
+            "exato": true,
+            "dentro": { "testid": "barra-de-recursos" }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Horários da nutricionista",
+        "exato": true,
+        "dentro": { "testid": "barra-de-recursos" }
+      },
+      "pedido": "Clique em Horários da nutricionista."
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Horários da nutricionista",
+            "exato": true,
+            "dentro": { "testid": "barra-de-recursos" }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O texto entrou no campo, já com o nome da Mariana. Ele ainda não foi enviado.",
+          "foco": { "role": "textbox", "nome": "Mensagem", "exato": true }
+        },
+        {
+          "texto": "Leia, mude o que quiser e, quando estiver bom, use o botão Enviar.",
+          "foco": { "role": "button", "nome": "Enviar", "exato": true }
+        }
+      ],
+      "clicar": { "role": "button", "nome": "Enviar", "exato": true },
+      "pedido": "Para terminar, clique em Enviar."
+    }
+  ]
+}

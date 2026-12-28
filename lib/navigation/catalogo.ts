@@ -1563,6 +1563,17 @@ export const NAV_CATALOG = [
     modulo: "banco_externo",
   },
   {
+    // As aulas narradas (`lib/tutoriais`). Vizinha da Ajuda, no rodapé fixo: a
+    // Ajuda diz onde clicar, o tutorial mostra clicando.
+    href: "/app/tutoriais",
+    label: "Tutoriais",
+    description: "Aulas curtas e narradas, tela por tela, sobre o que o seu acesso pode fazer.",
+    icon: "MonitorPlay",
+    group: "organizacao",
+    section: "Ajuda",
+    sidebar: true,
+  },
+  {
     // A porta da ajuda dentro do produto (issue #3567, fatia F1). Fica por
     // ÚLTIMO, e isso é a decisão e não a sobra: é o que se procura quando o
     // resto não respondeu.

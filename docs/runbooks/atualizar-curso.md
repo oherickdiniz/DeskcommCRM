@@ -179,6 +179,19 @@ O argumento pode selecionar o nicho ou a jornada. Execute apenas os candidatos c
 sem argumento, a rodada é completa. Não trate roteiro demonstrativo como atendimento executado
 pela IA: preserve a distinção do contrato `curso/jornada.ts` e diga quando a resposta foi semeada.
 
+### As aulas da tela Tutoriais
+
+As aulas narradas de `/app/tutoriais` usam esta mesma bancada, mas vão dentro do CRM. O roteiro é
+`lib/tutoriais/aulas/<aula>.json`; semeie com a marca fictícia e fotografe com o login da trilha:
+
+```bash
+CURSO_MARCA=curso/marca-dos-tutoriais.json pnpm exec tsx --env-file=.env.e2e curso/semear-demonstracao.ts
+CURSO_URL=http://127.0.0.1:3460 pnpm exec tsx --env-file=.env.e2e curso/capturar-tutoriais.ts assumir-e-responder
+```
+
+A bancada precisa dos três níveis de acesso ligados (sem `NIVEIS_DE_ACESSO=original`): o menu da foto
+é o que o cliente vê. Aula nova também entra em `AULAS`, em `lib/tutoriais/catalogo.ts`.
+
 ## 4. Retomar uma falha e validar
 
 Falha em seletor, navegação, medição, screenshot ou gravação de manifesto mantém a captura
