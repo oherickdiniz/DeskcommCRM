@@ -276,6 +276,16 @@ export const CATALOGO_DA_INSTALACAO: readonly ChaveDaInstalacao[] = [
     telaDona: "cobranca",
   },
   {
+    chave: "MERCADOPAGO_PUBLIC_KEY",
+    rotulo: "Public Key do Mercado Pago",
+    explicacao:
+      "Deixa o cliente digitar o cartão na sua página de pagamento, em campos do próprio Mercado Pago. É pública: aparece no navegador de quem paga.",
+    grupo: "integracao",
+    natureza: "texto",
+    controle: "edita",
+    telaDona: "cobranca",
+  },
+  {
     chave: "MERCADOPAGO_WEBHOOK_TOKEN",
     rotulo: "Segredo dos avisos e links de pagamento do Mercado Pago",
     explicacao:

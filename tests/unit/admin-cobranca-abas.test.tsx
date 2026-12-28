@@ -207,15 +207,17 @@ describe("Conexão com o Mercado Pago", () => {
     return u;
   };
 
-  it("⭐ só conecta com o ambiente escolhido, e ele vai junto do Access Token; não há passo manual", async () => {
+  it("⭐ só conecta com o ambiente e a Public Key, e tudo vai junto do Access Token; não há passo manual", async () => {
     h.post.mockResolvedValue({ data: { modo: "teste", webhook: "automatico", publicadas: 0 } });
     const u = await abrir();
     await u.type(screen.getByLabelText("Access Token"), TOKEN);
     const conectar = screen.getByRole("button", { name: "Testar e conectar" }) as HTMLButtonElement;
     expect(conectar.disabled).toBe(true);
     await u.selectOptions(screen.getByLabelText("Ambiente"), "teste");
+    expect(conectar.disabled).toBe(true);
+    await u.type(screen.getByLabelText("Public Key"), "TEST-publica");
     await u.click(conectar);
-    await waitFor(() => expect(h.post).toHaveBeenCalledWith("/api/v1/admin/cobranca/conexao", { provedor: "mercadopago", chave: `teste:${TOKEN}` }));
+    await waitFor(() => expect(h.post).toHaveBeenCalledWith("/api/v1/admin/cobranca/conexao", { provedor: "mercadopago", chave: `teste:${TOKEN}`, chave_publica: "TEST-publica" }));
     expect(screen.queryByText(/Falta um passo/)).toBeNull();
   });
 

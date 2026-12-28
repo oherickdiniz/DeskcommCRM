@@ -2,28 +2,33 @@
  * O ADAPTADOR DO MERCADO PAGO da cobrança do revendedor.
  *
  * Por que existe ao lado do Asaas: Pix e cartão com preços DIFERENTES (o cartão
- * leva uma taxa). O Checkout Pro cobra um preço só por checkout, e a assinatura do
- * Mercado Pago só cobra cartão. Então a assinatura é nossa, e a dele é só um MEIO de
+ * leva uma taxa), pagos na NOSSA página (checkout transparente). A assinatura do
+ * Mercado Pago só cobra cartão e um preço só. Então a assinatura é nossa, e a dele é só um MEIO de
  * pagar os períodos dela, ao lado do Pix:
  *
  * - **A assinatura é nossa e cabe na referência** (`provedor_assinatura_id`):
  *   `mp.<id>.<n>.<mes|ano>.<desde>.<ate>.<dia>[.<c|r|p><cartão>-<contadas>][.x]` —
  *   quantos períodos já foram pagos, o último período pago (dias civis de São Paulo),
- *   o dia de vencimento, a cobrança automática no cartão e se terminou. `lerSituacao` lê no provedor SÓ a cobrança seguinte e a última
- *   paga, e devolve a referência avançada. Por isso a busca do provedor, que só
- *   alcança 12 meses, basta também para plano anual.
+ *   o dia de vencimento, a cobrança automática no cartão e se terminou.
+ *   `lerSituacao` lê no provedor SÓ a cobrança seguinte e a última paga, e devolve a
+ *   referência avançada. Por isso a busca do provedor, que só alcança 12 meses, basta
+ *   também para plano anual.
  * - **Cada cobrança tem referência própria** (`external_reference`):
  *   `crm-<empresa>-<id>-<n>`. Dois pagamentos aprovados na mesma referência são
  *   pagamento em dobro (`assinaturasVivas: 2`, que a Visão geral mostra).
- * - **O checkout é a página `/cobranca/pagar/<token>`**, que mostra Pix e cartão e
- *   chama `criarPreferencia` com o preço do banco. A preferência vale 30 minutos.
- * - **O cartão da mensalidade é automático** (`/preapproval`, a assinatura deles): a
- *   pessoa cadastra o cartão na página do Mercado Pago, e cada cobrança aprovada paga
- *   um período da NOSSA assinatura. A referência guarda quantas já foram contadas.
- *   Existe no máximo UMA cobrança automática por empresa: qualquer escolha nova a
- *   encerra antes (`encerrarCartao`), senão a mesma mensalidade sairia duas vezes.
+ * - **O checkout é a página `/cobranca/pagar/<token>`**: o Pix sai como QR Code
+ *   (`criarPix`), e o cartão é digitado nos campos do Mercado Pago (iframes do
+ *   MercadoPago.js). Aqui só chega um código de uso único, nunca o número. Quem paga
+ *   não precisa ter conta no Mercado Pago.
+ * - **O cartão da mensalidade é automático** (`/preapproval`, a assinatura deles):
+ *   cada cobrança aprovada paga um período da NOSSA assinatura, e a referência guarda
+ *   quantas já foram contadas. Existe no máximo UMA cobrança automática por empresa.
+ *   Criá-la já compromete o cartão e o provedor não aceita chave de idempotência ali:
+ *   por isso a referência leva antes uma RESERVA (`reservaDeCartao`), que tranca o
+ *   clique duplo; e se a resposta se perder, a leitura acha a assinatura criada
+ *   (`acharCartao`) em vez de deixar uma cobrança que ninguém conta.
  *   Assinatura não aceita `notification_url`: quem descobre a cobrança é a releitura
- *   (a volta da página, "Já paguei" e o cron).
+ *   ("Já paguei" e o cron).
  *
  * Regras, cada uma com caso em mercadopago.test.ts:
  * - A credencial é `<teste|producao>:<Access Token>`: o começo do token não diz mais
@@ -47,13 +52,17 @@ import { ErroDoProvedor, type AdaptadorDeCobranca, type Modo, type SinalDoWebhoo
 import { dataCivilEmSaoPaulo, fimDoDiaEmSaoPaulo } from "./efi";
 
 export const MERCADO_PAGO_API_BASE = "https://api.mercadopago.com";
-export type FormaDePagamento = "pix" | "cartao";
 
 const TENTATIVAS = 3;
 const ESPERA_MAXIMA_MS = 5_000;
 const TEMPO_LIMITE_MS = 20_000;
 const DIA_MS = 86_400_000;
-const VALIDADE_DA_PREFERENCIA_MS = 30 * 60_000;
+/** O mesmo pedido de Pix dentro desta janela devolve o mesmo QR Code. */
+const JANELA_DO_PIX_MS = 30 * 60_000;
+/** Contada do começo da janela: o QR Code vale de 1h a 1h30 (o provedor exige ao menos 30 minutos). */
+const VALIDADE_DO_PIX_MS = 90 * 60_000;
+/** Uma reserva mais nova que isto é um cadastro em andamento (o POST leva até 20 s). */
+const RESERVA_EM_ANDAMENTO_MS = 2 * 60_000;
 /** A próxima mensalidade aparece para pagar a partir de 10 dias antes. */
 const ANTECEDENCIA_DO_LINK_MS = 10 * DIA_MS;
 /** O Mercado Pago cobra ao longo do dia: sem recusa, a cobrança do cartão só conta como atrasada depois disto. */
@@ -61,12 +70,16 @@ const FOLGA_DO_CARTAO_MS = 2 * DIA_MS;
 /** Página de `/authorized_payments/search`; o teto cobre mais de 12 anos de mensalidades. */
 const COBRANCAS_POR_PAGINA = 15;
 const PAGINAS_DE_COBRANCAS = 10;
+const ASSINATURAS_POR_PAGINA = 50;
+const PAGINAS_DE_ASSINATURAS = 20;
 const HOSTS_DE_LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const CODIGO_SEGURO = /^[A-Za-z0-9_.:-]{1,80}$/;
 const CREDENCIAL = /^(teste|producao):((?:APP_USR|TEST)-[A-Za-z0-9_-]{10,250})$/;
 const REF_DA_ORG = /^org:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const REF_DA_ASSINATURA = /^mp\.([a-z0-9]{6,12})\.(\d{1,4})\.(mes|ano)\.(0|\d{8})\.(0|\d{8})\.(\d{1,2})(?:\.([crp])([A-Za-z0-9]{8,64})-(\d{1,4}))?(\.x)?$/;
 const ID_DO_CARTAO = /^[A-Za-z0-9]{8,64}$/;
+/** O id do provedor é hexadecimal: "novo" nunca é o começo de um. */
+const RESERVA = /^novo([0-9a-z]{6,12})$/;
 const REF_DO_AJUSTE = /^crm-aj-[0-9a-f]{32}$/;
 const UUID = z.string().uuid();
 
@@ -103,9 +116,9 @@ export interface AssinaturaDoMercadoPago {
 }
 
 export interface CartaoAutomatico {
-  /** O id da assinatura no Mercado Pago (`/preapproval/{id}`). */
+  /** O id da assinatura no Mercado Pago (`/preapproval/{id}`), ou a reserva de um cadastro em andamento. */
   readonly id: string;
-  /** `ativo`: cobra sozinho. `recusado`: ativo, mas a cobrança não passou. `parado`: à espera do cartão, pausado ou encerrado. */
+  /** `ativo`: cobra sozinho. `recusado`: ativo, mas a cobrança não passou. `parado`: em cadastro, pausado ou encerrado. */
   readonly estado: "ativo" | "recusado" | "parado";
   /** Quantas cobranças aprovadas dele já viraram período pago. */
   readonly contadas: number;
@@ -151,6 +164,15 @@ function somarPeriodo(c: string, intervalo: Intervalo, dia: number): string {
   const [ano, mes] = [Math.floor(total / 12), (total % 12) + 1];
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   return `${ano}${String(mes).padStart(2, "0")}${String(Math.min(dia, ultimo)).padStart(2, "0")}`;
+}
+
+/** O lugar do cartão que se vai cadastrar, gravado ANTES de pedir ao provedor. */
+export const reservaDeCartao = (agora: Date): CartaoAutomatico => ({ id: `novo${agora.getTime().toString(36)}`, estado: "parado", contadas: 0 });
+
+/** Outra aba (ou outro clique) está cadastrando um cartão neste momento. */
+export function cadastroEmAndamento(a: AssinaturaDoMercadoPago, agora: Date): boolean {
+  const m = RESERVA.exec(a.cartao?.id ?? "");
+  return m !== null && agora.getTime() - parseInt(m[1]!, 36) < RESERVA_EM_ANDAMENTO_MS;
 }
 
 /** Dá para pagar agora: nada pago ainda, vencida, ou a 10 dias de vencer. */
@@ -199,8 +221,15 @@ const pagamento = z.object({
 type Pagamento = z.infer<typeof pagamento>;
 const busca = z.object({ results: z.array(pagamento) });
 const usuario = z.object({ site_id: z.string().nullish(), tags: z.array(z.string()).nullish() });
-const meios = z.array(z.object({ id: z.string(), payment_type_id: z.string() }));
-const preferencia = z.object({ id: z.string(), init_point: z.string() });
+const pixCriado = z.object({
+  point_of_interaction: z.object({
+    transaction_data: z.object({ qr_code: z.string().min(20).max(1000), qr_code_base64: z.string().regex(/^[A-Za-z0-9+/=]{100,}$/).nullish() }),
+  }),
+});
+const assinaturasAchadas = z.object({
+  paging: z.object({ total: z.number() }).nullish(),
+  results: z.array(z.object({ id: z.string(), external_reference: z.string().nullish() })),
+});
 const assinaturaNoCartao = z.object({ id: z.string().regex(ID_DO_CARTAO), status: z.string(), date_created: z.string().nullish() });
 const cobrancasDoCartao = z.object({
   paging: z.object({ total: z.number() }).nullish(),
@@ -225,12 +254,16 @@ function ler<T>(schema: z.ZodType<T>, dados: unknown): T {
 export function erroDoMercadoPago(status: number, corpo: unknown): ErroDoProvedor {
   const c = corpo !== null && typeof corpo === "object" ? (corpo as Record<string, unknown>) : {};
   const codigo = [c.error, c.code, c.message].find((v): v is string => typeof v === "string" && CODIGO_SEGURO.test(v));
+  // A conta não tem chave Pix cadastrada: o provedor só conta isso no texto ou no código da causa.
+  if (status === 400 && /13253|without key enabled/i.test(JSON.stringify([c.message, c.cause]))) return new ErroDoProvedor(400, "forma_indisponivel", false);
   if (status === 401) return new ErroDoProvedor(401, "chave_invalida", false, true);
   if (status === 403) return new ErroDoProvedor(403, codigo ?? "sem_permissao", false, true);
   if (status === 429) return new ErroDoProvedor(429, "rate_limit", true);
   if (status >= 500) return new ErroDoProvedor(status, "provedor_fora", true);
   return new ErroDoProvedor(status, codigo ?? (status === 404 ? "nao_encontrado" : "recusado"), false);
 }
+
+const chaveDoPedido = (corpo: Record<string, unknown>): string => createHash("sha256").update(JSON.stringify(corpo)).digest("hex");
 
 function exigirReal(plano: { moeda: string }): void {
   if (!(MOEDAS_DO_MERCADO_PAGO as readonly string[]).includes(plano.moeda)) {
@@ -255,26 +288,34 @@ export interface DependenciasDoMercadoPago {
 }
 
 export interface AdaptadorDoMercadoPago extends AdaptadorDeCobranca {
-  /** O checkout de UMA forma e UM preço. Só a página de pagamento chama. */
-  criarPreferencia(p: {
-    orgId: string;
-    referencia: string;
-    titulo: string;
-    valorCents: number;
-    forma: FormaDePagamento;
-    urlDeVolta: string;
-  }): Promise<string>;
-  /** Abre o cadastro da cobrança automática. Nada é cobrado até a pessoa pôr o cartão na página devolvida. */
+  /** O QR Code de UMA cobrança. O mesmo pedido, dentro de meia hora, devolve o mesmo Pix. */
+  criarPix(p: CobrancaAvulsa): Promise<{ copiaECola: string; imagem: string | null; expiraEm: Date }>;
+  /** Um pagamento só no cartão, em 1x (o ajuste do upgrade). `false` = o cartão foi recusado. */
+  cobrarNoCartao(p: CobrancaAvulsa & { cartao: string; metodo: string }): Promise<boolean>;
+  /** Começa a cobrança automática, com o cartão já digitado. Grave a reserva ANTES (`reservaDeCartao`). */
   criarCobrancaNoCartao(p: {
     orgId: string;
     assinatura: AssinaturaDoMercadoPago;
     titulo: string;
     valorCents: number;
     email: string;
+    cartao: string;
     urlDeVolta: string;
-  }): Promise<{ id: string; url: string }>;
+  }): Promise<string>;
+  /** Troca o cartão de uma cobrança automática que está em dia; se o novo não passar, o antigo continua. */
+  trocarCartao(p: { id: string; cartao: string; valorCents: number }): Promise<void>;
   /** Encerra a cobrança automática de vez. Só volta sem erro se o Mercado Pago disser que ela acabou. */
-  encerrarCartao(id: string): Promise<void>;
+  encerrarCartao(a: AssinaturaDoMercadoPago): Promise<void>;
+}
+
+export interface CobrancaAvulsa {
+  readonly orgId: string;
+  readonly referencia: string;
+  readonly titulo: string;
+  readonly valorCents: number;
+  readonly email: string;
+  /** CPF (11) ou CNPJ (14), já conferido. Vai ao provedor; não é guardado aqui. */
+  readonly documento: string;
 }
 
 export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): AdaptadorDoMercadoPago {
@@ -295,8 +336,11 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     return c;
   }
 
-  /** GET e PUT (que grava sempre o mesmo valor) repetem em transitório; POST só em 429, que é recusa antes de processar. */
-  async function chamar(metodo: "GET" | "POST" | "PUT", caminho: string, corpo?: Record<string, unknown>): Promise<unknown> {
+  /**
+   * GET e PUT (que grava sempre o mesmo valor) repetem em transitório, e o POST com
+   * chave de idempotência também; sem ela, só em 429, que é recusa antes de processar.
+   */
+  async function chamar(metodo: "GET" | "POST" | "PUT", caminho: string, corpo?: Record<string, unknown>, idempotencia?: string): Promise<unknown> {
     const { token } = await credencial();
     const base = (dep.baseUrl ?? MERCADO_PAGO_API_BASE).replace(/\/+$/, "");
     for (let tentativa = 1; ; tentativa += 1) {
@@ -310,6 +354,7 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
             accept: "application/json",
             "user-agent": `cobranca-do-revendedor/${dep.marca}`,
             ...(corpo === undefined ? {} : { "content-type": "application/json" }),
+            ...(idempotencia === undefined ? {} : { "x-idempotency-key": idempotencia }),
           },
           body: corpo === undefined ? undefined : JSON.stringify(corpo),
           cache: "no-store",
@@ -322,7 +367,7 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
       } catch {
         erro = new ErroDoProvedor(null, "sem_resposta", true);
       }
-      const repetivel = metodo === "POST" ? erro.status === 429 : erro.transitorio;
+      const repetivel = metodo === "POST" && idempotencia === undefined ? erro.status === 429 : erro.transitorio;
       if (tentativa >= TENTATIVAS || !repetivel) throw erro;
       logger.warn("cobranca.mercadopago.nova_tentativa", { status: erro.status, codigo: erro.codigo, tentativa });
       const ms = pedida !== null && /^\d+$/.test(pedida) ? Number(pedida) * 1000 : 500 * 2 ** (tentativa - 1);
@@ -343,14 +388,6 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     return `${publica}/cobranca/pagar/${tokenDaPagina(orgId, tipo, segredo)}`;
   }
 
-  function enderecoSeguro(url: string): string {
-    const esquema = URL.canParse(url) ? new URL(url).protocol : "";
-    if (esquema !== "https:" && !(esquema === "http:" && dep.baseUrl !== undefined)) {
-      throw new ErroDoProvedor(200, "resposta_invalida", false);
-    }
-    return url;
-  }
-
   async function pagamentosDe(referencia: string): Promise<Pagamento[]> {
     const { modo } = await credencial();
     const q = new URLSearchParams({
@@ -360,6 +397,43 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     const { results } = ler(busca, await chamar("GET", `/v1/payments/search?${q}`));
     return modo === "producao" ? results.filter((p) => p.live_mode !== false) : results;
   }
+
+  /** O que Pix e cartão avulso têm em comum: quem paga, quanto, e a quem avisar. */
+  async function corpoDoPagamento(p: CobrancaAvulsa): Promise<Record<string, unknown>> {
+    const segredo = await dep.lerSegredo();
+    const publica = dep.urlPublica?.trim().replace(/\/+$/, "") ?? "";
+    if (segredo === null) throw new ErroDoProvedor(null, "sem_pagina_de_pagamento", false);
+    const aviso = new URLSearchParams({ source_news: "webhooks", org: `org:${p.orgId}`, carimbo: carimboDoAviso(p.orgId, segredo) });
+    return {
+      transaction_amount: p.valorCents / 100,
+      description: p.titulo.slice(0, 200),
+      external_reference: p.referencia,
+      notification_url: `${publica}/api/v1/webhooks/cobranca/mercadopago?${aviso}`,
+      payer: { email: p.email, identification: { type: p.documento.length === 11 ? "CPF" : "CNPJ", number: p.documento } },
+    };
+  }
+
+  /**
+   * A cobrança automática que ficou viva no provedor sem a referência saber o id: a
+   * resposta do cadastro se perdeu. A busca não filtra por `external_reference`; por
+   * isso percorre as ativas, das mais novas para as mais antigas.
+   */
+  async function acharCartao(a: AssinaturaDoMercadoPago): Promise<string | null> {
+    let lidas = 0;
+    for (let pagina = 0; pagina < PAGINAS_DE_ASSINATURAS; pagina += 1) {
+      const q = new URLSearchParams({ status: "authorized", sort: "date_created:desc", limit: String(ASSINATURAS_POR_PAGINA), offset: String(lidas) });
+      const { results, paging } = ler(assinaturasAchadas, await chamar("GET", `/preapproval/search?${q}`));
+      const achada = results.find((x) => x.external_reference?.endsWith(`-${a.id}-cartao`));
+      if (achada) return ID_DO_CARTAO.test(achada.id) ? achada.id : null;
+      lidas += results.length;
+      if (results.length === 0 || lidas >= (paging?.total ?? 0)) return null;
+    }
+    // Não dá para afirmar que não existe: melhor erro que uma cobrança esquecida.
+    throw new ErroDoProvedor(200, "assinaturas_demais", false);
+  }
+  /** O id de verdade; `null` = o cadastro não chegou a existir no provedor. */
+  const idDoCartao = async (a: AssinaturaDoMercadoPago): Promise<string | null> =>
+    a.cartao === undefined ? null : RESERVA.test(a.cartao.id) ? acharCartao(a) : a.cartao.id;
 
   const lerCartao = async (id: string) => ler(assinaturaNoCartao, await chamar("GET", `/preapproval/${id}`));
 
@@ -382,7 +456,9 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
    * cobrança deste período está a caminho. Quem cadastrou já devendo segue devendo até pagar.
    */
   async function comOCartao(a: AssinaturaDoMercadoPago, c: CartaoAutomatico): Promise<{ a: AssinaturaDoMercadoPago; coberta: boolean }> {
-    const [lido, cobrancas, tolerancia] = await Promise.all([lerCartao(c.id), cobrancasDe(c.id), dep.tolerancia()]);
+    const id = await idDoCartao(a);
+    if (id === null) return { a, coberta: false };
+    const [lido, cobrancas, tolerancia] = await Promise.all([lerCartao(id), cobrancasDe(id), dep.tolerancia()]);
     const pagas = cobrancas.filter((x) => PAGO.has(x.status));
     let r = a;
     // ponytail: estorno e cobrança nova entre duas leituras se anulam; as leituras são de horas, as cobranças, de um mês.
@@ -399,7 +475,7 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     const devidaDesde = Math.max(fim, cadastro);
     const recusado = ultima?.status === "rejected" || (devidaDesde > 0 && agora().getTime() - devidaDesde > FOLGA_DO_CARTAO_MS);
     const estado = lido.status !== "authorized" ? "parado" : recusado ? "recusado" : "ativo";
-    return { a: { ...r, cartao: { id: c.id, estado, contadas: pagas.length } }, coberta: estado === "ativo" && cadastro <= fim };
+    return { a: { ...r, cartao: { id, estado, contadas: pagas.length } }, coberta: estado === "ativo" && cadastro <= fim };
   }
 
   const adaptador: AdaptadorDoMercadoPago = {
@@ -442,7 +518,7 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     /** Com a referência de quem tem cartão automático, confere que a cobrança dele está NESTA conta. */
     async clienteExiste(clienteRef) {
       const cartao = lerAssinatura(clienteRef)?.cartao;
-      if (!cartao) return REF_DA_ORG.test(clienteRef) || lerAssinatura(clienteRef) !== null;
+      if (!cartao || RESERVA.test(cartao.id)) return REF_DA_ORG.test(clienteRef) || lerAssinatura(clienteRef) !== null;
       try {
         await lerCartao(cartao.id);
         return true;
@@ -483,8 +559,8 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
 
     /**
      * O ajuste morre quando sai da linha: a página de pagamento relê o banco a cada
-     * clique e não cobra ajuste que não está mais lá. ponytail: um checkout já aberto
-     * na aba de quem desistiu ainda aceita pagamento pelos 30 minutos dele.
+     * clique e não cobra ajuste que não está mais lá. ponytail: um QR Code já aberto
+     * na aba de quem desistiu ainda aceita pagamento até vencer (1h30).
      */
     async expirarSessao(sessaoId) {
       if (!REF_DO_AJUSTE.test(sessaoId)) throw new ErroDoProvedor(422, "sessao_de_outro_provedor", false);
@@ -541,27 +617,27 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
      */
     async trocarPlano(p) {
       exigirReal(p.plano);
-      const cartao = lerAssinatura(p.assinaturaRef)?.cartao;
-      if (!cartao) return;
-      const { status } = await lerCartao(cartao.id);
-      // Cadastro aberto com o preço velho: morre, e a página abre outro com o preço certo.
-      if (status !== "authorized") return adaptador.encerrarCartao(cartao.id);
+      const a = lerAssinatura(p.assinaturaRef);
+      const id = a === null ? null : await idDoCartao(a);
+      if (a === null || id === null) return;
+      // Pausada com o preço velho: morre, e o cliente cadastra o cartão de novo com o preço certo.
+      if ((await lerCartao(id)).status !== "authorized") return adaptador.encerrarCartao(a);
       const valor = valorNoCartao(p.plano.precoCents, await dep.percentual());
-      await chamar("PUT", `/preapproval/${cartao.id}`, { auto_recurring: { transaction_amount: valor / 100, currency_id: "BRL" } });
+      await chamar("PUT", `/preapproval/${id}`, { auto_recurring: { transaction_amount: valor / 100, currency_id: "BRL" } });
     },
     /** Quem cancela é a marca da linha, que `lerSituacao` recebe; aqui só o cartão para de ser cobrado. */
     async cancelarNoFim(assinaturaRef) {
-      const cartao = lerAssinatura(assinaturaRef)?.cartao;
-      if (cartao) await adaptador.encerrarCartao(cartao.id);
+      const a = lerAssinatura(assinaturaRef);
+      if (a !== null) await adaptador.encerrarCartao(a);
     },
     /** A nossa página: cadastrar, trocar ou parar o cartão. */
     async urlDeGerenciar(p) {
       return urlDaPagina(uuidDaOrg(p.organizacao), "mensalidade");
     },
 
-    async encerrarCartao(id) {
-      if (!ID_DO_CARTAO.test(id)) throw new ErroDoProvedor(422, "cartao_de_outro_provedor", false);
-      if ((await lerCartao(id)).status === "cancelled") return;
+    async encerrarCartao(a) {
+      const id = await idDoCartao(a);
+      if (id === null || (await lerCartao(id)).status === "cancelled") return;
       try {
         await chamar("PUT", `/preapproval/${id}`, { status: "cancelled" });
       } catch (e) {
@@ -573,12 +649,12 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
     async criarCobrancaNoCartao(p) {
       const inicio = primeiraCobrancaDoCartao(p.assinatura, agora());
       const criada = ler(
-        preferencia.extend({ id: z.string().regex(ID_DO_CARTAO) }),
+        assinaturaNoCartao,
         await chamar("POST", "/preapproval", {
           reason: p.titulo.slice(0, 60),
           external_reference: `crm-${uuidDaOrg(p.orgId).replaceAll("-", "")}-${p.assinatura.id}-cartao`,
-          // Obrigatório, e o Mercado Pago recusa quem pagar com outro e-mail. Não é guardado aqui.
           payer_email: p.email,
+          card_token_id: p.cartao,
           back_url: p.urlDeVolta,
           auto_recurring: {
             frequency: p.assinatura.intervalo === "ano" ? 12 : 1,
@@ -587,43 +663,41 @@ export function criarAdaptadorMercadoPago(dep: DependenciasDoMercadoPago): Adapt
             currency_id: "BRL",
             ...(inicio === null ? {} : { start_date: inicio.toISOString() }),
           },
-          status: "pending",
+          status: "authorized",
         }),
       );
-      return { id: criada.id, url: enderecoSeguro(criada.init_point) };
+      return criada.id;
     },
 
-    async criarPreferencia(p) {
-      const segredo = await dep.lerSegredo();
-      const publica = dep.urlPublica?.trim().replace(/\/+$/, "") ?? "";
-      if (segredo === null) throw new ErroDoProvedor(null, "sem_pagina_de_pagamento", false);
-      // Os tipos a excluir saem da lista DESTA conta, em vez de uma lista fixa que
-      // deixaria passar um meio novo pelo preço errado. O saldo da conta Mercado Pago
-      // não pode ser excluído; ele paga o valor da forma escolhida.
-      const lista = ler(meios, await chamar("GET", "/v1/payment_methods"));
-      const tipo = p.forma === "pix" ? lista.find((m) => m.id === "pix")?.payment_type_id : "credit_card";
-      if (tipo === undefined || !lista.some((m) => m.payment_type_id === tipo)) {
-        throw new ErroDoProvedor(422, "forma_indisponivel", false);
-      }
-      const excluir = [...new Set(lista.map((m) => m.payment_type_id))].filter((x) => x !== tipo && x !== "account_money");
-      const instante = agora();
-      const data = (d: Date) => d.toISOString().replace("Z", "+00:00");
-      const aviso = new URLSearchParams({ source_news: "webhooks", org: `org:${p.orgId}`, carimbo: carimboDoAviso(p.orgId, segredo) });
-      const criada = ler(
-        preferencia,
-        await chamar("POST", "/checkout/preferences", {
-          items: [{ id: p.referencia, title: p.titulo.slice(0, 200), quantity: 1, currency_id: "BRL", unit_price: p.valorCents / 100 }],
-          external_reference: p.referencia,
-          payment_methods: { excluded_payment_types: excluir.map((id) => ({ id })), installments: 1 },
-          back_urls: { success: p.urlDeVolta, pending: p.urlDeVolta, failure: p.urlDeVolta },
-          ...(p.urlDeVolta.startsWith("https:") ? { auto_return: "approved" } : {}),
-          notification_url: `${publica}/api/v1/webhooks/cobranca/mercadopago?${aviso}`,
-          expires: true,
-          expiration_date_from: data(instante),
-          expiration_date_to: data(new Date(instante.getTime() + VALIDADE_DA_PREFERENCIA_MS)),
-        }),
-      );
-      return enderecoSeguro(criada.init_point);
+    async trocarCartao(p) {
+      if (!ID_DO_CARTAO.test(p.id) || RESERVA.test(p.id)) throw new ErroDoProvedor(422, "cartao_de_outro_provedor", false);
+      await chamar("PUT", `/preapproval/${p.id}`, {
+        card_token_id: p.cartao,
+        auto_recurring: { transaction_amount: p.valorCents / 100, currency_id: "BRL" },
+      });
+    },
+
+    async criarPix(p) {
+      const janela = Math.floor(agora().getTime() / JANELA_DO_PIX_MS) * JANELA_DO_PIX_MS;
+      // Tudo sai da janela: o mesmo pedido repete o mesmo corpo, com a mesma chave.
+      const expiraEm = new Date(janela + VALIDADE_DO_PIX_MS);
+      const corpo = {
+        ...(await corpoDoPagamento(p)),
+        payment_method_id: "pix",
+        date_of_expiration: expiraEm.toISOString().replace("Z", "+00:00"),
+      };
+      const { transaction_data: d } = ler(pixCriado, await chamar("POST", "/v1/payments", corpo, chaveDoPedido(corpo))).point_of_interaction;
+      return { copiaECola: d.qr_code, imagem: d.qr_code_base64 ?? null, expiraEm };
+    },
+
+    async cobrarNoCartao(p) {
+      const corpo = {
+        ...(await corpoDoPagamento(p)),
+        token: p.cartao, payment_method_id: p.metodo, installments: 1,
+        // Aprovado ou recusado na hora: "em análise" deixaria a página sem resposta.
+        binary_mode: true,
+      };
+      return PAGO.has(ler(pagamento, await chamar("POST", "/v1/payments", corpo, chaveDoPedido(corpo))).status);
     },
   };
   return adaptador;

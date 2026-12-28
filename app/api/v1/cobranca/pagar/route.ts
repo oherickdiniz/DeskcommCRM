@@ -1,19 +1,26 @@
 /**
  * POST /api/v1/cobranca/pagar — a página de pagamento do Mercado Pago
- * (`/cobranca/pagar/<token>`): cria o checkout da forma escolhida, abre o cadastro do
- * cartão automático, para a cobrança automática, ou confere se o pagamento já entrou.
+ * (`/cobranca/pagar/<token>`): devolve o Pix (QR Code e copia e cola), cobra ou cadastra
+ * o cartão, para a cobrança automática, ou confere se o pagamento já entrou.
  *
  * Pública: quem paga recebeu o link por e-mail ou WhatsApp e pode não ter login. A
  * autoridade é o token (HMAC, `lib/cobranca/pagina-de-pagamento.ts`), que diz a
- * empresa; o valor sai sempre do banco, nunca do corpo. Antes de criar o checkout o
- * provedor é relido: quem já pagou não paga de novo.
+ * empresa; o valor sai sempre do banco, nunca do corpo. Antes de cobrar o provedor é
+ * relido: quem já pagou não paga de novo.
  *
- * Mensalidade no cartão é sempre automática. Uma escolha nova ENCERRA primeiro o cartão
- * que já cobra e relê o provedor: se ele cobrou nesse meio tempo, o que se deve mudou. Quem tem o link pode parar a cobrança automática: o pior que isso faz é
- * a empresa voltar a pagar pelo link.
+ * O número do cartão nunca passa por aqui: chega um código de uso único que o navegador
+ * pegou direto no Mercado Pago. Nome, e-mail e documento de quem paga vão ao provedor e
+ * não são gravados nem auditados.
+ *
+ * Mensalidade no cartão é sempre automática, e existe no máximo UMA por empresa. Cartão
+ * em dia é TROCADO no lugar (se o novo não passar, o antigo continua). Nos outros casos o
+ * antigo é encerrado antes e o provedor é relido, porque ele pode ter cobrado nesse meio
+ * tempo. Quem tem o link pode parar a cobrança automática: o pior que isso faz é a empresa
+ * voltar a pagar pelo link.
  */
 import { randomUUID } from "node:crypto";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -21,12 +28,14 @@ import { checkRateLimit } from "@/lib/ai/dispatcher/rate-limit";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { marcaDaSaida } from "@/lib/branding/saida";
+import { documentoDoPagador } from "@/lib/cobranca/documento";
 import { limiteDoProvedorPorOrg, recusaDoProvedor } from "@/lib/cobranca/falhas";
 import { conferirReferencia, guardarCartao, lerCobrancaDoLink } from "@/lib/cobranca/pagar-pelo-link";
 import { lerTokenDaPagina } from "@/lib/cobranca/pagina-de-pagamento";
 import { segredoDoWebhook } from "@/lib/cobranca/configuracao";
 import { adaptadorDoMercadoPago } from "@/lib/cobranca/provedores";
 import { ErroDoProvedor } from "@/lib/cobranca/provedores/contrato";
+import { cadastroEmAndamento, reservaDeCartao } from "@/lib/cobranca/provedores/mercadopago";
 import { sincronizar } from "@/lib/cobranca/sincronizar";
 import { env } from "@/lib/env";
 import { ipDoCliente } from "@/lib/http/ip-do-cliente";
@@ -39,16 +48,40 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 
 const token = z.string().max(80);
+const email = z.string().trim().toLowerCase().email().max(120);
+/** Normaliza e confere o dígito: sai só com os caracteres do CPF ou CNPJ. */
+const documento = z.string().max(20).transform((bruto, ctx) => {
+  const lido = documentoDoPagador(bruto);
+  if (lido === null) ctx.addIssue({ code: "custom", message: "documento inválido" });
+  return lido ?? "";
+});
 const corpoSchema = z.discriminatedUnion("acao", [
-  // `email`: só no cartão da mensalidade. O Mercado Pago o exige; não é gravado nem auditado.
-  z.strictObject({ acao: z.literal("pagar"), token, forma: z.enum(["pix", "cartao"]), email: z.string().trim().toLowerCase().email().max(120).optional() }),
+  z.strictObject({ acao: z.literal("pix"), token, email, documento }),
+  z.strictObject({
+    acao: z.literal("cartao"), token, email, documento,
+    /** O código de uso único do MercadoPago.js, e a bandeira (`visa`, `master`…). */
+    cartao: z.string().regex(/^[A-Za-z0-9]{16,64}$/),
+    metodo: z.string().regex(/^[a-z_]{2,30}$/),
+  }),
   z.strictObject({ acao: z.literal("parar_cartao"), token }),
   z.strictObject({ acao: z.literal("conferir"), token, referencia: z.string().regex(/^crm-[a-z0-9-]{1,60}$/) }),
 ]);
 
+/** Página pública com campo de cartão atrai quem testa cartão roubado: poucas tentativas por hora. */
+const CARTOES_POR_HORA = 8;
 const FORA_DO_AR = "O provedor de pagamento não respondeu. Nada mudou; tente de novo em alguns minutos.";
 const muitas = (requestId: string) =>
   fail("rate_limited", "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.", 429, { requestId, headers: { "Retry-After": "60" } });
+
+/** Recusa de verdade (dados ou cartão): o provedor respondeu que NÃO fez. Limite, chave e queda não entram aqui. */
+const foiRecusado = (e: unknown): e is ErroDoProvedor => e instanceof ErroDoProvedor && (e.status === 400 || e.status === 402 || e.status === 422);
+
+/** A assinatura já guarda um cartão de verdade (este, ou qualquer um)? */
+async function cartaoGuardado(admin: SupabaseClient, link: string, id: string | null): Promise<boolean> {
+  const lida = await lerCobrancaDoLink(admin, link, new Date());
+  const cartao = lida?.tipo === "mensalidade" ? lida.assinatura.cartao : undefined;
+  return cartao !== undefined && (id === null ? cartao.estado !== "parado" : cartao.id === id);
+}
 
 export async function POST(req: NextRequest) {
   const requestId = randomUUID();
@@ -78,23 +111,39 @@ export async function POST(req: NextRequest) {
         action, actorUserId: null, organizationId: orgId, bypassedRls: true,
         resourceType: "cobranca_assinatura", resourceId: orgId, requestId, metadata: { provedor: "mercadopago", ...metadata },
       });
+    const mudou = () => fail("state_conflict", "Sua assinatura mudou agora há pouco. Recarregue a página e tente de novo.", 409, { requestId });
+    const recusado = () => fail("cartao_recusado", "O cartão não foi aprovado. Confira os dados, tente outro cartão ou pague com Pix.", 422, { requestId });
     let cobranca = await lerCobrancaDoLink(admin, corpo.data.token, new Date());
     if (cobranca === null) return fail("not_found", "Not found", 404, { requestId });
     if (cobranca.tipo === "nada_a_pagar") return nada();
     const pedido = corpo.data;
+    if (pedido.acao === "cartao" && !(await checkRateLimit(`cobranca-cartao:${orgId}`, CARTOES_POR_HORA, 3600)).allowed) {
+      return fail("rate_limited", "Muitas tentativas com cartão. Tente de novo mais tarde ou pague com Pix.", 429, { requestId, headers: { "Retry-After": "3600" } });
+    }
+    const forma = pedido.acao === "pix" ? "pix" : "cartao";
     if (cobranca.tipo === "mensalidade") {
-      // O que se pediu cabe? Confere ANTES de encerrar o cartão que já funciona.
-      if (pedido.acao === "pagar" && pedido.forma === "pix" && !cobranca.aPagar) return nada();
-      if (pedido.acao === "pagar" && pedido.forma === "cartao" && !pedido.email) {
-        return fail("validation_failed", "Informe o e-mail de quem vai pagar.", 422, { requestId });
+      if (cadastroEmAndamento(cobranca.assinatura, new Date())) {
+        return fail("state_conflict", "Um cartão está sendo cadastrado agora. Aguarde dois minutos e recarregue a página.", 409, { requestId });
       }
+      // O que se pediu cabe? Confere ANTES de mexer no cartão que já funciona.
+      if (pedido.acao === "pix" && !cobranca.aPagar) return nada();
       const { cartao } = cobranca.assinatura;
-      // Cadastro aberto e nunca concluído não impede o Pix: ele segue na referência, e se um
-      // dia cobrar, conta como período pago. Trocar de cartão o encerra, senão ele se perderia.
-      if (cartao && !(cartao.estado === "parado" && pedido.acao === "pagar" && pedido.forma === "pix")) {
-        await ad.encerrarCartao(cartao.id);
+      if (pedido.acao === "cartao" && cartao?.estado === "ativo") {
+        try {
+          await ad.trocarCartao({ id: cartao.id, cartao: pedido.cartao, valorCents: cobranca.cartaoCents });
+        } catch (e) {
+          if (!foiRecusado(e)) throw e;
+          return recusado();
+        }
+        auditar("cobranca.checkout_iniciado", { pagina: "mensalidade", forma, automatico: true, troca_de_cartao: true, valor_cents: cobranca.cartaoCents, referencia: cobranca.referencia });
+        return ok({ referencia: cobranca.referencia, trocado: true }, { requestId });
+      }
+      // Cartão parado não impede o Pix: ele segue na referência, e se um dia cobrar, conta
+      // como período pago. Para cadastrar outro ele é encerrado, senão se perderia.
+      if (cartao && !(cartao.estado === "parado" && pedido.acao === "pix")) {
+        await ad.encerrarCartao(cobranca.assinatura);
         if (cartao.estado !== "parado") {
-          auditar("cobranca.cartao_automatico_parado", { motivo: pedido.acao === "parar_cartao" ? "pedido" : `troca_para_${pedido.forma}` });
+          auditar("cobranca.cartao_automatico_parado", { motivo: pedido.acao === "parar_cartao" ? "pedido" : `troca_para_${forma}` });
         }
         const releitura = await sincronizar(admin, orgId);
         if (releitura.tipo !== "aplicada") return fail("provedor_indisponivel", FORA_DO_AR, 503, { requestId });
@@ -103,44 +152,75 @@ export async function POST(req: NextRequest) {
       }
       if (pedido.acao === "parar_cartao") return ok({ parado: true }, { requestId });
       // Encerrado o cartão, ele pode ter cobrado no último instante: aí não há o que pagar por Pix.
-      if (pedido.forma === "pix" && !cobranca.aPagar) return nada();
+      if (pedido.acao === "pix" && !cobranca.aPagar) return nada();
     } else if (pedido.acao === "parar_cartao") {
       return nada();
     }
-    const { forma } = pedido;
     const valorCents = forma === "pix" ? cobranca.pixCents : cobranca.cartaoCents;
     const marca = await marcaDaSaida(null);
-    const t = (texto: string) => traduzir(texto, normalizarIdioma(cobranca.idioma));
-    const base = (env.NEXT_PUBLIC_APP_URL ?? "").trim().replace(/\/+$/, "");
+    const t = (texto: string) => traduzir(texto, normalizarIdioma(cobranca!.idioma));
     const titulo = `${marca.nome} — ${cobranca.tipo === "ajuste" ? `${t("Ajuste do upgrade")}: ` : ""}${cobranca.plano}`;
-    const urlDeVolta = `${base}/cobranca/pagar/${pedido.token}?voltou=${cobranca.referencia}`;
-    let url: string;
-    if (cobranca.tipo === "mensalidade" && forma === "cartao") {
-      let novo: { id: string; url: string };
-      try {
-        novo = await ad.criarCobrancaNoCartao({ orgId, assinatura: cobranca.assinatura, titulo, valorCents, email: pedido.email!, urlDeVolta });
-      } catch (e) {
-        if (!(e instanceof ErroDoProvedor) || e.status !== 400) throw e;
-        logger.warn("cobranca.cartao_automatico_recusado", { requestId, organization_id: orgId, codigo: e.codigo });
-        return fail("provedor_recusou", "O Mercado Pago não abriu o cadastro do cartão. Confira o e-mail de quem vai pagar ou use o Pix.", 422, { requestId });
-      }
-      // Sem gravar, ninguém leria esta cobrança: melhor nem entregar o endereço dela.
-      if (!(await guardarCartao(admin, orgId, cobranca.assinatura, novo.id))) {
-        await ad.encerrarCartao(novo.id).catch(() => {});
-        return fail("state_conflict", "Sua assinatura mudou agora há pouco. Recarregue a página e tente de novo.", 409, { requestId });
-      }
-      url = novo.url;
-    } else {
-      url = await ad.criarPreferencia({ orgId, referencia: cobranca.referencia, titulo, valorCents, forma, urlDeVolta });
+    const { referencia } = cobranca;
+    const avulsa = { orgId, referencia, titulo, valorCents, email: pedido.email, documento: pedido.documento };
+    const auditarInicio = () =>
+      auditar("cobranca.checkout_iniciado", { pagina: cobranca!.tipo, forma, automatico: cobranca!.tipo === "mensalidade" && forma === "cartao", valor_cents: valorCents, referencia });
+
+    if (pedido.acao === "pix") {
+      const pix = await ad.criarPix(avulsa);
+      auditarInicio();
+      return ok(
+        { referencia, pix: { copia_e_cola: pix.copiaECola, imagem: pix.imagem, expira_em: pix.expiraEm.toISOString() } },
+        { requestId, headers: { "cache-control": "no-store" } },
+      );
     }
-    auditar("cobranca.checkout_iniciado", {
-      pagina: cobranca.tipo, forma, automatico: cobranca.tipo === "mensalidade" && forma === "cartao", valor_cents: valorCents, referencia: cobranca.referencia,
-    });
-    return ok({ url }, { requestId });
+    if (cobranca.tipo === "ajuste") {
+      auditarInicio();
+      try {
+        if (!(await ad.cobrarNoCartao({ ...avulsa, cartao: pedido.cartao, metodo: pedido.metodo }))) return recusado();
+      } catch (e) {
+        if (!foiRecusado(e)) throw e;
+        return recusado();
+      }
+      return ok({ referencia }, { requestId });
+    }
+
+    // Reserva ANTES de pedir: a partir daqui o cartão pode ser cobrado, e quem ler a
+    // assinatura no meio do caminho sabe que há um cadastro para procurar no provedor.
+    const reservada = await guardarCartao(admin, orgId, cobranca.assinatura, reservaDeCartao(new Date()));
+    if (reservada === null) return mudou();
+    auditarInicio();
+    const base = (env.NEXT_PUBLIC_APP_URL ?? "").trim().replace(/\/+$/, "");
+    let id: string;
+    try {
+      id = await ad.criarCobrancaNoCartao({
+        orgId, assinatura: cobranca.assinatura, titulo, valorCents, email: pedido.email, cartao: pedido.cartao, urlDeVolta: `${base}/cobranca/pagar/${pedido.token}`,
+      });
+    } catch (e) {
+      if (foiRecusado(e)) {
+        await guardarCartao(admin, orgId, reservada, null);
+        logger.warn("cobranca.cartao_automatico_recusado", { requestId, organization_id: orgId, codigo: e.codigo });
+        return recusado();
+      }
+      // Pode ter sido criada: a reserva FICA, e a leitura procura a cobrança no provedor.
+      logger.error("cobranca.cartao_automatico_sem_resposta", { requestId, organization_id: orgId, erro: e instanceof ErroDoProvedor ? e.codigo : "desconhecido" });
+      await sincronizar(admin, orgId);
+      if (await cartaoGuardado(admin, pedido.token, null)) return ok({ referencia }, { requestId });
+      return fail("provedor_indisponivel", "O Mercado Pago não confirmou o cadastro do cartão. Aguarde dois minutos e recarregue a página antes de tentar de novo.", 503, { requestId });
+    }
+    if ((await guardarCartao(admin, orgId, reservada, { id, estado: "parado", contadas: 0 })) === null) {
+      // Uma leitura no meio do caminho pode já ter achado este mesmo cadastro.
+      await sincronizar(admin, orgId);
+      if (!(await cartaoGuardado(admin, pedido.token, id))) {
+        // Sem gravar, ninguém contaria o que este cartão pagar: a cobrança não pode ficar viva.
+        await ad.encerrarCartao({ ...cobranca.assinatura, cartao: { id, estado: "parado", contadas: 0 } });
+        return mudou();
+      }
+    }
+    return ok({ referencia }, { requestId });
   } catch (e) {
     if (!(e instanceof ErroDoProvedor)) {
       logger.error("cobranca.pagar_pelo_link_falhou", { requestId, organization_id: orgId, erro: e instanceof Error ? e.message : "desconhecido" });
-      return fail("internal_error", "Não foi possível gerar o link de pagamento. Tente de novo em instantes.", 500, { requestId });
+      return fail("internal_error", "Não foi possível concluir agora. Tente de novo.", 500, { requestId });
     }
     logger.warn("cobranca.pagar_pelo_link_recusado", { requestId, organization_id: orgId, status: e.status, codigo: e.codigo });
     if (e.codigo === "forma_indisponivel") {

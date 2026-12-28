@@ -147,7 +147,7 @@ describe("checklist com o Asaas (PR 3b)", () => {
     const mp = { ...VAZIA, provedor: "mercadopago" as const, modo: "teste" as const, chaveLast4: "0001" };
     expect(passo(mp, "compra")?.comoFazer).toContain("cartão de teste do Mercado Pago");
     expect(passo(mp, "compra")?.comoFazer).not.toContain("4242");
-    expect(passo(mp, "publicar")?.comoFazer).toContain("Access Token de produção");
+    expect(passo(mp, "publicar")?.comoFazer).toContain("duas chaves de produção");
     expect(passo(mp, "publicar")?.comoFazer).not.toContain("sk_live_");
   });
 

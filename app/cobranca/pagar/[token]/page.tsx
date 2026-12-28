@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { EscolherPagamento } from "@/components/cobranca/EscolherPagamento";
 import { Card } from "@/components/ui/card";
 import { marcaDaSaida } from "@/lib/branding/saida";
+import { chavePublicaDoMercadoPago } from "@/lib/cobranca/configuracao";
 import { formatadorDeData } from "@/lib/cobranca/fuso";
 import { lerCobrancaDoLink } from "@/lib/cobranca/pagar-pelo-link";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
@@ -17,19 +18,18 @@ export const metadata = { title: "Pagamento", robots: { index: false, follow: fa
 
 /**
  * A página de pagamento do Mercado Pago: Pix pelo preço do plano, ou o cartão com a
- * taxa, cobrado sozinho a cada período (no ajuste do upgrade, uma vez só). Pública (quem paga pode não ter login) e só LÊ: abrir a página, ou um
- * programa de mensagens pré-visualizar o link, não chama o provedor nem grava nada.
+ * taxa, cobrado sozinho a cada período (no ajuste do upgrade, uma vez só). Tudo se paga
+ * aqui, sem conta no Mercado Pago. Pública (quem paga pode não ter login) e só LÊ: abrir
+ * a página, ou um programa de mensagens pré-visualizar o link, não chama o provedor nem
+ * grava nada.
  */
-export default async function PagarPage({ params, searchParams }: {
-  params: Promise<{ token: string }>;
-  searchParams: Promise<{ voltou?: string | string[] }>;
-}) {
-  const [{ token }, { voltou }] = await Promise.all([params, searchParams]);
+export default async function PagarPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
   const admin = createAdminClient();
   if (!(await moduloLigado(admin, "cobranca"))) notFound();
   const cobranca = await lerCobrancaDoLink(admin, token, new Date());
   if (cobranca === null) notFound();
-  const [marca, idioma] = await Promise.all([marcaDaSaida(null), idiomaDoVisitante(cobranca.idioma)]);
+  const [marca, idioma, chavePublica] = await Promise.all([marcaDaSaida(null), idiomaDoVisitante(cobranca.idioma), chavePublicaDoMercadoPago()]);
   const t = (texto: string) => traduzir(texto, idioma);
   const dia = (d: Date) => formatadorDeData(idioma, null, { dateStyle: "short" }).format(d);
   const precos = cobranca.tipo === "nada_a_pagar" ? null : cobranca;
@@ -64,8 +64,7 @@ export default async function PagarPage({ params, searchParams }: {
           {situacao && <p className="text-sm">{situacao}</p>}
           <EscolherPagamento
             token={token}
-            // O Mercado Pago acrescenta os parâmetros dele ao endereço de volta: só a nossa referência interessa.
-            voltouDe={typeof voltou === "string" ? (/^crm-[a-z0-9-]{1,60}/.exec(voltou)?.[0] ?? null) : null}
+            chavePublica={chavePublica}
             pix={precos && (!mensal || mensal.aPagar) ? formatCents(precos.pixCents, "BRL") : null}
             cartao={precos && formatCents(precos.cartaoCents, "BRL")}
             automatico={mensal && {

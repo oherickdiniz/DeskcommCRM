@@ -50,7 +50,7 @@ describe("uma chave da instalação mora numa tela só", () => {
     expect(daCobranca).toEqual([
       "ASAAS_API_KEY", "ASAAS_WEBHOOK_TOKEN", "COBRANCA_COMISSAO_INDICACAO_PERCENTUAL",
       "COBRANCA_PROVEDOR", "COBRANCA_TAXA_CARTAO_PERCENTUAL", "COBRANCA_TOLERANCIA_DIAS",
-      "EFI_CLIENT", "EFI_WEBHOOK_TOKEN", "MERCADOPAGO_CREDENCIAL", "MERCADOPAGO_WEBHOOK_TOKEN", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
+      "EFI_CLIENT", "EFI_WEBHOOK_TOKEN", "MERCADOPAGO_CREDENCIAL", "MERCADOPAGO_PUBLIC_KEY", "MERCADOPAGO_WEBHOOK_TOKEN", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
     ]);
     // As oito credenciais são segredo: cifradas no banco, a tela vê só os 4 últimos.
     for (const chave of [

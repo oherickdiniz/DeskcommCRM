@@ -5068,16 +5068,18 @@ real (um aviso só para vários salvamentos). A spec passa no head e falha na `m
 
 ## J83 — O revendedor cobra pelo Mercado Pago: Pix ou cartão automático, com preços diferentes `[P0]` (2026-12-28)
 
-Tela: Cobrança › **Conexão** (Ambiente, Access Token, acréscimo no cartão) e a página pública `/cobranca/pagar/…`, que o cliente
+Tela: Cobrança › **Conexão** (Ambiente, Access Token, Public Key, acréscimo no cartão) e a página pública `/cobranca/pagar/…`, que o cliente
 abre sem login. Régua, suspensão e hub são os da J43.
 
 | Caso | O quê | Prioridade | Prova | Onde |
 |---|---|---|---|---|
-| J83.1 | O dono conecta o Mercado Pago e define o acréscimo | P0 | Só conecta com o Ambiente escolhido; o exemplo mostra R$ 500,00 no Pix e R$ 525,00 no cartão | `tests/unit/admin-cobranca-abas.test.tsx`; `evidence/mercado-pago/conexao.jpg`, `evidence/mercado-pago/conexao-celular.jpg` (com o texto de antes do cartão automático) |
+| J83.1 | O dono conecta o Mercado Pago e define o acréscimo | P0 | Só conecta com o Ambiente e as duas chaves; o Access Token no lugar da Public Key é recusado; o exemplo mostra R$ 500,00 no Pix e R$ 525,00 no cartão | `tests/unit/admin-cobranca-abas.test.tsx`; `evidence/mercado-pago/conexao.jpg`, `evidence/mercado-pago/conexao-celular.jpg` |
 | J83.2 | O cliente abre o link e escolhe a forma | P0 | O Pix cobra o preço do plano e o cartão, o preço com o acréscimo; valor no corpo é recusado | `app/api/v1/cobranca/pagar/route.test.ts`; `evidence/mercado-pago/pagar.jpg` |
-| J83.3 | O cliente volta do pagamento | P0 | A página confere sozinha e mostra até quando está pago | `components/cobranca/EscolherPagamento.test.tsx`; `evidence/mercado-pago/pago.jpg` |
-| J83.4 | O cliente cadastra o cartão para ser cobrado sozinho | P0 | Pede o e-mail, diz quanto e quando cobra, e cada cobrança aprovada paga um período | `lib/cobranca/provedores/mercadopago.test.ts`; `evidence/mercado-pago/cartao-cadastro.jpg` |
-| J83.5 | O cliente troca ou para o cartão, ou cancela | P0 | A cobrança no Mercado Pago é encerrada antes; sem confirmação, nada muda | `app/api/v1/cobranca/pagar/route.test.ts`; `evidence/mercado-pago/cartao-ativo.jpg` |
+| J83.3 | O cliente paga o Pix sem sair da página | P0 | Pede CPF ou CNPJ e e-mail, mostra QR Code e código para copiar, confirma sozinha e diz até quando está pago | `components/cobranca/EscolherPagamento.test.tsx`; `evidence/mercado-pago/pix.jpg`, `evidence/mercado-pago/pago.jpg` |
+| J83.4 | O cliente cadastra o cartão para ser cobrado sozinho | P0 | Digita o cartão na própria página, sem conta no Mercado Pago; ela diz quanto e quando cobra; recusado, tenta outro; clique duplo ou resposta perdida não cria segunda cobrança | `lib/cobranca/provedores/mercadopago.test.ts`; `evidence/mercado-pago/cartao-cadastro.jpg` |
+| J83.5 | O cliente troca ou para o cartão, ou cancela | P0 | Na troca, o cartão antigo só sai se o novo passar; parar ou cancelar encerra a cobrança no Mercado Pago antes; sem confirmação, nada muda | `app/api/v1/cobranca/pagar/route.test.ts`; `evidence/mercado-pago/cartao-ativo.jpg` |
 
-**Provado pela tela** com `next dev`, banco e Mercado Pago simulados (J83.2 a J83.5); a Conexão foi vista fora do painel, sem login.
+**Provado pela tela** com `next dev`, banco e Mercado Pago simulados (J83.2 a J83.4; trocar e parar, só por teste). Os campos do cartão da
+foto são os do Mercado Pago de verdade, com uma Public Key fictícia; o envio foi feito com o código do cartão simulado. A Conexão foi vista
+fora do painel, sem login.
 **Não provado:** uma conta real do Mercado Pago, nem de teste, e o caminho com banco de verdade (sem spec de e2e).

@@ -5,7 +5,7 @@ import { lerTokenDaPagina, type TipoDaPagina } from "@/lib/cobranca/pagina-de-pa
 import { adaptadorDoMercadoPago } from "@/lib/cobranca/provedores";
 import {
   escreverAssinatura, horaDePagar, lerAssinatura, primeiraCobrancaDoCartao, referenciaDaCobranca, vencimentoDe,
-  type AssinaturaDoMercadoPago,
+  type AssinaturaDoMercadoPago, type CartaoAutomatico,
 } from "@/lib/cobranca/provedores/mercadopago";
 import { valorNoCartao } from "@/lib/cobranca/taxa-do-cartao";
 
@@ -94,14 +94,19 @@ export async function lerCobrancaDoLink(admin: SupabaseClient, token: string, ag
 }
 
 /**
- * Grava o cartão que se está cadastrando, só se a assinatura ainda for a que se leu.
- * `false` = outra leitura ou outra pessoa a mudou no meio, e o cadastro não vale.
+ * Grava o cartão da assinatura (a reserva, o cadastrado, ou nenhum), só se ela ainda
+ * for a que se leu. Devolve como ficou; `null` = outra leitura ou outra pessoa a mudou
+ * no meio, e quem chamou não pode seguir.
  */
-export async function guardarCartao(admin: SupabaseClient, orgId: string, a: AssinaturaDoMercadoPago, id: string): Promise<boolean> {
+export async function guardarCartao(
+  admin: SupabaseClient, orgId: string, a: AssinaturaDoMercadoPago, cartao: CartaoAutomatico | null,
+): Promise<AssinaturaDoMercadoPago | null> {
+  const { cartao: _anterior, ...semCartao } = a;
+  const nova: AssinaturaDoMercadoPago = cartao === null ? semCartao : { ...semCartao, cartao };
   const { data, error } = await admin
     .from("cobranca_assinaturas")
     .update({
-      provedor_assinatura_id: escreverAssinatura({ ...a, cartao: { id, estado: "parado", contadas: 0 } }),
+      provedor_assinatura_id: escreverAssinatura(nova),
       updated_at: new Date().toISOString(),
     })
     .eq("organization_id", orgId)
@@ -111,7 +116,7 @@ export async function guardarCartao(admin: SupabaseClient, orgId: string, a: Ass
     .select("organization_id")
     .maybeSingle();
   if (error) throw new Error("cobranca: cartão automático não gravado");
-  return data !== null;
+  return data === null ? null : nova;
 }
 
 /**

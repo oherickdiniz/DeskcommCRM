@@ -32,7 +32,7 @@ import {
   requirePlatformAdminEscrita,
   type PlatformAdminContext,
 } from "@/lib/auth/requirePlatformAdmin";
-import { chaveDoProvedor, provedorDaInstalacao, segredoDoWebhook } from "@/lib/cobranca/configuracao";
+import { chaveDoProvedor, chavePublicaDoMercadoPago, provedorDaInstalacao, segredoDoWebhook } from "@/lib/cobranca/configuracao";
 import { avisarTrocaDeChave } from "@/lib/cobranca/emails";
 import { adaptador, modoDoProvedor } from "@/lib/cobranca/provedores";
 import { baseDeTesteDaCobranca } from "@/lib/cobranca/provedores/base-de-teste";
@@ -55,6 +55,8 @@ export const dynamic = "force-dynamic";
 const corpoSchema = z.strictObject({
   provedor: z.enum(PROVEDORES_DE_COBRANCA),
   chave: z.string().trim().min(10).max(300),
+  /** Só o Mercado Pago: com ela a página de pagamento abre os campos do cartão. */
+  chave_publica: z.string().trim().max(300).optional(),
   confirmar_publicacao: z.boolean().optional(),
 });
 
@@ -96,6 +98,7 @@ const MOTIVO_DA_RECUSA: Record<ProvedorDeCobranca, Record<MotivoDaRecusa, string
 };
 
 const DIA_MS = 86_400_000;
+const PUBLIC_KEY = /^(APP_USR|TEST)-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export async function POST(req: NextRequest) {
   const supportDenied = await requireSupportWrite();
@@ -114,7 +117,7 @@ export async function POST(req: NextRequest) {
   if (!corpo.success) {
     return fail("validation_failed", "Informe o provedor e a chave secreta.", 400, { requestId, details: corpo.error.flatten() });
   }
-  const { provedor, chave, confirmar_publicacao } = corpo.data;
+  const { provedor, chave, chave_publica: chavePublica = "", confirmar_publicacao } = corpo.data;
   const nomes = CREDENCIAIS[provedor];
   // Chave antiga do Asaas, ainda válida, mas sem a marca do ambiente: não dá para
   // saber se é sandbox ou produção. "Confira se copiou inteira" seria mentira para
@@ -129,6 +132,12 @@ export async function POST(req: NextRequest) {
   }
   if (provedor === "mercadopago" && credencialDoMercadoPago(chave) === null) {
     return fail("chave_recusada", MOTIVO_DA_RECUSA.mercadopago.chave_invalida, 422, { requestId, details: { motivo: "chave_formato_invalido" } });
+  }
+  if (provedor === "mercadopago" && !PUBLIC_KEY.test(chavePublica)) {
+    return fail("chave_recusada", "Confira a Public Key: ela fica ao lado do Access Token, nas Credenciais da sua aplicação no Mercado Pago.", 422, { requestId, details: { motivo: "chave_publica_invalida" } });
+  }
+  if (provedor === "mercadopago" && chave.startsWith("producao:") && chavePublica.startsWith("TEST-")) {
+    return fail("chave_recusada", "Esta Public Key é de teste. Copie a das Credenciais de produção.", 422, { requestId, details: { motivo: "modo_divergente" } });
   }
   if (provedor === "asaas" && /^\$aact_(?!prod_|hmlg_)/.test(chave)) {
     return fail(
@@ -245,6 +254,7 @@ export async function POST(req: NextRequest) {
   const gravacoes = [
     [nomes.chave, chave, true, chaveVelha],
     [nomes.segredo, segredoNovo, true, await segredoDoWebhook(provedor)],
+    ...(provedor === "mercadopago" ? [["MERCADOPAGO_PUBLIC_KEY", chavePublica, false, await chavePublicaDoMercadoPago()] as const] : []),
     ["COBRANCA_PROVEDOR", provedor, false, atual],
   ] as const;
   const gravadas: Array<(typeof gravacoes)[number]> = [];

@@ -35,34 +35,35 @@ real**: com o Efi conectado, plano em dólar ou euro é recusado na criação, c
 **Mercado Pago.** Pix ou **cartão de crédito cobrado sozinho**, com **preços diferentes**: o preço do plano é o
 do Pix, e no cartão entra um acréscimo que você define (padrão 5%: R$ 500,00 no Pix, R$ 525,00 no
 cartão). Quem mostra os dois preços é uma página do próprio sistema (`/cobranca/pagar/…`), que abre
-sem login; cada botão leva ao Mercado Pago só com a forma escolhida. Quem tem saldo na conta Mercado
-Pago pode usá-lo nos dois casos, pelo valor da forma que escolheu. Diferenças que importam:
+sem login, e tudo se paga nela: o Pix aparece como QR Code e código para copiar, e o cartão é digitado
+ali mesmo. Quem paga **não precisa ter conta no Mercado Pago**. Diferenças que importam:
 
 - **No Pix, não é débito automático.** O cliente paga cada mês pelo link, que aparece para ele a
   partir de 10 dias antes do vencimento e segue no aviso do dia do vencimento.
-- **No cartão, é.** O cliente cadastra o cartão uma vez, na página do Mercado Pago, e a cobrança sai
-  sozinha a cada período. O número do cartão não passa por este sistema. Se ele já pagou o mês ou está
+- **No cartão, é.** O cliente digita o cartão uma vez, e a cobrança sai sozinha a cada período. Número,
+  validade e código de segurança vão direto do navegador ao Mercado Pago, sem passar por este sistema. Se ele já pagou o mês ou está
   no teste grátis, a primeira cobrança sai no último dia; senão, logo depois do cadastro.
-- **O e-mail tem de ser o da conta Mercado Pago de quem paga.** A página pede, e o Mercado Pago recusa
-  a cobrança se a pessoa entrar lá com outro. O e-mail não fica guardado aqui.
+- **A página pede CPF ou CNPJ e e-mail de quem paga**, porque o Mercado Pago exige. Eles não ficam
+  guardados aqui, e não vêm preenchidos do cadastro: quem tiver o link veria os dados do seu cliente.
+- **O QR Code vale de 1 hora a 1 hora e meia.** A página confirma o pagamento sozinha.
 - **Cartão recusado:** quem decide quantas vezes tentar de novo é o Mercado Pago. Aqui a empresa
   entra em atraso, com os avisos e a tolerância de sempre, e o link volta a aparecer para ela
   cadastrar outro cartão ou pagar com Pix.
 - **Trocar, parar e cancelar:** em **Gerenciar pagamento**, o cliente troca o cartão ou para a
-  cobrança automática. Trocar de cartão, pagar com Pix depois de uma recusa, cancelar a assinatura ou
-  tornar a empresa isenta encerra a cobrança no Mercado Pago antes; se ele não confirmar, a tela avisa
-  e nada muda.
+  cobrança automática. Se o cartão novo não for aceito na troca, o antigo continua. Pagar com Pix depois
+  de uma recusa, cancelar a assinatura ou tornar a empresa isenta encerra a cobrança no Mercado Pago
+  antes; se ele não confirmar, a tela avisa e nada muda.
 - **Trocar de plano** muda o valor das próximas cobranças no cartão. A diferença do upgrade é paga à
   parte, por Pix ou cartão em 1x. Mudar o acréscimo não mexe em quem já cadastrou o cartão.
 - **A confirmação do cartão pode levar até 1 hora:** o Mercado Pago não avisa as cobranças de
   assinatura neste sistema, que confere de hora em hora quem está devendo. **Já paguei** confere na hora.
 - **Pagou antes** do vencimento, não perde dias. **Pagou atrasado**, dentro da tolerância da régua,
   mantém o dia do vencimento; depois dela, o mês novo começa no dia do pagamento.
-- **Não há CPF a pedir**, e o aviso de pagamento do Pix não é cadastrado no painel: o endereço
-  viaja em cada cobrança.
-- **Para testar o cartão**, a credencial de teste comum (`TEST-…`) não serve: o Mercado Pago só aceita
-  assinatura com o Access Token (`APP_USR-…`) de uma **conta de teste de vendedor**, com o Ambiente em
-  Teste, e um **comprador de teste** pagando. As duas contas são criadas no painel dele.
+- **O aviso de pagamento do Pix não é cadastrado no painel:** o endereço viaja em cada cobrança.
+- **Para testar o cartão da mensalidade**, use as chaves (`APP_USR-…`) de uma **conta de teste de
+  vendedor**, criada no painel do Mercado Pago, com o Ambiente em Teste. A documentação dele não diz se
+  as credenciais de teste comuns (`TEST-…`) servem para assinatura.
+- **Muitas tentativas:** a página aceita até 8 cartões por hora por empresa. O Pix continua livre.
 - **Só em real**, e só com conta Mercado Pago do Brasil.
 - **O acréscimo é seu; a tarifa do Mercado Pago também.** Ela sai do valor que o cliente pagou.
 - **Estorno e contestação** feitos no painel do Mercado Pago voltam o período a "devido" quando são
@@ -139,10 +140,11 @@ Se a credencial estiver errada, o Efi responde 401 e a tela diz para conferir o 
 
 ### Mercado Pago
 
-1. No Mercado Pago, em **Suas integrações**, crie uma aplicação com o produto **Checkout Pro**. Para
+1. No Mercado Pago, em **Suas integrações**, crie uma aplicação com o produto **Checkout Transparente**. Para
    receber Pix, a conta precisa ter uma **chave Pix** cadastrada.
-2. Em **Credenciais de teste** (depois, **de produção**), copie o **Access Token**, não a Public Key.
-3. Em **Ambiente**, escolha **Teste** ou **Produção**, conforme a credencial; cole o Access Token e
+2. Em **Credenciais de teste** (depois, **de produção**), copie o **Access Token** e a **Public Key**, os
+   dois do mesmo lugar. A Public Key é a que abre os campos do cartão na sua página.
+3. Em **Ambiente**, escolha **Teste** ou **Produção**, conforme a credencial; cole as duas chaves e
    clique em **Testar e conectar**. O começo do token não diz mais o ambiente, por isso a pergunta.
 4. No quadro **Pix e cartão de crédito**, ajuste o **Acréscimo no cartão (%)**, de 0 a 30, e clique em
    **Salvar taxa**. Vale para os próximos pagamentos, inclusive de quem já assinou.
@@ -215,11 +217,11 @@ seletor; o próprio `?plano=` escolhe a moeda do plano, então não é preciso j
      no ambiente de homologação; volte e clique em **Já paguei**. O boleto de homologação não é
      liquidado automaticamente, então use o simulador do próprio Efi ou o cartão de teste dele.
    - **Mercado Pago:** clique em **Assinar** e em **Ir para o pagamento**, escolha **Pix** ou **Cartão**
-     e pague com um cartão de teste do Mercado Pago; volte e clique em **Já paguei**.
+     e preencha a própria página. No cartão, use um cartão de teste do Mercado Pago.
 3. Em **Cobrança › Visão geral**, a lista "Primeira cobrança: o que falta" mostra o que ainda
    falta.
 4. Deu certo? Volte à **Conexão** e troque pela credencial de produção (`sk_live_`/`rk_live_`,
-   `$aact_prod_`, `producao:client_id:client_secret`, ou o Access Token de produção do Mercado Pago). Até lá, clientes reais **não conseguem pagar**, e uma faixa avisa disso. Se
+   `$aact_prod_`, `producao:client_id:client_secret`, ou as duas chaves de produção do Mercado Pago). Até lá, clientes reais **não conseguem pagar**, e uma faixa avisa disso. Se
    alguma empresa assinou em teste, a tela avisa que ela volta para o teste grátis; confirme em
    **Publicar mesmo assim**.
 

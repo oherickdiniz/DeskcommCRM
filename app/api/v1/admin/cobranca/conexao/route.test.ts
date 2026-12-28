@@ -35,6 +35,7 @@ vi.mock("@/lib/cobranca/configuracao", () => ({
   provedorDaInstalacao: async () => h.provedorAtual,
   chaveDoProvedor: async () => h.chaveAntiga,
   segredoDoWebhook: async () => h.segredoAntigo,
+  chavePublicaDoMercadoPago: async () => null,
 }));
 vi.mock("@/lib/cobranca/provedores", () => ({
   adaptador: (_id: string, opcoes?: { chave?: () => Promise<string | null> }) => {
@@ -383,6 +384,31 @@ describe("conexão da cobrança pelo Asaas (PR 3b)", () => {
     const e = (await res.json()) as { error: { code: string; message: string } };
     expect(e.error.code).toBe("chave_recusada");
     expect(e.error.message).toContain("Asaas");
+    expect(h.gravar).not.toHaveBeenCalled();
+  });
+});
+
+describe("conexão da cobrança pelo Mercado Pago", () => {
+  const chave = ["producao:APP", "USR-1234567890-abcdefghij"].join("_");
+  const publica = ["APP", "USR-0f8fad5b-d9cb-469f-a165-70867728950e"].join("_");
+
+  it("⭐ grava a Public Key à vista (ela vai ao navegador de quem paga) e o Access Token cifrado", async () => {
+    h.ad.testarChave.mockResolvedValue({ ok: true, modo: "producao" });
+    expect((await conectar({ provedor: "mercadopago", chave, chave_publica: publica })).status).toBe(200);
+    expect(h.gravar.mock.calls.map((c) => [c[0], c[2].ehSegredo])).toEqual([
+      ["MERCADOPAGO_CREDENCIAL", true], ["MERCADOPAGO_WEBHOOK_TOKEN", true], ["MERCADOPAGO_PUBLIC_KEY", false], ["COBRANCA_PROVEDOR", false],
+    ]);
+  });
+
+  it.each([
+    ["sem ela", undefined, "chave_publica_invalida"],
+    ["o Access Token colado no lugar (é segredo, e iria parar no navegador)", chave.slice("producao:".length), "chave_publica_invalida"],
+    ["a de teste numa conexão de produção", "TEST-0f8fad5b-d9cb-469f-a165-70867728950e", "modo_divergente"],
+  ])("⭐ Public Key — %s: 422, nada testado nem gravado", async (_n, chave_publica, motivo) => {
+    const res = await conectar({ provedor: "mercadopago", chave, chave_publica });
+    expect(res.status).toBe(422);
+    expect((await erro(res)).details).toEqual({ motivo });
+    expect(h.ad.testarChave).not.toHaveBeenCalled();
     expect(h.gravar).not.toHaveBeenCalled();
   });
 });

@@ -118,9 +118,16 @@ describe("guardarCartao", () => {
   }
   it("⭐ grava só na empresa do link e só se a assinatura ainda é a que se leu", async () => {
     const g = gravador(true);
-    expect(await guardarCartao(g.admin, ORG, a, "2c938084abcd")).toBe(true);
+    const cartao = { id: "2c938084abcd", estado: "parado" as const, contadas: 0 };
+    expect(await guardarCartao(g.admin, ORG, a, cartao)).toEqual({ ...a, cartao });
     expect(g.gravado().provedor_assinatura_id).toBe("mp.mabc1234.0.mes.0.0.0.p2c938084abcd-0");
     expect(g.filtros).toEqual(expect.arrayContaining([["organization_id", ORG], ["provedor_assinatura_id", LINHA.provedor_assinatura_id], ["cancela_no_fim", false]]));
-    expect(await guardarCartao(gravador(false).admin, ORG, a, "2c938084abcd")).toBe(false);
+    expect(await guardarCartao(gravador(false).admin, ORG, a, cartao)).toBeNull();
+  });
+  it("⭐ cartão recusado: a reserva sai, e a assinatura volta a ser a de antes", async () => {
+    const g = gravador(true);
+    const reservada = { ...a, cartao: { id: "novom0abcde1", estado: "parado" as const, contadas: 0 } };
+    expect(await guardarCartao(g.admin, ORG, reservada, null)).toEqual(a);
+    expect(g.gravado().provedor_assinatura_id).toBe(LINHA.provedor_assinatura_id);
   });
 });
