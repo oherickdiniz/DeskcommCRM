@@ -26,6 +26,7 @@
  */
 import { loadAuthUser } from "@/lib/auth/server";
 import { podeMexerNoTecnico } from "@/lib/auth/niveis";
+import { tresNiveisLigados } from "@/lib/auth/niveis-ligados";
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -75,9 +76,11 @@ export async function salvarChaveDaIa(formData: FormData): Promise<ResultadoDaCh
     return { ok: false, erro: "Só um administrador pode cadastrar a chave da inteligência artificial." };
   }
 
-  const user = await loadAuthUser();
-  if (!user || !podeMexerNoTecnico(user)) {
-    return { ok: false, erro: "A chave da inteligência artificial é cadastrada pelo administrador da plataforma. Você pode pular esta etapa." };
+  if (tresNiveisLigados()) {
+    const user = await loadAuthUser();
+    if (!user || !podeMexerNoTecnico(user)) {
+      return { ok: false, erro: "A chave da inteligência artificial é cadastrada pelo administrador da plataforma. Você pode pular esta etapa." };
+    }
   }
 
   const provider = String(formData.get("provider") ?? "");
