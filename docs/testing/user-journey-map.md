@@ -5061,7 +5061,8 @@ Tela: menu › **Tutoriais**, ao lado de Ajuda. As fotos são do CRM real com da
 | J84.5 | Áudio que não carrega, ou voz desligada | P2 | A voz do navegador assume; sem ela, a aula segue pelas legendas, no tempo de leitura | `tests/unit/tutoriais.test.ts` |
 
 **Provado pela tela** com `next dev` sobre um Supabase local novo do `supabase/baseline.sql`, nos logins de atendente, gerente e administrador, no
-Chrome: os 21 áudios gravados tocaram até o fim em 1280 px e em 375 px, e com os áudios bloqueados a aula seguiu. **Não provado:** o build de produção, iPhone e Android.
+Chrome: os 21 áudios gravados tocaram até o fim em 1280 px e em 375 px, e com os áudios bloqueados a aula seguiu.
+As outras oito aulas do atendente foram assistidas até o fim, clicando em cada passo, nas duas larguras (legendas aceleradas). **Não provado:** o build de produção, iPhone e Android.
 
 ## J82 — Publicar o agente vendo o que muda, e ser avisado do rascunho que um aplicativo salvou `[P1]` (2026-12-23)
 

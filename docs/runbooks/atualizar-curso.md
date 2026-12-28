@@ -185,7 +185,7 @@ As aulas narradas de `/app/tutoriais` usam esta mesma bancada, mas vão dentro d
 `lib/tutoriais/aulas/<aula>.json`; semeie com a marca fictícia e fotografe com o login da trilha:
 
 ```bash
-CURSO_MARCA=curso/marca-dos-tutoriais.json pnpm exec tsx --env-file=.env.e2e curso/semear-demonstracao.ts
+CURSO_MARCA=curso/marca-dos-tutoriais.json pnpm exec tsx --env-file=.env.e2e curso/semear-demonstracao.ts tutoriais
 CURSO_URL=http://127.0.0.1:3460 pnpm exec tsx --env-file=.env.e2e curso/capturar-tutoriais.ts assumir-e-responder
 ```
 

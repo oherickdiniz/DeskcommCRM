@@ -35,8 +35,12 @@ import { exigirHttpLocal } from "./seguranca";
 const RAIZ = process.cwd();
 const AULAS = path.join(RAIZ, "lib", "tutoriais", "aulas");
 const URL_BASE = exigirHttpLocal(process.env.CURSO_URL ?? "http://127.0.0.1:3460");
-/** O botão da ferramenta de desenvolvimento só existe em `next dev`. */
-const SEM_FERRAMENTAS = ".tsqd-parent-container{display:none!important}";
+/**
+ * Fora da foto: o botão da ferramenta de desenvolvimento (só existe em `next dev`)
+ * e o aviso de instalação sem Google, que não é assunto de quem atende.
+ */
+const SEM_FERRAMENTAS =
+  ".tsqd-parent-container,[data-testid='google-nao-configurado']{display:none!important}";
 // o mesmo tamanho em que `medir` recorta as caixas (curso/capturar.ts)
 const FOTO = { width: 1440, height: 900 };
 /** A conta de demonstração de cada trilha (curso/saida/contas.json). */

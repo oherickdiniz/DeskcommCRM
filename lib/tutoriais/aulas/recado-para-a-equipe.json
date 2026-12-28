@@ -1,0 +1,203 @@
+{
+  "id": "recado-para-a-equipe",
+  "trilha": "atendente",
+  "titulo": "Deixar um recado para a equipe",
+  "resumo": "Escreva uma nota interna na conversa e chame um colega, sem o cliente ver.",
+  "fim": "Muito bem! Com a nota interna, a equipe combina tudo ali mesmo, e o cliente não vê nada.",
+  "abrir": {
+    "href": "/app/inbox",
+    "rotulo": "Abrir o Inbox"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/inbox?id=be100000-0000-4000-8000-000000000005",
+      "antes": [
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Nota interna · só o time vê"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Às vezes você precisa combinar algo com um colega sobre um cliente. Para isso existe a nota interna."
+        },
+        {
+          "texto": "Ela fica no meio da conversa, em amarelo. Só a equipe vê. O cliente nunca recebe.",
+          "foco": {
+            "css": "div.rounded-xl.bg-warning-bg:has-text(\"Paciente pós-operatória\")"
+          }
+        },
+        {
+          "texto": "Para escrever uma nota, use este botão, acima do campo de mensagem.",
+          "foco": {
+            "role": "button",
+            "nome": "Nota interna",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Nota interna",
+        "exato": true
+      },
+      "pedido": "Clique em Nota interna."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Nota interna",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O botão ficou colorido. Agora o que você escrever é um recado para a equipe.",
+          "foco": {
+            "role": "button",
+            "nome": "Nota interna",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Confira sempre antes de escrever. Em Responder, a mensagem vai para o cliente.",
+          "foco": {
+            "role": "button",
+            "nome": "Responder",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "textbox",
+        "nome": "Mensagem",
+        "exato": true
+      },
+      "pedido": "Clique no campo para escrever o recado."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "role": "textbox",
+            "nome": "Mensagem",
+            "exato": true
+          },
+          "valor": "Retorno confirmado para quinta às 9h30. @"
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "option",
+            "nome": "Carlos Mendes",
+            "exato": true,
+            "dentro": {
+              "role": "listbox"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Quer avisar alguém? Digite o sinal de arroba, e aparece a lista da equipe.",
+          "foco": {
+            "role": "listbox"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "option",
+        "nome": "Carlos Mendes",
+        "exato": true,
+        "dentro": {
+          "role": "listbox"
+        }
+      },
+      "pedido": "Clique em Carlos Mendes."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "option",
+            "nome": "Carlos Mendes",
+            "exato": true,
+            "dentro": {
+              "role": "listbox"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O nome do Carlos entrou no texto. Ele vai receber um aviso quando você salvar.",
+          "foco": {
+            "role": "textbox",
+            "nome": "Mensagem",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Enviar",
+        "exato": true
+      },
+      "pedido": "Clique no aviãozinho para salvar a nota."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "press",
+          "tecla": "Enter",
+          "alvo": {
+            "role": "textbox",
+            "nome": "Mensagem",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Retorno confirmado para quinta às 9h30."
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Seu recado está na conversa, com o seu nome e a hora.",
+          "foco": {
+            "css": "div.rounded-xl.bg-warning-bg:has-text(\"Retorno confirmado para quinta às 9h30.\")"
+          }
+        },
+        {
+          "texto": "Para voltar a falar com o cliente, clique em Responder antes de escrever.",
+          "foco": {
+            "role": "button",
+            "nome": "Responder",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Responder",
+        "exato": true
+      },
+      "pedido": "Para terminar, clique em Responder."
+    }
+  ]
+}

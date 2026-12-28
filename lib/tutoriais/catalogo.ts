@@ -14,6 +14,22 @@ import { roleAtLeast, type AuthUser, type Role } from "@/lib/auth/types";
 import assumir from "./aulas/assumir-e-responder.json";
 import medidasDeAssumir from "./aulas/assumir-e-responder.medidas.json";
 import vozesDeAssumir from "./aulas/assumir-e-responder.vozes.json";
+import contato from "./aulas/achar-e-cadastrar-contato.json";
+import medidasDeContato from "./aulas/achar-e-cadastrar-contato.medidas.json";
+import achar from "./aulas/achar-uma-conversa.json";
+import medidasDeAchar from "./aulas/achar-uma-conversa.medidas.json";
+import ficha from "./aulas/ficha-do-cliente.json";
+import medidasDeFicha from "./aulas/ficha-do-cliente.medidas.json";
+import marcar from "./aulas/marcar-um-horario.json";
+import medidasDeMarcar from "./aulas/marcar-um-horario.medidas.json";
+import encerrar from "./aulas/passar-e-encerrar.json";
+import medidasDeEncerrar from "./aulas/passar-e-encerrar.medidas.json";
+import recado from "./aulas/recado-para-a-equipe.json";
+import medidasDeRecado from "./aulas/recado-para-a-equipe.medidas.json";
+import remarcar from "./aulas/remarcar-e-cancelar.json";
+import medidasDeRemarcar from "./aulas/remarcar-e-cancelar.medidas.json";
+import tarefas from "./aulas/suas-tarefas.json";
+import medidasDeTarefas from "./aulas/suas-tarefas.medidas.json";
 import type { Caixa, Tamanho } from "./camera";
 import { Medidas, Roteiro, Vozes } from "./roteiro";
 import { tempoDeLeitura } from "./narracao";
@@ -86,7 +102,17 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown, vozesCrua
   };
 }
 
-export const AULAS: readonly Aula[] = [montarAula(assumir, medidasDeAssumir, vozesDeAssumir)];
+export const AULAS: readonly Aula[] = [
+  montarAula(assumir, medidasDeAssumir, vozesDeAssumir),
+  montarAula(achar, medidasDeAchar),
+  montarAula(ficha, medidasDeFicha),
+  montarAula(recado, medidasDeRecado),
+  montarAula(encerrar, medidasDeEncerrar),
+  montarAula(contato, medidasDeContato),
+  montarAula(marcar, medidasDeMarcar),
+  montarAula(remarcar, medidasDeRemarcar),
+  montarAula(tarefas, medidasDeTarefas),
+];
 
 const ALCANCE: Record<Trilha, readonly Trilha[]> = {
   administrador: ["administrador", "dono", "atendente"],

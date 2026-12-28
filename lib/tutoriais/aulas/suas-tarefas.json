@@ -1,0 +1,172 @@
+{
+  "id": "suas-tarefas",
+  "trilha": "atendente",
+  "titulo": "Organizar suas tarefas",
+  "resumo": "Anote o que precisa fazer, com prazo e responsável, e marque o que já terminou.",
+  "fim": "Muito bem! Comece o dia por aqui, e nada do que você combinou com um cliente fica para trás.",
+  "abrir": {
+    "href": "/app/tasks",
+    "rotulo": "Abrir Tarefas"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/tasks",
+      "falas": [
+        {
+          "texto": "Em Tarefas fica tudo o que você combinou de fazer: ligar para alguém, enviar um documento."
+        },
+        {
+          "texto": "O que passou do prazo aparece primeiro, em Atrasadas. Comece sempre por aqui.",
+          "foco": {
+            "css": "section:has(> h2:text-is('Atrasadas'))"
+          }
+        },
+        {
+          "texto": "Fez a tarefa? Marque a caixinha ao lado dela.",
+          "foco": {
+            "role": "checkbox",
+            "nome": "Marcar como concluída",
+            "exato": true,
+            "dentro": {
+              "css": "div.group.rounded-lg:has-text('Enviar o plano alimentar revisado da Mariana')"
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "checkbox",
+        "nome": "Marcar como concluída",
+        "exato": true,
+        "dentro": {
+          "css": "div.group.rounded-lg:has-text('Enviar o plano alimentar revisado da Mariana')"
+        }
+      },
+      "pedido": "Marque a tarefa da Mariana como feita."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "checkbox",
+            "nome": "Marcar como concluída",
+            "exato": true,
+            "dentro": {
+              "css": "div.group.rounded-lg:has-text('Enviar o plano alimentar revisado da Mariana')"
+            }
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 4000
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto, ela saiu da lista. Agora vamos anotar uma tarefa nova.",
+          "foco": {
+            "role": "button",
+            "nome": "Nova tarefa",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Nova tarefa",
+        "exato": true
+      },
+      "pedido": "Clique em Nova tarefa."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Nova tarefa",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "O que precisa ser feito"
+          },
+          "valor": "Ligar para a Camila e confirmar a avaliação postural"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva a tarefa numa frase curta. Este é o único campo obrigatório.",
+          "foco": {
+            "rotulo": "O que precisa ser feito"
+          }
+        },
+        {
+          "texto": "Coloque um prazo. É ele que faz a tarefa aparecer no dia certo.",
+          "foco": {
+            "rotulo": "Prazo"
+          }
+        },
+        {
+          "texto": "Aqui você escolhe quem vai fazer. Pode ser você ou um colega.",
+          "foco": {
+            "rotulo": "Responsável",
+            "exato": true,
+            "dentro": {
+              "role": "dialog",
+              "nome": "Nova tarefa",
+              "exato": true
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Salvar",
+        "exato": true
+      },
+      "pedido": "Clique em Salvar."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "css": "div.group.rounded-lg:has-text('Ligar para a Camila e confirmar a avaliação postural')"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A tarefa nova já está na lista. Como ficou sem prazo, ela entrou em Sem prazo.",
+          "foco": {
+            "css": "div.group.rounded-lg:has-text('Ligar para a Camila e confirmar a avaliação postural')"
+          }
+        },
+        {
+          "texto": "Para mudar alguma coisa depois, passe o mouse na linha e use o lápis."
+        }
+      ]
+    }
+  ]
+}

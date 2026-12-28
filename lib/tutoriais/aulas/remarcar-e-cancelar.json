@@ -1,0 +1,158 @@
+{
+  "id": "remarcar-e-cancelar",
+  "trilha": "atendente",
+  "titulo": "Remarcar ou cancelar um horário",
+  "resumo": "Mude o dia de um compromisso ou desmarque, com o motivo registrado.",
+  "fim": "Muito bem! Remarcar e cancelar do jeito certo libera o horário para outro cliente.",
+  "abrir": {
+    "href": "/app/agenda",
+    "rotulo": "Abrir a Agenda"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/agenda?tipo=be310000-0000-4000-8000-000000000001",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "periodo-seguinte"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "remarcar-be300000-0000-4000-8000-000000000021"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 800
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Um cliente ligou e não pode mais vir no horário marcado. Vamos resolver."
+        },
+        {
+          "texto": "Ache o compromisso na lista. O Roberto quer mudar o dia da sessão.",
+          "foco": {
+            "testid": "remarcar-be300000-0000-4000-8000-000000000021"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "remarcar-be300000-0000-4000-8000-000000000021"
+      },
+      "pedido": "Clique em Remarcar."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "remarcar-be300000-0000-4000-8000-000000000021"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "contexto-da-marcacao"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1000
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Abre o mesmo calendário de marcar. É só escolher o novo dia, o horário, e confirmar.",
+          "foco": {
+            "testid": "painel-de-marcacao"
+          }
+        },
+        {
+          "texto": "O cliente, o tipo de atendimento e quem atende continuam os mesmos."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "press",
+          "tecla": "Escape"
+        },
+        {
+          "acao": "esperar",
+          "ms": 800
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Agora outro caso. A Camila não vai poder vir e quer desmarcar.",
+          "foco": {
+            "testid": "cancelar-be300000-0000-4000-8000-000000000024"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "cancelar-be300000-0000-4000-8000-000000000024"
+      },
+      "pedido": "Clique em Cancelar."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "cancelar-be300000-0000-4000-8000-000000000024"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "motivo-do-cancelamento"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "motivo-do-cancelamento"
+          },
+          "valor": "A paciente vai viajar e volta a ligar."
+        },
+        {
+          "acao": "esperar",
+          "ms": 500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva o motivo. Ele é obrigatório, e ajuda a equipe a entender o que aconteceu.",
+          "foco": {
+            "testid": "motivo-do-cancelamento"
+          }
+        },
+        {
+          "texto": "Clicou sem querer? O botão Voltar fecha sem cancelar nada.",
+          "foco": {
+            "role": "button",
+            "nome": "Voltar",
+            "exato": true,
+            "dentro": {
+              "role": "dialog"
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "confirmar-cancelamento"
+      },
+      "pedido": "Clique em Cancelar agendamento."
+    }
+  ]
+}

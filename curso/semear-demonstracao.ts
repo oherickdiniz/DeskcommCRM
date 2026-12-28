@@ -19,6 +19,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { type User, createClient } from "@supabase/supabase-js";
 import pg from "pg";
@@ -1130,7 +1131,7 @@ export async function semearBase(): Promise<Contexto> {
 async function limparSementesDeModulo(ctx: Contexto) {
   const pasta = path.join(path.dirname(new URL(import.meta.url).pathname), "semear");
   for (const arquivo of readdirSync(pasta).filter((f) => f.endsWith(".ts")).sort()) {
-    const semente = (await import(path.join(pasta, arquivo))) as { limpar?: (c: Contexto) => Promise<void> };
+    const semente = (await import(pathToFileURL(path.join(pasta, arquivo)).href)) as { limpar?: (c: Contexto) => Promise<void> };
     if (typeof semente.limpar === "function") await semente.limpar(ctx);
   }
 }
@@ -1147,7 +1148,7 @@ async function rodar() {
     `${modulo}.ts`,
   );
   if (!existsSync(arquivo)) return;
-  const semente = (await import(arquivo)) as { semear: (c: Contexto) => Promise<void> };
+  const semente = (await import(pathToFileURL(arquivo).href)) as { semear: (c: Contexto) => Promise<void> };
   await semente.semear(ctx);
   console.info(`semente do módulo ${modulo} aplicada`);
 }
