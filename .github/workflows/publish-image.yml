@@ -105,7 +105,9 @@ jobs:
       - uses: actions/checkout@v7
         if: github.event_name == 'pull_request'
         with:
-          sparse-checkout: scripts/pr-mexe-na-imagem.sh
+          sparse-checkout: |
+            scripts/pr-mexe-na-imagem.sh
+            scripts/pr-e-mudanca-pequena.sh
           sparse-checkout-cone-mode: false
 
       # `sim` constrói; `nao` pula os builds e o `imagens-ok` aceita o pulo.
@@ -125,7 +127,7 @@ jobs:
           fi
           # A API devolve no máximo 3000 arquivos; com 3000 ou mais a lista pode
           # estar cortada, e lista cortada não prova ausência — constrói.
-          if ! arquivos=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" --jq '.[].filename'); then
+          if ! arquivos=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" --jq '.[] | .filename, (.previous_filename // empty)'); then
             echo "imagem=sim" >> "$GITHUB_OUTPUT"; echo "::warning::não consegui listar os arquivos do PR — constrói"; exit 0
           fi
           n=$(printf '%s\n' "$arquivos" | grep -c . || true)
@@ -134,6 +136,8 @@ jobs:
           else
             resposta=$(printf '%s\n' "$arquivos" | bash scripts/pr-mexe-na-imagem.sh) || resposta=sim
           fi
+          # Mudança pequena pula aqui e é medida por inteiro na `main` (cabeçalho do script).
+          if [ "$n" -lt 3000 ] && [ "$(printf '%s\n' "$arquivos" | bash scripts/pr-e-mudanca-pequena.sh)" = sim ]; then resposta=nao; fi
           [ "$resposta" = "nao" ] || resposta=sim
           echo "imagem=${resposta}" >> "$GITHUB_OUTPUT"
           echo "${n} arquivo(s) no PR → imagem=${resposta}"

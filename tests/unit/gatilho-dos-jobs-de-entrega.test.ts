@@ -186,8 +186,10 @@ const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string
   // primeira major que reprovasse CANCELARIA a outra, e o relatório diria
   // `cancelled` em vez de medir as duas — cobertura declarada que o CI cancela é
   // o modo de falha que a #454 fecha.
+  // Pula só em PR de mudança pequena (scripts/pr-e-mudanca-pequena.sh); o agregador
+  // aceita esse pulo só em pull_request (invariants-so-aceita-o-piso-declarado).
   "ci.yml::invariants-majors": {
-    condicao: null,
+    condicao: "needs.invariants-alcance.outputs.banco != 'nao'",
     efeito:
       "São as duas majors que este repo diz suportar: pg15 é o PISO real do `baseline.sql` " +
       "(`security_invoker` em view) e onde quem digita `pnpm test:db` na própria máquina cai por " +
