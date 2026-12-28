@@ -8,6 +8,7 @@
  * do terceiro (RFC 7009, melhor esforço) e esvazia a credencial no banco.
  * Organização da SESSÃO; contato e credencial conferidos dentro dela.
  */
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { revalidatePath } from "next/cache";
 
 import { audit } from "@/lib/audit";
@@ -34,7 +35,7 @@ async function exigirAdmin(escrita: boolean) {
   if (escrita && supportWriteError(user.support)) return { ok: false as const, error: "forbidden_role" as const };
   const org = await resolveActiveOrg(user);
   if (!org) return { ok: false as const, error: "forbidden_tenant" as const };
-  if (ROLE_RANK[org.role] < ROLE_RANK.admin) return { ok: false as const, error: "forbidden_role" as const };
+  if (!podeMexerNoTecnico(user) || ROLE_RANK[org.role] < ROLE_RANK.admin) return { ok: false as const, error: "forbidden_role" as const };
   return { ok: true as const, user, orgId: org.orgId };
 }
 

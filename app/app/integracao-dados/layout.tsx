@@ -1,3 +1,4 @@
+import { exigirTela } from "@/lib/auth/exigir-tela";
 import { notFound } from "next/navigation";
 
 import { moduloLigado } from "@/lib/instalacao/modulos";
@@ -11,5 +12,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
  */
 export default async function Layout({ children }: { children: React.ReactNode }) {
   if (!(await moduloLigado(createAdminClient(), "banco_externo"))) notFound();
+  await exigirTela("/app/integracao-dados");
   return children;
 }

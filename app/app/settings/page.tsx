@@ -1,3 +1,4 @@
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import Link from "next/link";
 import { NAV_CATALOG } from "@/lib/navigation/catalogo";
 import type { Metadata } from "next";
@@ -52,7 +53,7 @@ export default async function SettingsHubPage() {
       )}
       <NavHub
         group="organizacao"
-        isPlatformAdmin={user.is_platform_admin && !user.support}
+        isPlatformAdmin={menuDePlataforma(user)}
         role={activeOrg?.role ?? null}
         interfaceSettings={activeOrg?.interface_settings}
         // A porta do banco externo mora neste hub, e só existe com o módulo ligado.

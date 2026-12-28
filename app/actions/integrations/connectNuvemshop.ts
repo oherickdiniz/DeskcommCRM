@@ -12,6 +12,7 @@
 import { supportWriteError, authenticatedSessionId } from "@/lib/impersonate/support";
 import { redirect } from "next/navigation";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { buildAuthorizeUrl } from "@/lib/nuvemshop/oauth";
 import { getConfig } from "@/lib/nuvemshop/config";
@@ -30,7 +31,7 @@ export async function connectNuvemshop(): Promise<ConnectResult> {
 
   // Only `admin` can wire up integrations (RBAC). `manager`/`agent`/`viewer`
   // see the UI read-only.
-  if (!podeAdministrarEmpresa(user, activeOrg)) {
+  if (!(podeMexerNoTecnico(user) && podeAdministrarEmpresa(user, activeOrg))) {
     return { ok: false, error: "forbidden" };
   }
   // A mesma régua de `updateMarcaDaOrganizacao`: depois do papel, a prova do

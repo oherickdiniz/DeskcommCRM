@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+// A suíte de origem descreve a régua original. Os três níveis têm testes
+// próprios (`tests/unit/tres-niveis-*.test.*`), que ligam a chave.
+process.env.NIVEIS_DE_ACESSO = "original";
+
 /**
  * Remove um par de aspas (simples ou duplas) que envolva o valor inteiro —
  * mesma convenção que `hostgator-setup-kit/install.sh` grava no `.env` de

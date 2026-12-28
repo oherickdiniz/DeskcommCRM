@@ -1,5 +1,6 @@
 "use client";
 
+import { papeisOferecidos } from "@/lib/auth/niveis";
 import { MemberInterfaceDialog } from "@/components/team/MemberInterfaceDialog";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useMemo, useState } from "react";
@@ -164,7 +165,7 @@ export function TeamMembersClient({ currentUserId, canManage, interfaceDaEmpresa
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {ROLES.map((r) => (
+                        {papeisOferecidos(ROLES, m.role).map((r) => (
                           <SelectItem key={r} value={r}>
                             {t(rotuloDoPapel(r))}
                           </SelectItem>

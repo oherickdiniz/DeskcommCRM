@@ -1,5 +1,6 @@
 "use client";
 
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import Link from "next/link";
 
 import { useAuth } from "@/hooks/auth/AuthProvider";
@@ -15,7 +16,7 @@ export function AjudaConteudo() {
   // Arrays vazios são intencionais: undefined desligaria esses filtros.
   const destinos = destinosDaInterface(
     activeOrg?.interface_settings,
-    user.is_platform_admin && !user.support,
+    menuDePlataforma(user),
     activeOrg?.role ?? null,
     activeOrg?.modulos_ligados ?? [],
     activeOrg?.capacidades_ligadas ?? [],

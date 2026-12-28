@@ -1,3 +1,4 @@
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import { InterfaceRefresh } from "@/hooks/auth/InterfaceRefresh";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -391,7 +392,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect(
       homeDaInterface(
         activeOrg?.interface_settings,
-        user.is_platform_admin && !user.support,
+        menuDePlataforma(user),
         activeOrg?.role ?? null,
       ),
     );

@@ -1,5 +1,6 @@
 "use client";
 
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -112,7 +113,7 @@ export function BarraInferior() {
 
   const visiveis = new Map<string, NavDestination>();
   for (const { items } of sidebarGroups(
-    user.is_platform_admin && !user.support,
+    menuDePlataforma(user),
     activeOrg?.role ?? null,
     activeOrg?.interface_settings,
     activeOrg?.modulos_ligados ?? [],

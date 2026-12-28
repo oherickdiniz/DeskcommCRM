@@ -174,6 +174,11 @@ JEV_API_BASE_URL=http://127.0.0.1:3996
 # e do next start.
 COBRANCA_API_BASE_URL_TESTE=http://127.0.0.1:3995
 
+# As jornadas do projeto de origem mexem em telas técnicas como admin da empresa,
+# então a suíte roda com a régua de origem. Os três níveis são provados por
+# tests/e2e/tres-niveis-de-acesso.spec.ts, que sobe o próprio servidor.
+NIVEIS_DE_ACESSO=original
+
 # Placeholders: 'next start' roda em NODE_ENV=production, e lib/env.ts exige
 # estas vars em produção. As specs não exercitam os serviços por trás delas.
 # Local e CI falham pelos mesmos motivos porque leem ESTE arquivo: o workflow

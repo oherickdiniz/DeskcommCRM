@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
 import { supportWriteError } from "@/lib/impersonate/support";
 import { requireRole } from "@/lib/auth/require-role";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { lerCampanhas, lerConexaoGoogleParaApi } from "@/lib/plataformas-de-anuncio/google/api-google-ads";
 import { googleAdsEstaConfigurado } from "@/lib/plataformas-de-anuncio/google/config";
@@ -22,7 +23,7 @@ export async function listarContasMidiaGoogle() {
 
 export async function removerContaMidiaGoogle(customerId: string) {
   const acesso = await requireRole("admin", { allowPlatformAdmin: true });
-  if (!acesso.ok || !podeAdministrarEmpresa(acesso.user, acesso.org)) {
+  if (!acesso.ok || !(podeMexerNoTecnico(acesso.user) && podeAdministrarEmpresa(acesso.user, acesso.org))) {
     return { ok: false as const, detalhe: "Apenas administradores podem remover uma conta de relatório." };
   }
   const restricao = supportWriteError(acesso.user.support);
@@ -49,7 +50,7 @@ export async function carregarMidiaGoogle(periodo: { de: string; ate: string }, 
     Date.parse(janela.data.ate) - Date.parse(janela.data.de) >= 90 * 86_400_000) {
     return { ok: false, detalhe: "Selecione um período de até 90 dias." };
   }
-  const podeConfigurar = podeAdministrarEmpresa(acesso.user, acesso.org);
+  const podeConfigurar = (podeMexerNoTecnico(acesso.user) && podeAdministrarEmpresa(acesso.user, acesso.org));
   if (customerId !== undefined && !customerIdValido.safeParse(customerId).success) {
     return { ok: false, detalhe: "Conta de anúncios inválida." };
   }

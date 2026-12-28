@@ -11953,6 +11953,10 @@ export const DICIONARIO: Traducoes = {
   "Assistente com autonomia de operação": { es: "Asistente con autonomía de operación" },
   "Gerente": { es: "Gerente" },
   "Administrador": { es: "Administrador" },
+  "Secretária": { es: "Secretaria" },
+  "A chave da inteligência artificial é cadastrada pelo administrador da plataforma. Você pode pular esta etapa.": {
+    es: "La clave de inteligencia artificial la registra el administrador de la plataforma. Puedes omitir este paso.",
+  },
 
   // ─── Onboarding: funil — EXPLICACAO_DO_PASSO (lib/leads/agent-mapping.ts) ───
   "acabou de chamar e ninguém respondeu ainda": { es: "acaba de escribir y nadie le ha respondido todavía" },

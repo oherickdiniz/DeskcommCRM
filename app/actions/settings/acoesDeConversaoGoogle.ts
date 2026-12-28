@@ -14,6 +14,7 @@ import { z } from "zod";
 
 import { audit } from "@/lib/audit";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { VALORES_DE_CATEGORIA } from "@/lib/conversoes/regras-google";
 import {
@@ -60,7 +61,7 @@ async function autorizar(escrita: boolean) {
     return { ok: false as const, error: "forbidden_role" as const };
   const activeOrg = await resolveActiveOrg(authUser);
   if (!activeOrg) return { ok: false as const, error: "forbidden_tenant" as const };
-  if (!podeAdministrarEmpresa(authUser, activeOrg))
+  if (!(podeMexerNoTecnico(authUser) && podeAdministrarEmpresa(authUser, activeOrg)))
     return { ok: false as const, error: "forbidden_role" as const };
   if (escrita && (await mfaEmDivida()))
     return { ok: false as const, error: "mfa_required" as const };

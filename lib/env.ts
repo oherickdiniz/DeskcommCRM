@@ -720,6 +720,13 @@ const schema = z.object({
   SIGNUP_MODE: z.string().optional().default(""),
 
   /**
+   * Os três níveis de acesso (administrador da plataforma, dono, secretária).
+   * Vazio = ligados; `original` = a régua do projeto de origem. Ver
+   * `lib/auth/niveis.ts`.
+   */
+  NIVEIS_DE_ACESSO: z.string().optional().default(""),
+
+  /**
    * O que o servidor MCP (`/api/mcp`) faz com argumento que a ferramenta não
    * declara: `reject` (padrão — recusa e diz qual é) ou `ignore` (descarta em
    * silêncio, como era antes). Vazio = `reject`. É a válvula de quem opera uma

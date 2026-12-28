@@ -76,6 +76,8 @@ export async function PublicEnvScript({
     // imagem pré-buildada e NEXT_PUBLIC_* seria queimada no build. Vazio =
     // a instalação não oferece videochamada (lib/video/jitsi.ts).
     JITSI_SERVER_URL: env.JITSI_SERVER_URL,
+    // Os três níveis de acesso, para o menu dizer o mesmo que o servidor.
+    NIVEIS_DE_ACESSO: env.NIVEIS_DE_ACESSO,
   })
     // Evita quebrar o </script> se algum valor contiver a sequência.
     .replace(/</g, "\\u003c");

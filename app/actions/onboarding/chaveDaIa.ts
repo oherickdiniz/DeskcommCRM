@@ -24,6 +24,9 @@
  * `lib/ai/credenciais/guardar.ts`, o mesmo caminho que a rota REST usa: cada
  * item dessa lista tem consequência de segurança se as duas cópias divergirem.
  */
+import { loadAuthUser } from "@/lib/auth/server";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
+import { tresNiveisLigados } from "@/lib/auth/niveis-ligados";
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -71,6 +74,13 @@ export async function salvarChaveDaIa(formData: FormData): Promise<ResultadoDaCh
   // faz o onboarding é o dono, mas o papel é verificado e não presumido.
   if (ctx.role !== "admin") {
     return { ok: false, erro: "Só um administrador pode cadastrar a chave da inteligência artificial." };
+  }
+
+  if (tresNiveisLigados()) {
+    const user = await loadAuthUser();
+    if (!user || !podeMexerNoTecnico(user)) {
+      return { ok: false, erro: "A chave da inteligência artificial é cadastrada pelo administrador da plataforma. Você pode pular esta etapa." };
+    }
   }
 
   const provider = String(formData.get("provider") ?? "");

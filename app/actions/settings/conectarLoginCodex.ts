@@ -21,6 +21,7 @@ import {
 } from "@/lib/ai/pontos/pkce-da-assinatura";
 import { verificarEstado } from "@/lib/agenda/google/estado";
 import { audit } from "@/lib/audit";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
 import { env } from "@/lib/env";
@@ -70,7 +71,7 @@ export async function conectarLoginCodex(
   if (!authUser) return { ok: false, error: "unauthenticated" };
   const activeOrg = await resolveActiveOrg(authUser);
   if (!activeOrg) return { ok: false, error: "forbidden_tenant" };
-  if (!podeAdministrarEmpresa(authUser, activeOrg)) return { ok: false, error: "forbidden_role" };
+  if (!(podeMexerNoTecnico(authUser) && podeAdministrarEmpresa(authUser, activeOrg))) return { ok: false, error: "forbidden_role" };
   // Suporte em leitura (ou já encerrado) não grava nem apaga a conta da empresa.
   if (supportWriteError(authUser.support)) return { ok: false, error: "somente_leitura" };
   if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };
@@ -225,7 +226,7 @@ export async function desconectarLoginCodexAgora(): Promise<DesconectarLoginCode
   if (!authUser) return { ok: false, error: "unauthenticated" };
   const activeOrg = await resolveActiveOrg(authUser);
   if (!activeOrg) return { ok: false, error: "forbidden_tenant" };
-  if (!podeAdministrarEmpresa(authUser, activeOrg)) return { ok: false, error: "forbidden_role" };
+  if (!(podeMexerNoTecnico(authUser) && podeAdministrarEmpresa(authUser, activeOrg))) return { ok: false, error: "forbidden_role" };
   // Suporte em leitura (ou já encerrado) não grava nem apaga a conta da empresa.
   if (supportWriteError(authUser.support)) return { ok: false, error: "somente_leitura" };
   if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };

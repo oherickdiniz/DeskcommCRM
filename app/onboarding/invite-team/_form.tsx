@@ -1,5 +1,6 @@
 "use client";
 
+import { papeisOferecidos } from "@/lib/auth/niveis";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useT } from "@/hooks/i18n/useT";
@@ -94,7 +95,7 @@ export function InviteTeamForm() {
                 crus no seletor. O produto já traduz esses papéis em
                 `ROTULO_DO_PAPEL` — a tela do wizard era a única que não usava.
               */}
-              {ROLES.map((r) => (
+              {papeisOferecidos(ROLES).map((r) => (
                 <SelectItem key={r} value={r}>
                   {t(ROTULO_DO_PAPEL[r])}
                 </SelectItem>

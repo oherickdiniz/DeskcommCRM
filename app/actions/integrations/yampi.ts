@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
 import { supportWriteError } from "@/lib/impersonate/support";
@@ -39,7 +40,7 @@ export async function saveYampiIntegration(input: {
 
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) return { ok: false, error: "no_active_org" };
-  if (!podeAdministrarEmpresa(user, activeOrg)) return { ok: false, error: "forbidden" };
+  if (!(podeMexerNoTecnico(user) && podeAdministrarEmpresa(user, activeOrg))) return { ok: false, error: "forbidden" };
   if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };
 
   const secret = input.webhookSecret.trim();
@@ -142,7 +143,7 @@ export async function disconnectYampi(): Promise<DisconnectYampiResult> {
 
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) return { ok: false, error: "no_active_org" };
-  if (!podeAdministrarEmpresa(user, activeOrg)) return { ok: false, error: "forbidden" };
+  if (!(podeMexerNoTecnico(user) && podeAdministrarEmpresa(user, activeOrg))) return { ok: false, error: "forbidden" };
   if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };
 
   const admin = createAdminClient();

@@ -17,6 +17,7 @@
  * 6. Módulo opcional `mcp_por_agente` desligado (doc 252) recusa tudo, depois
  *    do papel: a tela some, e a action não fala com terceiro nenhum.
  */
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
@@ -88,7 +89,7 @@ async function exigirAdminDoAgente(agentId: string, escrita: boolean) {
   if (escrita && supportWriteError(user.support)) return { ok: false as const, error: "forbidden_role" as const };
   const org = await resolveActiveOrg(user);
   if (!org) return { ok: false as const, error: "forbidden_tenant" as const };
-  if (ROLE_RANK[org.role] < ROLE_RANK.admin) return { ok: false as const, error: "forbidden_role" as const };
+  if (!podeMexerNoTecnico(user) || ROLE_RANK[org.role] < ROLE_RANK.admin) return { ok: false as const, error: "forbidden_role" as const };
   // Registrar servidor MCP externo é escrita de dono — e o segundo fator
   // cadastrado vale aqui como vale na chave da IA e nas settings.
   if (await mfaEmDivida()) return { ok: false as const, error: "mfa_required" as const };

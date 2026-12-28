@@ -1,4 +1,5 @@
 "use client";
+import { menuDePlataforma } from "@/lib/auth/niveis";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -44,7 +45,7 @@ export function AvisoDePropostaEmDestaque() {
   if (
     !destinosDaInterface(
       activeOrg?.interface_settings,
-      user.is_platform_admin && !user.support,
+      menuDePlataforma(user),
       activeOrg?.role ?? null,
     ).some((d) => d.href === "/app/ai/inbox")
   )
