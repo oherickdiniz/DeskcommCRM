@@ -53,7 +53,7 @@ o que aconteceu. A leitura útil para custo:
 
 Abra **Agente de IA › Agentes**, entre no agente e vá à aba **Teste** (ela fica
 liberada depois que o agente tem uma versão). Depois de cada teste, o painel
-mostra **Tokens in/out** e **Custo (cents)** do teste (#6768). Use antes de
+mostra **Tokens in/out** e **Custo**, em dólar, do teste (#6768). Use antes de
 colar um prompt novo em produção: o custo do teste já aparece na hora, sem
 esperar a tela de uso atualizar.
 
