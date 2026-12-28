@@ -9,7 +9,8 @@
  *
  * Como nos irmãos (imagens-ok, e2e), o script do agregador é EXECUTADO contra a
  * matriz inteira de desfechos, e o conjunto do que passa tem de ser exatamente o
- * declarado. `skipped` da matriz nunca passa: sem major nenhuma, nada foi medido.
+ * declarado. `skipped` da matriz passa em UM caso: PR de mudança pequena
+ * (`banco=nao`, scripts/pr-e-mudanca-pequena.sh), medida por inteiro na `main`.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -35,17 +36,19 @@ const DESFECHOS = "success failure skipped cancelled";
 
 function combinacoesAceitas(): string[] {
   const programa = `
+for BANCO in sim nao ""; do
 for EVENTO in pull_request push; do
  for PISO in sim nao ""; do
   for PORTAO in ${DESFECHOS}; do
    for MAJORS in ${DESFECHOS}; do
-    export EVENTO PISO PORTAO MAJORS
+    export BANCO EVENTO PISO PORTAO MAJORS
     ( eval "$SCRIPT_DO_JOB" ) >/dev/null 2>&1
     rc=$?
-    [ $rc -eq 0 ] && echo "$EVENTO \${PISO:-vazio} $PORTAO $MAJORS"
+    [ $rc -eq 0 ] && echo "\${BANCO:-vazio} $EVENTO \${PISO:-vazio} $PORTAO $MAJORS"
    done
   done
  done
+done
 done
 true`;
   return execFileSync("bash", ["-c", programa], {
@@ -58,20 +61,27 @@ true`;
 
 describe("invariants só aceita a matriz reduzida onde ela foi declarada", () => {
   it("controle positivo: o recorte pegou o script que lê os três resultados", () => {
-    for (const v of ["$PORTAO", "$PISO", "$MAJORS", "$EVENTO"]) expect(SCRIPT).toContain(v);
+    for (const v of ["$PORTAO", "$PISO", "$MAJORS", "$EVENTO", "$BANCO"]) expect(SCRIPT).toContain(v);
   });
 
-  it("da matriz inteira de desfechos (96), passa exatamente o que foi declarado", { timeout: 60_000 }, () => {
+  it("da matriz inteira de desfechos (288), passa exatamente o que foi declarado", { timeout: 60_000 }, () => {
     expect(combinacoesAceitas().sort()).toEqual(
       [
         // PR: a matriz tem de passar, com piso ou sem ele.
-        "pull_request sim success success",
-        "pull_request nao success success",
-        // Saída vazia com o portão `success` não acontece (ele sempre escreve
-        // a saída); se acontecer, em PR só passa com a matriz MEDIDA.
-        "pull_request vazio success success",
+        ...["sim", "vazio"].flatMap((banco) => [
+          `${banco} pull_request sim success success`,
+          `${banco} pull_request nao success success`,
+          `${banco} pull_request vazio success success`,
+        ]),
+        // Mudança pequena: a matriz pulada, e SÓ pulada — `failure` não é pulo.
+        "nao pull_request sim success skipped",
+        "nao pull_request nao success skipped",
+        "nao pull_request vazio success skipped",
         // Fora de PR, o piso é obrigatório: `nao` e vazio não passam.
-        "push sim success success",
+        // `banco` não abre porta aqui: na `main` a matriz sempre roda.
+        "sim push sim success success",
+        "nao push sim success success",
+        "vazio push sim success success",
       ].sort(),
     );
   });

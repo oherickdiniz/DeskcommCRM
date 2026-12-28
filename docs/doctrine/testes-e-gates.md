@@ -119,6 +119,8 @@ No CI não há `UPSTASH` nenhum, então lá o caminho é o contador em memória 
 
 **Os invariantes não estão no `test:unit`.** `vitest.config.ts` exclui `tests/invariants/**` de propósito: essa suíte precisa de um Postgres real e roda via `vitest.db.config.ts`, orquestrada por `scripts/test-db.sh`. Rodar só `pnpm test:unit` e concluir "está tudo verde" é um falso verde — o isolamento RLS não foi exercitado.
 
+**Mudança pequena roda menos no PR (decisão do dono deste fork, 28/12/2026).** Quando todos os arquivos do PR estão na lista de `scripts/pr-e-mudanca-pequena.sh` (até 10 telas do dia a dia, tradução, documentação, teste de unidade), só `verify` e `build-and-size` medem; `e2e`, `invariants` e `imagens-ok` fecham verdes **sem ter medido nada**. O push na `main` roda tudo, sempre: **versão só sai de commit da `main` com a bateria completa verde**.
+
 Checks **obrigatórios** na branch protection da `main` (verificado na configuração, não só no papel):
 
 - **`verify`** (`ci.yml`) — typecheck + lint + test:unit.

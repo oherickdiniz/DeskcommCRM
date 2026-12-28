@@ -728,11 +728,14 @@ jobs:
     outputs:
       majors: ${{ steps.alcance.outputs.majors }}
       piso: ${{ steps.alcance.outputs.piso }}
+      banco: ${{ steps.alcance.outputs.banco }}
     steps:
       - uses: actions/checkout@v7
         if: github.event_name == 'pull_request'
         with:
-          sparse-checkout: scripts/pr-mexe-no-piso-do-postgres.sh
+          sparse-checkout: |
+            scripts/pr-mexe-no-piso-do-postgres.sh
+            scripts/pr-e-mudanca-pequena.sh
           sparse-checkout-cone-mode: false
 
       - name: O PR alcança o piso do Postgres?
@@ -742,7 +745,9 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -uo pipefail
+          banco=sim
           responde() {
+            echo "banco=${banco}" >> "$GITHUB_OUTPUT"
             echo "piso=$1" >> "$GITHUB_OUTPUT"
             if [ "$1" = sim ]; then echo 'majors=["15","17"]' >> "$GITHUB_OUTPUT"
             else echo 'majors=["17"]' >> "$GITHUB_OUTPUT"; fi
@@ -751,7 +756,7 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" != "pull_request" ]; then
             responde sim "evento ${GITHUB_EVENT_NAME}"; exit 0
           fi
-          if ! arquivos=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" --jq '.[].filename'); then
+          if ! arquivos=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" --jq '.[] | .filename, (.previous_filename // empty)'); then
             echo "::warning::não consegui listar os arquivos do PR — roda as duas majors"
             responde sim "lista indisponível"; exit 0
           fi
@@ -760,6 +765,8 @@ jobs:
             responde sim "lista cortada em ${n}"; exit 0
           fi
           resposta=$(printf '%s\n' "$arquivos" | bash scripts/pr-mexe-no-piso-do-postgres.sh) || resposta=sim
+          # Mudança pequena não alcança o banco: a matriz pula no PR e roda inteira na `main`.
+          if [ "$(printf '%s\n' "$arquivos" | bash scripts/pr-e-mudanca-pequena.sh)" = sim ]; then banco=nao; fi
           [ "$resposta" = "nao" ] || resposta=sim
           responde "$resposta" "${n} arquivo(s) no PR"
 
@@ -798,6 +805,7 @@ jobs:
     # aqui e ajustar tests/unit/executor-proprio-so-roda-o-que-e-nosso.test.ts.
     runs-on: ${{ vars.RUNNER_PROPRIO == 'ligado' && !endsWith(github.actor, '[bot]') && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","deskcomm-vps"]') || 'ubuntu-latest' }}
     needs: [invariants-alcance]
+    if: needs.invariants-alcance.outputs.banco != 'nao'
     concurrency:
       group: ${{ github.workflow }}-invariants-majors-pg${{ matrix.pg }}-${{ github.event.pull_request.number || github.ref }}${{ github.event_name == 'pull_request' && github.run_attempt != '1' && format('-reentrada-{0}', github.event.pull_request.head.sha) || '' }}${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt != '1' && format('-reentrada-{0}', github.sha) || '' }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
@@ -923,10 +931,11 @@ jobs:
           EVENTO: ${{ github.event_name }}
           PORTAO: ${{ needs.invariants-alcance.result }}
           PISO: ${{ needs.invariants-alcance.outputs.piso }}
+          BANCO: ${{ needs.invariants-alcance.outputs.banco }}
           MAJORS: ${{ needs.invariants-majors.result }}
         run: |
           set -euo pipefail
-          echo "evento=${EVENTO} invariants-alcance=${PORTAO} piso=${PISO:-<vazio>}"
+          echo "evento=${EVENTO} invariants-alcance=${PORTAO} piso=${PISO:-<vazio>} banco=${BANCO:-<vazio>}"
           echo "invariants-majors: ${MAJORS}"
           # A pergunta tem de ter sido RESPONDIDA: portão que falhou deixa a
           # matriz `skipped`, e isso não pode ler como aprovação.
@@ -937,6 +946,11 @@ jobs:
           fi
           # `success` é o único desfecho aceito: o agregado de uma matrix só é
           # `success` com TODAS as pernas verdes, então uma major sozinha
-          # reprovando derruba o check obrigatório. `skipped` também reprova, de
-          # propósito — perna pulada não mediu nada.
-          [ "$MAJORS" = "success" ]
+          # reprovando derruba o check obrigatório. `skipped` só é aceito em UM caso:
+          # PR de mudança pequena (`banco=nao`, scripts/pr-e-mudanca-pequena.sh).
+          if [ "$EVENTO" = "pull_request" ] && [ "$BANCO" = "nao" ]; then
+            [ "$MAJORS" = "skipped" ]
+            echo "mudança pequena — testes de banco pulados neste PR; rodam na main"
+          else
+            [ "$MAJORS" = "success" ]
+          fi
