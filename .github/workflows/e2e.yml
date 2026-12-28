@@ -981,7 +981,10 @@ jobs:
       # Conta Resend: parte semeada; o stub persistente 3997 serve TODAS as SDKs.
       # Parte 2 nos 4 últimos verdes da main (07/11): 982, 1092, 984 e 1090 s.
       # Pior caso 1092 s + 53 s da jornada (medida em 27/10) contra orçamento de 1440 s.
+      # `tres-niveis-de-acesso`: sobe um segundo `next start` (3011) do mesmo build, com os
+      # três níveis ligados. Três logins. Na 2 por ser a mais folgada (15,7 min em 28/12).
       SPECS_PARTE_2: >-
+        tres-niveis-de-acesso.spec.ts
         conta-resend-da-organizacao.spec.ts
         agente-marca-consulta.spec.ts
         agenda-marcar-pela-tela.spec.ts
