@@ -17,7 +17,7 @@ import { linkDePagamentoSeguro } from "@/lib/cobranca/link";
 import { calcularAjusteProporcional } from "@/lib/cobranca/prorata";
 import { abrirNoNavegador } from "@/lib/cobranca/navegar";
 import type { PlanoParaTroca } from "@/lib/cobranca/painel";
-import type { EstadoDaAssinatura, ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
+import { cobraPorLink, type EstadoDaAssinatura, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 import { useIdioma } from "@/lib/i18n/IdiomaProvider";
 import { formatCents } from "@/lib/money";
 
@@ -122,18 +122,19 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
   const podeAssinar = p.assinaturasVivas === 0 && p.estado !== "ativa";
   // Em atraso com assinatura viva e sem fatura pagável agora (pausada; incobrável
   // sem página): o único caminho é trocar o cartão no portal — e a tela diz isso.
-  // O Asaas não tem portal: "gerenciar" seria o link da cobrança, que já é o Pagar agora.
-  const temPortal = p.provedor !== "asaas";
+  // Asaas e Mercado Pago não têm portal: "gerenciar" seria o link da cobrança, que já é o Pagar agora.
+  const porLink = cobraPorLink(p.provedor);
+  const temPortal = !porLink;
   const soPeloPortal = temPortal && emDivida && p.temProvedor && p.assinaturasVivas > 0 && !link;
   // O Asaas só cria o cliente com CPF/CNPJ; quem já é cliente lá (reassinar) não digita de novo.
   const pedeDocumento = exigeDocumento(p.provedor, p.temProvedor);
   const documentoNormalizado = documentoDoPagador(documento);
   const documentoErrado = documento.trim() !== "" && documentoNormalizado === null;
-  // A fatura do Asaas não devolve o cliente ao sistema: quem pagou o Pix volta à aba
+  // Quem paga por link não volta logado: a fatura do Asaas não devolve o cliente ao sistema: quem pagou o Pix volta à aba
   // que ficou aberta e relê aqui, sem esperar o cron — também no teste grátis.
-  const aguardandoAsaas = p.provedor === "asaas" && (fatura !== null || (p.temProvedor && (p.estado === "trial" || link !== null)));
+  const aguardandoLink = porLink && (fatura !== null || (p.temProvedor && (p.estado === "trial" || link !== null)));
   // "Já paguei" só onde há o que reler: quem nunca assinou (teste que acabou) não pagou nada.
-  const podeDizerQuePagou = (emDivida && p.temProvedor) || p.noHub || aguardandoAsaas || p.trocaPagamentoUrl !== null;
+  const podeDizerQuePagou = (emDivida && p.temProvedor) || p.noHub || aguardandoLink || p.trocaPagamentoUrl !== null;
   // Quem cancelou no teste fica em `trial` sem assinatura viva: a troca bateria na
   // assinatura apagada no provedor. Sem provedor (teste local), a troca segue valendo.
   const podeTrocar = p.planosParaTroca.length > 0 && (p.estado === "trial" || p.estado === "ativa") && !p.cancelaNoFim && (!p.temProvedor || p.assinaturasVivas > 0) && p.trocaStatus !== "criando";
@@ -170,7 +171,8 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
       return true;
     }
     if (r.estado === "ativa") setRecado(t("Pagamento confirmado. Obrigado!"));
-    else if (r.estado === "trial" && r.assinaturas_vivas > 0) setRecado(t("Tudo certo: a primeira cobrança sai no fim do teste grátis."));
+    // No Mercado Pago ninguém debita sozinho: sem pagamento, não há "tudo certo".
+    else if (r.estado === "trial" && r.assinaturas_vivas > 0 && p.provedor !== "mercadopago") setRecado(t("Tudo certo: a primeira cobrança sai no fim do teste grátis."));
     else setRecado(t("Ainda não identificamos o pagamento. Se pagou por boleto, a compensação leva até 1 dia útil."));
     router.refresh();
     return false;
@@ -239,10 +241,10 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
       )}
       {fatura && (
         <div className="space-y-2 rounded-md border p-3 text-sm">
-          <p>{t("Sua fatura está pronta. Pague por Pix, boleto ou cartão.")}</p>
+          <p>{t(p.provedor === "mercadopago" ? "Seu pagamento está pronto. Escolha Pix ou cartão de crédito em 1x." : "Sua fatura está pronta. Pague por Pix, boleto ou cartão.")}</p>
           <Button asChild>
             <a href={fatura} target="_blank" rel="noopener noreferrer">
-              {t("Abrir a fatura")}
+              {t(p.provedor === "mercadopago" ? "Ir para o pagamento" : "Abrir a fatura")}
             </a>
           </Button>
         </div>
@@ -250,6 +252,11 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
       {p.provedor === "asaas" && (fatura !== null || link !== null) && (
         <p className="text-xs text-muted-foreground">
           {t("A fatura abre no Asaas, numa nova aba. Depois de pagar, volte aqui e clique em Já paguei: Pix confirma em minutos; boleto, em até 1 dia útil.")}
+        </p>
+      )}
+      {p.provedor === "mercadopago" && (fatura !== null || link !== null) && (
+        <p className="text-xs text-muted-foreground">
+          {t("O pagamento abre numa nova aba. A cobrança não é automática: a cada período, pague por este link. Depois de pagar, volte aqui e clique em Já paguei.")}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -261,8 +268,8 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
         {link && (
           <Button asChild>
             <a href={link} target="_blank" rel="noopener noreferrer">
-              {/* Asaas em dia: o link é a cobrança seguinte, gerada até 40 dias antes. "Pagar agora" ao lado de "Em dia" leria como dívida. */}
-              {p.provedor === "asaas" && p.estado === "ativa" ? t("Adiantar a próxima mensalidade") : t("Pagar agora")}
+              {/* Por link, em dia: o link é a cobrança seguinte, que se pode pagar antes. "Pagar agora" ao lado de "Em dia" leria como dívida. */}
+              {porLink && p.estado === "ativa" ? t("Adiantar a próxima mensalidade") : t("Pagar agora")}
             </a>
           </Button>
         )}
@@ -282,8 +289,8 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
                   ...(pedeDocumento && documentoNormalizado !== null ? { documento: documentoNormalizado } : {}),
                 };
                 const { data: r } = await apiClient.post<{ data: { url: string } }>(`${BASE}/checkout`, corpo);
-                if (p.provedor !== "asaas") return abrirNoNavegador(r.url);
-                // O Asaas não devolve o cliente: a fatura vai para uma aba nova e esta fica, com o "Já paguei".
+                if (!porLink) return abrirNoNavegador(r.url);
+                // Por link, o cliente não volta logado: a fatura vai para uma aba nova e esta fica, com o "Já paguei".
                 setFatura(linkDePagamentoSeguro(r.url));
                 router.refresh();
               })
@@ -375,7 +382,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
                 const { data: r } = await apiClient.post<{ data: { quando: string; vale_a_partir_de: string | null; url_pagamento?: string | null } }>(`${BASE}/plano`, { plano_id: novo });
                 setTrocando(false);
                 if (r.url_pagamento) {
-                  if (p.provedor === "asaas") setFatura(linkDePagamentoSeguro(r.url_pagamento));
+                  if (porLink) setFatura(linkDePagamentoSeguro(r.url_pagamento));
                   else abrirNoNavegador(r.url_pagamento);
                   setRecado(t("Pague o ajuste proporcional para aplicar o novo plano. Seus limites atuais permanecem até a confirmação."));
                   return;

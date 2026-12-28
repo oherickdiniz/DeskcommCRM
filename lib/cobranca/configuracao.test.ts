@@ -37,7 +37,7 @@ describe("provedor e credenciais valem só quando vieram da tela (banco), nunca 
   });
 
   it("provedor fora do vocabulário, ou vindo do .env, não vale", async () => {
-    valores.set("COBRANCA_PROVEDOR", doBanco("mercadopago"));
+    valores.set("COBRANCA_PROVEDOR", doBanco("pagseguro"));
     expect(await provedorDaInstalacao()).toBeNull();
     valores.set("COBRANCA_PROVEDOR", doEnv("stripe"));
     expect(await provedorDaInstalacao()).toBeNull();

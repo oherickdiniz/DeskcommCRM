@@ -35,6 +35,7 @@ interface Lida {
   provedor: ProvedorDeCobranca | null;
   provedor_cliente_id: string | null;
   provedor_assinatura_id: string | null;
+  cancela_no_fim?: boolean;
   checkout_url: string | null;
   checkout_expira_em: string | null;
   troca_id: string | null;
@@ -80,7 +81,7 @@ export async function gerarLinkDePagamento(
 
   const { data, error } = await admin
     .from("cobranca_assinaturas")
-    .select("plano_id, estado, trial_ate, provedor, provedor_cliente_id, provedor_assinatura_id, checkout_url, checkout_expira_em, troca_id, troca_status, troca_pagamento_ref, troca_reserva_ate")
+    .select("plano_id, estado, trial_ate, provedor, provedor_cliente_id, provedor_assinatura_id, cancela_no_fim, checkout_url, checkout_expira_em, troca_id, troca_status, troca_pagamento_ref, troca_reserva_ate")
     .eq("organization_id", orgId)
     .maybeSingle();
   if (error) return recusar(500, "internal_error", "Não foi possível ler a assinatura.");
@@ -234,6 +235,7 @@ async function gerarCheckout(
       clienteRef: lida.provedor_cliente_id,
       organizacao: orgId,
       assinaturaRef: lida.provedor_assinatura_id,
+      ...(lida.cancela_no_fim ? { cancelaNoFim: true } : {}),
     });
     if (situacao.assinaturasVivas > 0) return { vivo: situacao.linkDePagamento };
   }
@@ -288,6 +290,9 @@ async function gerarCheckout(
       // referência, a troca de plano no teste grátis não chegaria a ele (troca.ts).
       // A Stripe devolve null, e a escrita dela fica como era.
       ...(inicio.assinaturaRef ? { provedor_assinatura_id: inicio.assinaturaRef } : {}),
+      // No Mercado Pago a marca é a única memória do cancelamento: a da assinatura
+      // anterior encerraria a que acabou de nascer.
+      ...(provedor === "mercadopago" ? { cancela_no_fim: false } : {}),
       checkout_url: inicio.url,
       checkout_expira_em: (inicio.expiraEm ?? new Date(Date.now() + VALIDADE_PADRAO_MS)).toISOString(),
       // A id da sessão NO PROVEDOR (#2609): é ela que a troca de plano expira,

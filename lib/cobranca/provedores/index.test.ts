@@ -4,6 +4,7 @@ const h = vi.hoisted(() => ({ base: null as string | null, chave: ["sk", "test",
 vi.mock("@/lib/cobranca/configuracao", () => ({
   chaveDoProvedor: async () => h.chave,
   segredoDoWebhook: async () => "token-do-aviso-do-efi-000000000000000",
+  toleranciaDias: async () => 7,
 }));
 vi.mock("@/lib/cobranca/provedores/base-de-teste", () => ({ baseDeTesteDaCobranca: () => h.base }));
 vi.mock("@/lib/env", () => ({ env: { NEXT_PUBLIC_APP_URL: "https://crm.example.com" } }));
@@ -106,6 +107,23 @@ describe("registro dos adaptadores de cobrança", () => {
     expect(await modoDoProvedor("asaas")).toBeNull();
   });
 
+  it("⭐ mercadopago: fala com a API oficial, o token só no Authorization, e o modo sai do ambiente da credencial", async () => {
+    const token = ["APP", "USR-1234567890-abcdefghij"].join("_");
+    h.chave = `teste:${token}`;
+    const pedidos: Array<[string, string | null]> = [];
+    const f = (async (entrada: string | URL | Request, init?: RequestInit) => {
+      pedidos.push([String(entrada), new Headers(init?.headers).get("authorization")]);
+      return Response.json({ site_id: "MLB" });
+    }) as typeof fetch;
+    const mp = adaptador("mercadopago", { fetch: f });
+    expect(pedidos).toEqual([]);
+    expect(await mp.testarChave()).toEqual({ ok: true, modo: "teste" });
+    expect(pedidos).toEqual([["https://api.mercadopago.com/users/me", `Bearer ${token}`]]);
+    expect(await modoDoProvedor("mercadopago")).toBe("teste");
+    h.chave = `producao:${token}`;
+    expect(await modoDoProvedor("mercadopago")).toBe("producao");
+  });
+
   it("⭐ efi: a credencial de homologação vai ao /v1/authorize do sandbox, no Basic, e nada toca a rede ao montar", async () => {
     h.chave = CHAVE_EFI;
     const urls: string[] = [];
@@ -147,7 +165,7 @@ describe("registro dos adaptadores de cobrança", () => {
   });
 
   it("⭐ provedor fora da união é erro na construção, não adaptador mudo", () => {
-    expect(() => adaptador("mercadopago" as never)).toThrow(/provedor de cobrança desconhecido/);
+    expect(() => adaptador("pagseguro" as never)).toThrow(/provedor de cobrança desconhecido/);
   });
 
   it("⭐ credencial inválida do Efi não derruba os outros provedores", async () => {

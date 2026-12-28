@@ -11,9 +11,10 @@ describe("Conexão da cobrança sem endereço https", () => {
   it.each([
     ["efi", "O Efi só avisa"],
     ["asaas", "O Asaas só avisa"],
+    ["mercadopago", "O Mercado Pago só avisa"],
     ["stripe", "A Stripe só avisa"],
   ])("com %s escolhido, o aviso nomeia o próprio provedor", (provedor, frase) => {
-    render(<ConexaoDaCobranca provedor={provedor} modo={null} last4={null} urlDoWebhook={null} />);
+    render(<ConexaoDaCobranca provedor={provedor} modo={null} last4={null} urlDoWebhook={null} taxaDoCartao={5} />);
     expect(screen.getByRole("alert")).toHaveTextContent(frase);
   });
 });

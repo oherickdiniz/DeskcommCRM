@@ -51,13 +51,15 @@
     { "id": "itens", "lane": "db", "col": 6, "type": "table", "label": "agent_inbox_items", "sublabel": "org_reativada · budget_exceeded ref_kind='plano' (dedup por ref_kind)", "espelho": "teto-de-orcamento.architecture.json#itens" },
     { "id": "regua", "lane": "db", "col": 5, "type": "database", "label": "fn_gasto_de_ia_do_mes(uuid)", "sublabel": "a régua única de gasto; soma o mês inteiro, inclusive chave própria (D-9)", "espelho": "teto-de-orcamento.architecture.json#regua" },
     { "id": "telaConexao", "lane": "dono", "col": 2, "type": "ui", "label": "/admin/cobranca › Visão geral · Conexão · Régua", "sublabel": "checklist de publicação; selo TESTE/PRODUÇÃO; problemas do dono; última leitura; tolerância 5–30" },
-    { "id": "rotaConexao", "lane": "app", "col": 3, "type": "api", "label": "POST admin/cobranca/conexao · PATCH admin/cobranca/regua", "sublabel": "única escritora das chaves telaDona:'cobranca'; cifra com AI_CRED_AES_KEY; audit provedor_conectado, modo_publicado, regua_salva" },
+    { "id": "rotaConexao", "lane": "app", "col": 3, "type": "api", "label": "POST admin/cobranca/conexao · PATCH admin/cobranca/{regua,taxa-do-cartao}", "sublabel": "única escritora das chaves telaDona:'cobranca'; cifra com AI_CRED_AES_KEY; audit provedor_conectado, modo_publicado, regua_salva, taxa_do_cartao_salva" },
     { "id": "baseTeste", "lane": "app", "col": 3, "type": "lib", "label": "base-de-teste.ts · COBRANCA_API_BASE_URL_TESTE", "sublabel": "só loopback e só com o app em loopback; Stripe em <base>/v1, Asaas em <base>/v3; vazio = APIs oficiais" },
-    { "id": "adaptador", "lane": "app", "col": 4, "type": "lib", "label": "lib/cobranca/provedores/{contrato,stripe,asaas,index}.ts", "sublabel": "fetch sem SDK; Stripe: Stripe-Version fixada e Idempotency-Key em todo POST; Asaas: access_token, User-Agent próprio, releitura antes de criar, datas civis no fim do dia em São Paulo" },
+    { "id": "adaptador", "lane": "app", "col": 4, "type": "lib", "label": "lib/cobranca/provedores/{contrato,stripe,asaas,efi,mercadopago,index}.ts", "sublabel": "fetch sem SDK; Stripe: Stripe-Version fixada e Idempotency-Key em todo POST; Asaas: access_token, User-Agent próprio, releitura antes de criar, datas civis no fim do dia em São Paulo" },
     { "id": "stripe", "lane": "provedor", "col": 5, "type": "external", "label": "Stripe (API, Checkout, fatura, portal)", "sublabel": "no CI: tests/e2e/fixtures/provedor-de-cobranca.ts em 127.0.0.1:3995, que assina os avisos" },
     { "id": "asaas", "lane": "provedor", "col": 6, "type": "external", "label": "Asaas (API v3: fatura com Pix, boleto e cartão)", "sublabel": "sandbox ou produção pelo prefixo da chave; no CI: o mesmo dublê em 127.0.0.1:3995, dialeto /v3 (tests/e2e/fixtures/provedor-de-cobranca-asaas.ts); fora do CI: scripts/smoke-asaas.ts" },
+    { "id": "mercadopago", "lane": "provedor", "col": 7, "type": "external", "label": "Mercado Pago (Checkout Pro: Pix ou cartão em 1x)", "sublabel": "uma preferência por pagamento, de uma forma e um preço; a assinatura é nossa, em provedor_assinatura_id" },
+    { "id": "paginaPagar", "lane": "cliente", "col": 7, "type": "ui", "label": "/cobranca/pagar/[token] · POST api/v1/cobranca/pagar", "sublabel": "pública, token HMAC; Pix pelo preço do plano, cartão com o acréscimo; o valor sai do banco (lib/cobranca/pagar-pelo-link.ts)" },
     { "id": "rotaWebhook", "lane": "app", "col": 5, "type": "api", "label": "POST webhooks/cobranca/[provedor]", "sublabel": "corpo cru; assinatura em tempo constante; 23505 com linha received reemite; recusa deixa rastro (valid_signature=false) e só recusas contam no limite" },
-    { "id": "webhookLog", "lane": "db", "col": 6, "type": "table", "label": "webhook_events_log (stripe|asaas)", "sublabel": "org nula; corpo {id,type}; sem cabeçalhos" },
+    { "id": "webhookLog", "lane": "db", "col": 6, "type": "table", "label": "webhook_events_log (stripe|asaas|efi|mercadopago)", "sublabel": "org nula; corpo {id,type}; sem cabeçalhos" },
     { "id": "sinalHandler", "lane": "app", "col": 6, "type": "service", "label": "cobrancaSinalHandler", "sublabel": "naOrgParada:'roda'; coalesce 30 s por relida_em" },
     { "id": "sincronizar", "lane": "app", "col": 6, "type": "service", "label": "lib/cobranca/sincronizar.ts", "sublabel": "HTTP fora de transação; compare-and-set por updated_at (a linha lida) e relida_em (a leitura mais nova); e-mails depois do commit" },
     { "id": "estadoPuro", "lane": "app", "col": 7, "type": "lib", "label": "lib/cobranca/{estado,regua}.ts", "sublabel": "tradução e régua puras; o agora é injetável só aqui" },
@@ -160,7 +162,13 @@
     { "id": "e91", "from": "billing", "to": "asaas", "label": "Assinar com CPF/CNPJ (vai ao Asaas, não ao banco); Pagar agora abre a fatura (invoiceUrl)" },
     { "id": "e92", "from": "hub", "to": "asaas", "label": "Pagar agora abre a fatura do Asaas" },
     { "id": "e93", "from": "telaConexao", "to": "asaas", "label": "webhook manual: passo a passo copiável, token mostrado uma vez" },
-    { "id": "e94", "from": "rotasDono", "to": "adaptador", "label": "garantirCliente, iniciarAssinatura, lerSituacao via lib/cobranca/checkout.ts (e-mail do admin da empresa, D-15)" }
+    { "id": "e94", "from": "rotasDono", "to": "adaptador", "label": "garantirCliente, iniciarAssinatura, lerSituacao via lib/cobranca/checkout.ts (e-mail do admin da empresa, D-15)" },
+    { "id": "e95", "from": "billing", "to": "paginaPagar", "label": "Assinar / Pagar agora (Mercado Pago) abre a nossa página" },
+    { "id": "e96", "from": "email", "to": "paginaPagar", "label": "o link dos avisos da régua" },
+    { "id": "e97", "from": "paginaPagar", "to": "sincronizar", "label": "relê antes de cobrar e na volta do pagamento" },
+    { "id": "e98", "from": "paginaPagar", "to": "mercadopago", "label": "criarPreferencia só da forma escolhida; audit cobranca.checkout_iniciado" },
+    { "id": "e99", "from": "adaptador", "to": "mercadopago", "label": "payments/search pela referência da cobrança; estorno e pagamento em dobro" },
+    { "id": "e100", "from": "mercadopago", "to": "rotaWebhook", "label": "aviso com o carimbo HMAC da empresa na URL" }
   ],
   "cards": [
     {

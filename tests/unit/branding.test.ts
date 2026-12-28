@@ -1129,6 +1129,11 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "endpoint de HOMOLOGAÇÃO da API de cobranças do Efi Bank (`lib/cobranca/provedores/efi.ts`): o par de credenciais de teste do dono só funciona aqui, e é com ele que ele testa antes de publicar.",
   },
+  "api.mercadopago.com": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "endpoint da API do Mercado Pago (`lib/cobranca/provedores/mercadopago.ts`): Pix e cartão em 1x com que o DONO da instalação cobra as empresas dele, com o Access Token da conta DELE. Destino do request, não marca.",
+  },
   "www.tiendanube.com": {
     categoria: "FORNECEDOR",
     motivo:

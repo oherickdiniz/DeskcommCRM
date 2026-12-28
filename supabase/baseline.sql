@@ -14862,7 +14862,8 @@ alter table public.webhook_events_log
     -- nasce com organization_id nulo e corpo {id,type}: é ponteiro, nunca o
     -- corpo do provedor, e fica invisível ao tenant pela própria policy.
     -- (migration 9418) o Efi Bank entra no mesmo encaixe (issue #4056).
-    'stripe', 'asaas', 'efi',
+    -- (migration 9950) o Mercado Pago, também.
+    'stripe', 'asaas', 'efi', 'mercadopago',
     -- (migration 9342, #3486) o robô do Telegram. Sem ele aqui, todo update do
     -- robô logava "não consegui abrir a linha" e o corpo cru não era guardado
     -- (medido na prova de tela). O corpo do update não carrega o token.
@@ -48114,7 +48115,7 @@ create table if not exists public.cobranca_assinaturas (
   plano_agendado_id uuid references public.cobranca_planos(id) on delete restrict,
   estado text not null default 'trial' check (estado in ('trial', 'ativa', 'em_atraso', 'cancelada')),
   trial_ate timestamptz,
-  provedor text check (provedor in ('stripe', 'asaas', 'efi')),
+  provedor text check (provedor in ('stripe', 'asaas', 'efi', 'mercadopago')),
   modo text check (modo in ('teste', 'producao')),
   provedor_cliente_id text,
   provedor_assinatura_id text,
@@ -48180,7 +48181,7 @@ alter table public.cobranca_assinaturas
   drop constraint if exists cobranca_assinaturas_provedor_check;
 alter table public.cobranca_assinaturas
   add constraint cobranca_assinaturas_provedor_check check (provedor in (
-    'stripe', 'asaas', 'efi'
+    'stripe', 'asaas', 'efi', 'mercadopago'
   ));
 
 -- Zero leitores em app, lib, workers, components, hooks e scripts (só os tipos);
@@ -49747,7 +49748,8 @@ grant execute on function public.fn_mesclar_contatos(uuid, uuid, uuid[]) to auth
 -- reemitir é inofensivo). Parcial: o arquivo dos canais não muda. Nenhuma
 -- linha desses provedores existia antes do CHECK acima, então não há o que
 -- deduplicar antes de criar o índice.
--- Recriado quando o predicado não cobre 'efi' (migration 9418): `if not exists`
+-- Recriado quando o predicado não cobre o provedor mais novo, hoje 'mercadopago'
+-- (migrations 9418 e 9950): `if not exists`
 -- deixaria quem atualiza com o índice antigo, e o aviso do Efi sem 23505.
 -- Linha do Efi só existe depois que o CHECK a aceita, e ela nasce sob este
 -- índice: não há o que deduplicar antes de recriá-lo.
@@ -49755,12 +49757,12 @@ do $$
 begin
   if exists (select 1 from pg_indexes
              where schemaname = 'public' and indexname = 'uniq_webhook_events_log_cobranca'
-               and indexdef not like '%''efi''%') then
+               and indexdef not like '%''mercadopago''%') then
     drop index public.uniq_webhook_events_log_cobranca;
   end if;
   create unique index if not exists uniq_webhook_events_log_cobranca
     on public.webhook_events_log (provider, external_id)
-    where provider in ('stripe', 'asaas', 'efi');
+    where provider in ('stripe', 'asaas', 'efi', 'mercadopago');
 end $$;
 
 -- ── D. quem a reconciliação relê: um predicado só ────────────────────────────

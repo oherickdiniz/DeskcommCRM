@@ -95,7 +95,7 @@ beforeEach(() => {
 
 describe("webhook da cobrança", () => {
   it("provedor fora da lista, chave desligada ou sem segredo: 404 e nada gravado", async () => {
-    expect((await pedido("mercadopago")).status).toBe(404);
+    expect((await pedido("pagseguro")).status).toBe(404);
     h.ligada = false;
     expect((await pedido()).status).toBe(404);
     h.ligada = true;

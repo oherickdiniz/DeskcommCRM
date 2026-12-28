@@ -9,6 +9,7 @@
  * sem passar por nada disso. Lido a cada uso, sem memo: trocar pela tela vale
  * no worker na hora (mesmo contrato de `lib/instalacao/config.ts`).
  */
+import { TAXA_DO_CARTAO_PADRAO, taxaDoCartaoValida } from "@/lib/cobranca/taxa-do-cartao";
 import { PROVEDORES_DE_COBRANCA, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 import { valorDaInstalacao, type ValorDaInstalacao } from "@/lib/instalacao/config";
 
@@ -28,6 +29,12 @@ export async function toleranciaDias(): Promise<number> {
   return Math.min(TOLERANCIA_MAXIMA_DIAS, Math.max(TOLERANCIA_MINIMA_DIAS, dias));
 }
 
+/** Quanto o cartão custa a mais que o Pix no Mercado Pago, em %. Ilegível cai no padrão. */
+export async function percentualDaTaxaDoCartao(): Promise<number> {
+  const bruto = doBanco(await valorDaInstalacao("COBRANCA_TAXA_CARTAO_PERCENTUAL"));
+  return (bruto === null || bruto.trim() === "" ? null : taxaDoCartaoValida(Number(bruto))) ?? TAXA_DO_CARTAO_PADRAO;
+}
+
 /** O provedor das assinaturas NOVAS (D-8). As antigas seguem no provedor da linha. */
 export async function provedorDaInstalacao(): Promise<ProvedorDeCobranca | null> {
   const bruto = doBanco(await valorDaInstalacao("COBRANCA_PROVEDOR"));
@@ -41,6 +48,7 @@ export async function provedorDaInstalacao(): Promise<ProvedorDeCobranca | null>
 export async function chaveDoProvedor(id: ProvedorDeCobranca): Promise<string | null> {
   if (id === "stripe") return doBanco(await valorDaInstalacao("STRIPE_SECRET_KEY"));
   if (id === "efi") return doBanco(await valorDaInstalacao("EFI_CLIENT"));
+  if (id === "mercadopago") return doBanco(await valorDaInstalacao("MERCADOPAGO_CREDENCIAL"));
   return doBanco(await valorDaInstalacao("ASAAS_API_KEY"));
 }
 
@@ -48,5 +56,6 @@ export async function chaveDoProvedor(id: ProvedorDeCobranca): Promise<string | 
 export async function segredoDoWebhook(id: ProvedorDeCobranca): Promise<string | null> {
   if (id === "stripe") return doBanco(await valorDaInstalacao("STRIPE_WEBHOOK_SECRET"));
   if (id === "efi") return doBanco(await valorDaInstalacao("EFI_WEBHOOK_TOKEN"));
+  if (id === "mercadopago") return doBanco(await valorDaInstalacao("MERCADOPAGO_WEBHOOK_TOKEN"));
   return doBanco(await valorDaInstalacao("ASAAS_WEBHOOK_TOKEN"));
 }

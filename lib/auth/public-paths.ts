@@ -38,6 +38,11 @@ export const PUBLIC_PATHS: RegExp[] = [
   // acima — vem de outro site, o cookie Strict não viaja, e a rota é só a ponte
   // para um destino FIXO (`app/cobranca/volta/route.ts`), sem efeito.
   /^\/cobranca\/volta$/,
+  // A página de pagamento do Mercado Pago (Pix e cartão) e o POST dela: quem paga
+  // recebeu o link por e-mail ou WhatsApp e pode não ter login. O token no caminho se
+  // prova por HMAC (lib/cobranca/pagina-de-pagamento.ts) e só mostra o que há a pagar.
+  /^\/cobranca\/pagar\/[0-9a-f]{32}\.[ma]\.[A-Za-z0-9_-]{32}$/,
+  /^\/api\/v1\/cobranca\/pagar$/,
   /^\/403$/,
   /^\/admin\/forbidden$/,
   /^\/404$/,

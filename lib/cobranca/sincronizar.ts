@@ -186,6 +186,7 @@ export async function sincronizar(
   }
 
   const lidoEm = agora();
+  const partida = { ref: primeira?.provedor_assinatura_id ?? null, cancelaNoFim: primeira?.cancela_no_fim ?? false };
   let situacao: Situacao;
   try {
     situacao = await (deps.adaptador ?? adaptadorPadrao)(provedor).lerSituacao({
@@ -195,7 +196,8 @@ export async function sincronizar(
       organizacao: orgId,
       // #4056: já está na linha, e o Efi lê a assinatura por aqui (ele não tem
       // cliente). Stripe e Asaas ignoram o campo.
-      assinaturaRef: primeira?.provedor_assinatura_id ?? null,
+      assinaturaRef: partida.ref,
+      ...(partida.cancelaNoFim ? { cancelaNoFim: true } : {}),
     });
   } catch (e) {
     const erro = paraErroDeLeitura(e);
@@ -225,6 +227,11 @@ export async function sincronizar(
     // Isentada, publicada ou com outro cliente no meio: esta leitura é de outra
     // conta ou de ninguém. Aplicá-la daria "ativa" a quem voltou ao teste.
     if (!linha || linha.provedor !== provedor || linha.provedor_cliente_id !== cliente) return { tipo: "descartada" };
+    // No Mercado Pago a leitura PARTE da linha (a marca de cancelamento e a própria
+    // assinatura): se elas mudaram no meio, esta leitura responde à pergunta velha.
+    if (provedor === "mercadopago" && (linha.cancela_no_fim !== partida.cancelaNoFim || linha.provedor_assinatura_id !== partida.ref)) {
+      return { tipo: "descartada" };
+    }
     const r = aplicarLeitura(
       {
         estado: linha.estado,

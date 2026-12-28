@@ -47,7 +47,7 @@ describe("webhook_events_log aceita os provedores de cobrança", () => {
   });
 
   it("controle: provedor de fora continua recusado pelo CHECK", () => {
-    const e = erroDe(`${evento("mercadopago", "evt_recusado")};`);
+    const e = erroDe(`${evento("pagseguro", "evt_recusado")};`);
     expect(e).toContain("23514");
     expect(e).toContain("webhook_events_log_provider_check");
   });
@@ -83,6 +83,7 @@ describe("inv. 8 — um evento de cobrança, uma linha", () => {
     expect(def).toContain("(provider, external_id)");
     expect(def).toContain("'stripe'::text, 'asaas'::text");
     expect(def).toContain("'efi'::text");
+    expect(def).toContain("'mercadopago'::text");
   });
 
   it("⭐ todo provedor do vocabulário da cobrança tem a idempotência do 23505", () => {
@@ -92,20 +93,20 @@ describe("inv. 8 — um evento de cobrança, uma linha", () => {
     }
   });
 
-  it("⭐ quem ATUALIZA com o índice antigo (sem 'efi') recebe o predicado novo ao reaplicar o baseline", () => {
+  it("⭐ quem ATUALIZA com o índice antigo (sem 'mercadopago') recebe o predicado novo ao reaplicar o baseline", () => {
     // O `update.sh` só reaplica o baseline: `create unique index if not exists`
-    // deixaria o índice antigo de pé, e o aviso do Efi sem 23505.
+    // deixaria o índice antigo de pé, e o aviso do Mercado Pago sem 23505.
     const baseline = readFileSync("supabase/baseline.sql", "utf8");
     const ancora = baseline.indexOf("indexname = 'uniq_webhook_events_log_cobranca'");
     expect(ancora, "bloco que recria o índice no baseline").toBeGreaterThan(0);
     const bloco = baseline.slice(baseline.lastIndexOf("do $$", ancora), baseline.indexOf("end $$;", ancora) + "end $$;".length);
     sql(`drop index public.uniq_webhook_events_log_cobranca;
       create unique index uniq_webhook_events_log_cobranca on public.webhook_events_log (provider, external_id)
-        where provider in ('stripe', 'asaas');`);
+        where provider in ('stripe', 'asaas', 'efi');`);
     sql(bloco);
-    expect(valor(`select pg_get_indexdef('public.uniq_webhook_events_log_cobranca'::regclass);`)).toContain("'efi'::text");
-    sql(`${evento("efi", "evt_depois_do_update")};`);
-    expect(erroDe(`${evento("efi", "evt_depois_do_update")};`)).toContain("23505");
+    expect(valor(`select pg_get_indexdef('public.uniq_webhook_events_log_cobranca'::regclass);`)).toContain("'mercadopago'::text");
+    sql(`${evento("mercadopago", "evt_depois_do_update")};`);
+    expect(erroDe(`${evento("mercadopago", "evt_depois_do_update")};`)).toContain("23505");
   });
 });
 

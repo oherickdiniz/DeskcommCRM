@@ -293,6 +293,8 @@ describe("scrubMessage — chaves dos provedores de cobrança (spec cobrança §
     ["whsec", "Fak3SegredoDoWebhook"].join("_"),
     "$" + ["aact", "prod", "000MzkwODA2MWY2+OGM3/MWRlMDU2NWM3MzJlNzZmNGZhZGY6OjAwMDAw=="].join("_"),
     "$" + ["aact", "hmlg", "000MzkwODA2MWY2OGM3MWRlMDU2NWM3MzJlNzZmNGZhZGY6OjAwMDAw"].join("_"),
+    ["APP", "USR-1234567890123456-122812-0123456789abcdef0123456789abcdef-987654321"].join("_"),
+    ["TEST", "1234567890123456-122812-0123456789abcdef0123456789abcdef-987654321"].join("-"),
   ];
 
   it.each(VETORES)("apaga %s inteira", (chave) => {

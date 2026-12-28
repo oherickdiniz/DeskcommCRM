@@ -44,9 +44,12 @@ export function VisaoGeral({
   const proximo = checklist.find((p) => !p.feito);
   const atrasada = leituraAtrasada(dados.ultimaLeituraEm, agora, 7);
   const asaas = dados.provedor === "asaas";
+  const mercadoPago = dados.provedor === "mercadopago";
   const problemas = [
     [dados.problemas.credencialInvalida, (dados.problemas.credencialInvalida === 1 ? t("{n} cliente com leitura falhando: a chave não funciona mais. Conecte de novo na aba Conexão.") : t("{n} clientes com leitura falhando: a chave não funciona mais. Conecte de novo na aba Conexão."))],
-    [dados.problemas.cobrancaDupla, (dados.problemas.cobrancaDupla === 1 ? t("{n} cliente com duas assinaturas ativas. Cancele uma no painel do provedor.") : t("{n} clientes com duas assinaturas ativas. Cancele uma de cada no painel do provedor."))],
+    [dados.problemas.cobrancaDupla, mercadoPago
+      ? t("{n} cliente(s) pagaram o mesmo período duas vezes. Devolva um dos pagamentos no painel do Mercado Pago.")
+      : (dados.problemas.cobrancaDupla === 1 ? t("{n} cliente com duas assinaturas ativas. Cancele uma no painel do provedor.") : t("{n} clientes com duas assinaturas ativas. Cancele uma de cada no painel do provedor."))],
     [dados.problemas.pagouCancelada, (dados.problemas.pagouCancelada === 1 ? t("{n} pagamento de assinatura já cancelada. Dê prazo à empresa ou estorne no provedor.") : t("{n} pagamentos de assinatura já cancelada. Dê prazo às empresas ou estorne no provedor."))],
     [
       dados.problemas.avisosComErro,

@@ -38,7 +38,7 @@ afterEach(cleanup);
 describe("Conexão", () => {
   it("⭐ envia o provedor e a chave digitada, e limpa o campo depois", async () => {
     const u = userEvent.setup();
-    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={VAZIA.urlDoWebhook} />);
+    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={VAZIA.urlDoWebhook} taxaDoCartao={5} />);
     await u.type(screen.getByLabelText("Chave secreta"), CHAVE);
     await u.click(screen.getByRole("button", { name: "Testar e conectar" }));
     await waitFor(() => expect(h.post).toHaveBeenCalledWith("/api/v1/admin/cobranca/conexao", { provedor: "stripe", chave: CHAVE }));
@@ -49,7 +49,7 @@ describe("Conexão", () => {
   it("⭐ publicar pede confirmação dizendo quantas empresas voltam ao teste grátis, e reenvia confirmado", async () => {
     const u = userEvent.setup();
     h.post.mockRejectedValueOnce(new ApiError(409, "publicacao_requer_confirmacao", { assinaturas_de_teste: 2 }, "r", "x"));
-    render(<ConexaoDaCobranca provedor="stripe" modo="teste" last4="0042" urlDoWebhook={VAZIA.urlDoWebhook} />);
+    render(<ConexaoDaCobranca provedor="stripe" modo="teste" last4="0042" urlDoWebhook={VAZIA.urlDoWebhook} taxaDoCartao={5} />);
     await u.type(screen.getByLabelText("Chave secreta"), CHAVE.replace("test", "live"));
     await u.click(screen.getByRole("button", { name: "Testar e conectar" }));
     expect((await screen.findByRole("alert")).textContent).toContain("2 empresas assinaram");
@@ -58,14 +58,14 @@ describe("Conexão", () => {
   });
 
   it("mostra o selo do modo e só os 4 últimos da chave", () => {
-    render(<ConexaoDaCobranca provedor="stripe" modo="teste" last4="0042" urlDoWebhook={VAZIA.urlDoWebhook} />);
+    render(<ConexaoDaCobranca provedor="stripe" modo="teste" last4="0042" urlDoWebhook={VAZIA.urlDoWebhook} taxaDoCartao={5} />);
     expect(screen.getByText("MODO DE TESTE")).toBeTruthy();
     expect(screen.getByText(/…0042/)).toBeTruthy();
   });
 
   it("⭐ sem endereço https público: avisa ANTES do clique o que fazer, e o botão fica desligado", async () => {
     const u = userEvent.setup();
-    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={null} />);
+    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={null} taxaDoCartao={5} />);
     expect(screen.getByRole("alert").textContent).toContain("https público");
     await u.type(screen.getByLabelText("Chave secreta"), CHAVE);
     expect((screen.getByRole("button", { name: "Testar e conectar" }) as HTMLButtonElement).disabled).toBe(true);
@@ -133,7 +133,7 @@ describe("Clientes", () => {
 
 describe("Conexão com o Asaas (PR 3b)", () => {
   it("⭐ a escolha Stripe × Asaas tem uma frase cada, sem prometer débito automático no Pix; escolher o Asaas troca o rótulo, a dica, o exemplo da chave e a URL do aviso", async () => {
-    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={VAZIA.urlDoWebhook} />);
+    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={VAZIA.urlDoWebhook} taxaDoCartao={5} />);
     expect(screen.getByText(/cobra o cartão sozinho todo mês e aceita boleto, mas não tem Pix\./)).toBeTruthy();
     expect(screen.getByText(/paga por Pix, boleto ou cartão/)).toBeTruthy();
     expect(screen.getByText(/Recomendado se seus clientes estão no Brasil\./)).toBeTruthy();
@@ -150,7 +150,7 @@ describe("Conexão com o Asaas (PR 3b)", () => {
       data: { modo: "teste", webhook: { manual: { url: "https://crm.exemplo.com/api/v1/webhooks/cobranca/asaas", segredo: TOKEN, eventos: ["PAYMENT_CONFIRMED", "PAYMENT_OVERDUE"] } }, publicadas: 0 },
     });
     const u = userEvent.setup();
-    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={VAZIA.urlDoWebhook} />);
+    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={VAZIA.urlDoWebhook} taxaDoCartao={5} />);
     await u.selectOptions(screen.getByLabelText("Provedor"), "asaas");
     await u.type(screen.getByLabelText("Chave de API do Asaas"), CHAVE_ASAAS);
     await u.click(screen.getByRole("button", { name: "Testar e conectar" }));
@@ -195,5 +195,45 @@ describe("Visão geral com o Asaas (PR 3b)", () => {
     render(<VisaoGeral dados={d} checklist={montarChecklist(d)} idioma="pt-BR" agora={new Date()} />);
     expect(screen.getByText(/a assinatura não confere/)).toBeTruthy();
     expect(screen.queryByText(/outras vendas/)).toBeNull();
+  });
+});
+
+describe("Conexão com o Mercado Pago", () => {
+  const TOKEN = ["APP", "USR-1234567890-abcdefghij"].join("_");
+  const abrir = async (taxa = 5) => {
+    const u = userEvent.setup();
+    render(<ConexaoDaCobranca provedor={null} modo={null} last4={null} urlDoWebhook={VAZIA.urlDoWebhook} taxaDoCartao={taxa} />);
+    await u.selectOptions(screen.getByLabelText("Provedor"), "mercadopago");
+    return u;
+  };
+
+  it("⭐ só conecta com o ambiente escolhido, e ele vai junto do Access Token; não há passo manual", async () => {
+    h.post.mockResolvedValue({ data: { modo: "teste", webhook: "automatico", publicadas: 0 } });
+    const u = await abrir();
+    await u.type(screen.getByLabelText("Access Token"), TOKEN);
+    const conectar = screen.getByRole("button", { name: "Testar e conectar" }) as HTMLButtonElement;
+    expect(conectar.disabled).toBe(true);
+    await u.selectOptions(screen.getByLabelText("Ambiente"), "teste");
+    await u.click(conectar);
+    await waitFor(() => expect(h.post).toHaveBeenCalledWith("/api/v1/admin/cobranca/conexao", { provedor: "mercadopago", chave: `teste:${TOKEN}` }));
+    expect(screen.queryByText(/Falta um passo/)).toBeNull();
+  });
+
+  it("⭐ o exemplo da taxa é a conta que cobra: R$ 500 no Pix, R$ 525 no cartão; muda enquanto se digita", async () => {
+    const u = await abrir();
+    const exemplo = () => screen.getByText(/^Exemplo:/).textContent!.replace(/\s/g, " ");
+    expect(exemplo()).toBe("Exemplo: R$ 500,00 no Pix, R$ 525,00 no cartão.");
+    const campo = screen.getByLabelText("Acréscimo no cartão (%)");
+    await u.clear(campo);
+    await u.type(campo, "4,98");
+    expect(exemplo()).toContain("R$ 524,90 no cartão");
+    await u.clear(campo);
+    await u.type(campo, "80");
+    expect((screen.getByRole("button", { name: "Salvar taxa" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("controle: com outro provedor, a taxa do cartão não aparece", () => {
+    render(<ConexaoDaCobranca provedor="stripe" modo={null} last4={null} urlDoWebhook={VAZIA.urlDoWebhook} taxaDoCartao={5} />);
+    expect(screen.queryByLabelText("Acréscimo no cartão (%)")).toBeNull();
   });
 });

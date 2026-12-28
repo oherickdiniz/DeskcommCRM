@@ -5065,3 +5065,17 @@ do formulário). E a publicação confere, no servidor, que o rascunho ainda é 
 **Provado pela tela** no build de produção, sobre um banco aplicado do `baseline.sql` (prova no PR #6968): J82.1, J82.2, J82.3 e J82.4,
 a caixa em 1280 px e em 375 px, item arquivado ou apagado que saiu do rascunho aparecendo pelo nome, e a J82.5 com um token de aplicativo
 real (um aviso só para vários salvamentos). A spec passa no head e falha na `main`. **Não provado:** lista longa de mudanças.
+
+## J83 — O revendedor cobra pelo Mercado Pago: Pix ou cartão em 1x, com preços diferentes `[P0]` (2026-12-28)
+
+Tela: Cobrança › **Conexão** (Ambiente, Access Token, acréscimo no cartão) e a página pública `/cobranca/pagar/…`, que o cliente
+abre sem login. Régua, suspensão e hub são os da J43.
+
+| Caso | O quê | Prioridade | Prova | Onde |
+|---|---|---|---|---|
+| J83.1 | O dono conecta o Mercado Pago e define o acréscimo | P0 | Só conecta com o Ambiente escolhido; o exemplo mostra R$ 500,00 no Pix e R$ 525,00 no cartão | `tests/unit/admin-cobranca-abas.test.tsx`; `evidence/mercado-pago/conexao.jpg` |
+| J83.2 | O cliente abre o link e escolhe a forma | P0 | O Pix cobra o preço do plano e o cartão, o preço com o acréscimo, em 1x; valor no corpo é recusado | `app/api/v1/cobranca/pagar/route.test.ts`; `evidence/mercado-pago/pagar.jpg` |
+| J83.3 | O cliente volta do pagamento | P0 | A página confere sozinha e mostra até quando está pago | `components/cobranca/EscolherPagamento.test.tsx`; `evidence/mercado-pago/pago.jpg` |
+
+**Provado pela tela** com `next dev`, banco e Mercado Pago simulados (J83.2 e J83.3); a Conexão foi vista fora do painel, sem login.
+**Não provado:** uma conta real do Mercado Pago, nem de teste, e o caminho com banco de verdade (sem spec de e2e).

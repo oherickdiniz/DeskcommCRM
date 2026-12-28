@@ -11,13 +11,14 @@
  * um provedor validado (zod) ou uma coluna com CHECK, e um adaptador mudo
  * viraria `TypeError` longe da causa.
  */
-import { chaveDoProvedor, segredoDoWebhook } from "@/lib/cobranca/configuracao";
+import { chaveDoProvedor, segredoDoWebhook, toleranciaDias } from "@/lib/cobranca/configuracao";
 import { env } from "@/lib/env";
 
 import { criarAdaptadorAsaas, modoDaChaveAsaas } from "./asaas";
 import { criarAdaptadorEfi, modoDaChaveEfi } from "./efi";
 import { baseDeTesteDaCobranca } from "./base-de-teste";
 import type { AdaptadorDeCobranca, Modo, ProvedorDeCobranca } from "./contrato";
+import { criarAdaptadorMercadoPago, modoDaChaveMercadoPago, type AdaptadorDoMercadoPago } from "./mercadopago";
 import { criarAdaptadorStripe, marcaDaInstalacao, modoDaChaveStripe } from "./stripe";
 
 export interface OpcoesDoAdaptador {
@@ -48,9 +49,24 @@ export function adaptador(id: ProvedorDeCobranca, opcoes: OpcoesDoAdaptador = {}
         urlPublica: env.NEXT_PUBLIC_APP_URL ?? null,
         lerSegredo: () => segredoDoWebhook(id),
       });
+    case "mercadopago":
+      return adaptadorDoMercadoPago(opcoes);
     default:
       throw new Error(`provedor de cobrança desconhecido: ${String(id)}`);
   }
+}
+
+/** O mesmo adaptador, com o que só a página de pagamento usa (`criarPreferencia`). */
+export function adaptadorDoMercadoPago(opcoes: OpcoesDoAdaptador = {}): AdaptadorDoMercadoPago {
+  return criarAdaptadorMercadoPago({
+    lerChave: opcoes.chave ?? (() => chaveDoProvedor("mercadopago")),
+    fetch: opcoes.fetch,
+    marca: marcaDaInstalacao(env.NEXT_PUBLIC_APP_URL ?? ""),
+    baseUrl: baseDeTesteDaCobranca() ?? undefined,
+    urlPublica: env.NEXT_PUBLIC_APP_URL ?? null,
+    lerSegredo: () => segredoDoWebhook("mercadopago"),
+    tolerancia: toleranciaDias,
+  });
 }
 
 /** O modo da chave GRAVADA (teste ou produção). `null` = nada gravado, ou prefixo desconhecido. */
@@ -58,5 +74,6 @@ export async function modoDoProvedor(id: ProvedorDeCobranca): Promise<Modo | nul
   const chave = await chaveDoProvedor(id);
   if (chave === null) return null;
   if (id === "stripe") return modoDaChaveStripe(chave);
+  if (id === "mercadopago") return modoDaChaveMercadoPago(chave);
   return id === "efi" ? modoDaChaveEfi(chave) : modoDaChaveAsaas(chave);
 }

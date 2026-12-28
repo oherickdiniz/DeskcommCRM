@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { requirePlatformAdmin } from "@/lib/auth/requirePlatformAdmin";
-import { toleranciaDias } from "@/lib/cobranca/configuracao";
+import { percentualDaTaxaDoCartao, toleranciaDias } from "@/lib/cobranca/configuracao";
 import { diaNoFuso, listarRepasses, relatorioDasIndicacoes } from "@/lib/cobranca/indicacao";
 import { lerPercentualDeIndicacao } from "@/lib/cobranca/percentual-de-comissao";
 import { lerVisaoGeral, montarChecklist } from "@/lib/cobranca/visao-geral";
@@ -55,11 +55,12 @@ export default async function CobrancaPage({
   // O percentual da instalação vira `bps` nas duas leituras (#6442). A leitura
   // do percentual começa junto com as outras; o relatório espera por ela.
   const leituraDoPercentual = lerPercentualDeIndicacao();
-  const [planos, clientes, visao, tolerancia, indicacoes, repasses] = await Promise.all([
+  const [planos, clientes, visao, tolerancia, taxaDoCartao, indicacoes, repasses] = await Promise.all([
     admin.from("cobranca_planos").select(COLUNAS_DO_PLANO).order("nome"),
     lerClientesDaPagina(admin, paginaPedida, tamanho),
     lerVisaoGeral(admin),
     toleranciaDias(),
+    percentualDaTaxaDoCartao(),
     leituraDoPercentual.then((percentual) =>
       relatorioDasIndicacoes(admin, { bps: percentual.bps }),
     ),
@@ -105,7 +106,7 @@ export default async function CobrancaPage({
         inicial={inicial}
         paineis={{
           "visao-geral": <VisaoGeral dados={visao} checklist={montarChecklist(visao)} idioma={idioma} agora={agora} />,
-          conexao: <ConexaoDaCobranca provedor={visao.provedor} modo={visao.modo} last4={visao.chaveLast4} urlDoWebhook={visao.urlDoWebhook} />,
+          conexao: <ConexaoDaCobranca provedor={visao.provedor} modo={visao.modo} last4={visao.chaveLast4} urlDoWebhook={visao.urlDoWebhook} taxaDoCartao={taxaDoCartao} />,
           regua: <ReguaDaCobranca tolerancia={tolerancia} />,
           planos: <PlanosDaInstalacao planos={lista} />,
           clientes: clientesDaTela,

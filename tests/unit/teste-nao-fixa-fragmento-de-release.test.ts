@@ -40,6 +40,8 @@ const PERMITIDOS: Record<string, string> = {
     "o nome é só uma string numa lista de caminhos alterados, entrada da função pura que decide o build da imagem",
   "tests/unit/pr-mexe-no-piso-do-postgres.test.ts":
     "o nome é só uma string numa lista de caminhos alterados, entrada da função pura que decide a matriz do Postgres",
+  "tests/unit/pr-e-mudanca-pequena.test.ts":
+    "o nome é só uma string numa lista de caminhos alterados, entrada da função que decide se a mudança é pequena",
 };
 
 function* testes(dir: string): Generator<string> {
