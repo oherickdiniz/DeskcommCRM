@@ -11,7 +11,7 @@
  * um provedor validado (zod) ou uma coluna com CHECK, e um adaptador mudo
  * viraria `TypeError` longe da causa.
  */
-import { chaveDoProvedor, segredoDoWebhook, toleranciaDias } from "@/lib/cobranca/configuracao";
+import { chaveDoProvedor, percentualDaTaxaDoCartao, segredoDoWebhook, toleranciaDias } from "@/lib/cobranca/configuracao";
 import { env } from "@/lib/env";
 
 import { criarAdaptadorAsaas, modoDaChaveAsaas } from "./asaas";
@@ -56,7 +56,7 @@ export function adaptador(id: ProvedorDeCobranca, opcoes: OpcoesDoAdaptador = {}
   }
 }
 
-/** O mesmo adaptador, com o que só a página de pagamento usa (`criarPreferencia`). */
+/** O mesmo adaptador, com o que só a página de pagamento usa (checkout, cartão automático). */
 export function adaptadorDoMercadoPago(opcoes: OpcoesDoAdaptador = {}): AdaptadorDoMercadoPago {
   return criarAdaptadorMercadoPago({
     lerChave: opcoes.chave ?? (() => chaveDoProvedor("mercadopago")),
@@ -66,6 +66,7 @@ export function adaptadorDoMercadoPago(opcoes: OpcoesDoAdaptador = {}): Adaptado
     urlPublica: env.NEXT_PUBLIC_APP_URL ?? null,
     lerSegredo: () => segredoDoWebhook("mercadopago"),
     tolerancia: toleranciaDias,
+    percentual: percentualDaTaxaDoCartao,
   });
 }
 

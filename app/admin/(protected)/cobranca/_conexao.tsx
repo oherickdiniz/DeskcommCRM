@@ -75,6 +75,7 @@ export function ConexaoDaCobranca({
   // O Access Token do Mercado Pago não diz mais se é de teste: quem cola responde.
   const [ambiente, setAmbiente] = useState<"" | "teste" | "producao">("");
   const [chave, setChave] = useState("");
+  const [chavePublica, setChavePublica] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [aPublicar, setAPublicar] = useState<number | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -91,9 +92,10 @@ export function ConexaoDaCobranca({
     try {
       const { data: r } = await apiClient.post<{ data: { modo: string; webhook: "automatico" | { manual: AvisoManual }; publicadas: number } }>(
         "/api/v1/admin/cobranca/conexao",
-        { provedor: escolhido, chave: mercadoPago ? `${ambiente}:${chave.trim()}` : chave.trim(), ...(confirmar ? { confirmar_publicacao: true } : {}) },
+        { provedor: escolhido, chave: mercadoPago ? `${ambiente}:${chave.trim()}` : chave.trim(), ...(mercadoPago ? { chave_publica: chavePublica.trim() } : {}), ...(confirmar ? { confirmar_publicacao: true } : {}) },
       );
       setChave("");
+      setChavePublica("");
       setAPublicar(null);
       setManual(r.webhook === "automatico" ? null : r.webhook.manual);
       if (r.webhook === "automatico") {
@@ -169,7 +171,7 @@ export function ConexaoDaCobranca({
           <li>
             <span className="font-medium text-foreground">Mercado Pago</span>
             {" — "}
-            {t("o cliente escolhe Pix ou cartão de crédito em 1x, e você decide quanto o cartão custa a mais. Não é débito automático: a cada mês ele recebe um link e paga.")}
+            {t("o cliente escolhe: Pix, pago todo mês por um link, ou cartão de crédito, cobrado sozinho todo mês. Você decide quanto o cartão custa a mais.")}
           </li>
           <li>
             <span className="font-medium text-foreground">Stripe</span>
@@ -205,7 +207,7 @@ export function ConexaoDaCobranca({
         />
         <p className="text-xs text-muted-foreground">
           {mercadoPago
-            ? t("No Mercado Pago: Suas integrações › sua aplicação (produto Checkout Pro) › Credenciais de teste ou de produção. Copie o Access Token, não a Public Key. Para receber Pix, a conta precisa ter uma chave Pix cadastrada.")
+            ? t("No Mercado Pago: Suas integrações › sua aplicação (produto Checkout Transparente) › Credenciais de teste ou de produção. Copie as duas chaves do mesmo lugar. Para receber Pix, a conta precisa ter uma chave Pix cadastrada.")
             : asaas
             ? t("No Asaas: menu Integrações › Chaves de API. Comece pela conta de sandbox do Asaas; troque pela chave de produção quando a compra de teste der certo.")
             : efi
@@ -213,6 +215,18 @@ export function ConexaoDaCobranca({
               : t("Na Stripe: Desenvolvedores › Chaves de API. Comece pela chave de teste; troque pela de produção quando a compra de teste der certo.")}
         </p>
       </div>
+      {mercadoPago && (
+        <div className="space-y-1">
+          <Label htmlFor="chave-publica">Public Key</Label>
+          <Input
+            id="chave-publica" autoComplete="off" placeholder="APP_USR-…"
+            value={chavePublica} onChange={(e) => setChavePublica(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            {t("Com ela, seu cliente digita o cartão na sua própria página de pagamento, sem precisar de conta no Mercado Pago.")}
+          </p>
+        </div>
+      )}
       {erro && (
         <p role="alert" className="text-sm text-error-fg">
           {erro}
@@ -231,7 +245,7 @@ export function ConexaoDaCobranca({
           </Button>
         </div>
       )}
-      <Button disabled={ocupado || chave.trim().length < 10 || (mercadoPago && ambiente === "") || urlDoEscolhido === null} onClick={() => void conectar(false)}>
+      <Button disabled={ocupado || chave.trim().length < 10 || (mercadoPago && (ambiente === "" || chavePublica.trim() === "")) || urlDoEscolhido === null} onClick={() => void conectar(false)}>
         {t("Testar e conectar")}
       </Button>
       {urlDoEscolhido && (

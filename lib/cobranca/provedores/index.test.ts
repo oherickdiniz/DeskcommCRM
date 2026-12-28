@@ -5,6 +5,7 @@ vi.mock("@/lib/cobranca/configuracao", () => ({
   chaveDoProvedor: async () => h.chave,
   segredoDoWebhook: async () => "token-do-aviso-do-efi-000000000000000",
   toleranciaDias: async () => 7,
+  percentualDaTaxaDoCartao: async () => 5,
 }));
 vi.mock("@/lib/cobranca/provedores/base-de-teste", () => ({ baseDeTesteDaCobranca: () => h.base }));
 vi.mock("@/lib/env", () => ({ env: { NEXT_PUBLIC_APP_URL: "https://crm.example.com" } }));

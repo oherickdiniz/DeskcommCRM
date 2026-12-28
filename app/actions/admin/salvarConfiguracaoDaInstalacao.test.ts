@@ -40,8 +40,8 @@ describe("as chaves da cobrança só se escrevem pela tela de Cobrança", () => 
   // credenciais dele (EFI_CLIENT e EFI_WEBHOOK_TOKEN). #6442: a comissão de
   // indicação é a nona; o Mercado Pago traz o par dele e a taxa do cartão. O número é exato de propósito: é o controle de que a
   // sonda enxerga TODAS as chaves da cobrança.
-  it("controle: a sonda enxerga as doze chaves da cobrança (Stripe, Asaas, Efi, Mercado Pago e a comissão)", () => {
-    expect(DA_COBRANCA).toHaveLength(12);
+  it("controle: a sonda enxerga as treze chaves da cobrança (Stripe, Asaas, Efi, Mercado Pago e a comissão)", () => {
+    expect(DA_COBRANCA).toHaveLength(13);
   });
 
   it.each(DA_COBRANCA)("salvar %s pela ação genérica é recusado sem gravar nem auditar", async (chave) => {

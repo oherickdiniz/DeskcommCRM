@@ -6,20 +6,26 @@ import { taxaDoCartaoValida, valorNoCartao } from "@/lib/cobranca/taxa-do-cartao
 
 import { ErroDoProvedor } from "./contrato";
 import {
-  avancar, credencialDoMercadoPago, criarAdaptadorMercadoPago, erroDoMercadoPago, escreverAssinatura, lerAssinatura,
-  referenciaDaCobranca, verificarWebhookMercadoPago, type AssinaturaDoMercadoPago,
+  avancar, cadastroEmAndamento, credencialDoMercadoPago, criarAdaptadorMercadoPago, erroDoMercadoPago, escreverAssinatura, lerAssinatura,
+  referenciaDaCobranca, reservaDeCartao, verificarWebhookMercadoPago, type AssinaturaDoMercadoPago,
 } from "./mercadopago";
 
 const ORG = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const SEGREDO = "segredo-de-teste";
 const TOKEN = "APP_USR-1234567890-abcdefghij";
 const nova: AssinaturaDoMercadoPago = { id: "mabc1234", pagos: 0, intervalo: "mes", desde: "0", ate: "0", dia: 0, encerrada: false };
+const CARTAO = "2c938084abcdef01";
+const noCartao = (a: AssinaturaDoMercadoPago, contadas = 0, estado: "ativo" | "recusado" | "parado" = "parado"): AssinaturaDoMercadoPago => ({ ...a, cartao: { id: CARTAO, estado, contadas } });
+const COPIA_E_COLA = "00020126580014br.gov.bcb.pix0136exemplo";
 const paga: AssinaturaDoMercadoPago = { ...nova, pagos: 1, desde: "20270110", ate: "20270210", dia: 10 };
 
 type Pagamento = { status: string; live_mode?: boolean; date_approved?: string };
 
 function montar(o: {
   agora?: string; chave?: string; pagamentos?: Record<string, Pagamento[]>; rotas?: Record<string, [number, unknown]>; tolerancia?: number;
+  cartao?: { status: string; date_created?: string; cobrancas?: Array<{ em: string; status: string }> }; recusaPut?: boolean;
+  /** O que `/preapproval/search` devolve, página a página. */
+  achadas?: Array<{ id: string; external_reference: string | null }>;
 } = {}) {
   const pedidos: Array<{ url: URL; init: RequestInit }> = [];
   const fetchFalso = vi.fn(async (entrada: string | URL | Request, init?: RequestInit) => {
@@ -30,14 +36,32 @@ function montar(o: {
     if (url.pathname === "/v1/payments/search") {
       return Response.json({ results: o.pagamentos?.[url.searchParams.get("external_reference") ?? ""] ?? [] });
     }
-    if (url.pathname === "/v1/payment_methods") {
-      return Response.json([
-        { id: "pix", payment_type_id: "bank_transfer" }, { id: "visa", payment_type_id: "credit_card" },
-        { id: "debelo", payment_type_id: "debit_card" }, { id: "bolbradesco", payment_type_id: "ticket" },
-        { id: "account_money", payment_type_id: "account_money" },
-      ]);
+    if (url.pathname === "/preapproval") return Response.json({ id: "2c93808400000001", status: "authorized" });
+    if (url.pathname === "/preapproval/search") {
+      const todas = o.achadas ?? [];
+      const de = Number(url.searchParams.get("offset"));
+      return Response.json({ paging: { total: todas.length }, results: todas.slice(de, de + Number(url.searchParams.get("limit"))) });
     }
-    if (url.pathname === "/checkout/preferences") return Response.json({ id: "p1", init_point: "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=p1" });
+    if (url.pathname.startsWith("/preapproval/") && o.cartao) {
+      if (init?.method === "PUT") {
+        if (o.recusaPut) return new Response("{}", { status: 400 });
+        const corpo = JSON.parse(String(init.body)) as { status?: string };
+        if (corpo.status) o.cartao.status = corpo.status;
+      }
+      return Response.json({ id: CARTAO, status: o.cartao.status, date_created: o.cartao.date_created ?? "2027-01-01T12:00:00Z" });
+    }
+    if (url.pathname === "/authorized_payments/search") {
+      const todas = o.cartao?.cobrancas ?? [];
+      const de = Number(url.searchParams.get("offset"));
+      return Response.json({
+        paging: { total: todas.length },
+        results: todas.slice(de, de + Number(url.searchParams.get("limit"))).map((c) => ({ debit_date: c.em, payment: { status: c.status } })),
+      });
+    }
+    if (url.pathname === "/v1/payments") {
+      const pix = (JSON.parse(String(init?.body)) as { payment_method_id: string }).payment_method_id === "pix";
+      return Response.json(pix ? { id: 1, status: "pending", point_of_interaction: { transaction_data: { qr_code: COPIA_E_COLA, qr_code_base64: "iVBOR".padEnd(200, "A") } } } : { id: 2, status: "approved" });
+    }
     return new Response("{}", { status: 404 });
   });
   const ad = criarAdaptadorMercadoPago({
@@ -49,11 +73,13 @@ function montar(o: {
     urlPublica: "https://crm.example.com",
     lerSegredo: async () => SEGREDO,
     tolerancia: async () => o.tolerancia ?? 7,
+    percentual: async () => 5,
   });
   const ler = (a: AssinaturaDoMercadoPago | null, cancelaNoFim = false) =>
     ad.lerSituacao({ clienteRef: `org:${ORG}`, organizacao: ORG, assinaturaRef: a && escreverAssinatura(a), cancelaNoFim });
   return { ad, ler, pedidos, fetchFalso };
 }
+const puts = (pedidos: Array<{ url: URL; init: RequestInit }>) => pedidos.filter((x) => x.init.method === "PUT").map((x) => JSON.parse(String(x.init.body)) as unknown);
 const ref = (a: AssinaturaDoMercadoPago, n: number) => referenciaDaCobranca(ORG, a, n);
 const aprovado = (quando: string, extra: Partial<Pagamento> = {}): Pagamento => ({ status: "approved", live_mode: true, date_approved: quando, ...extra });
 
@@ -81,7 +107,7 @@ describe("o link da página", () => {
 
 describe("a assinatura na referência", () => {
   it("vai e volta, inclusive encerrada; lixo é null", () => {
-    for (const a of [nova, paga, { ...paga, encerrada: true }]) expect(lerAssinatura(escreverAssinatura(a))).toEqual(a);
+    for (const a of [nova, paga, { ...paga, encerrada: true }, noCartao(paga, 3, "ativo"), noCartao(nova), { ...noCartao(paga, 12, "recusado"), encerrada: true }]) expect(lerAssinatura(escreverAssinatura(a))).toEqual(a);
     expect(lerAssinatura("sub_123")).toBeNull();
     expect(lerAssinatura(null)).toBeNull();
   });
@@ -200,29 +226,211 @@ describe("lerSituacao", () => {
   });
 });
 
-describe("criarPreferencia", () => {
-  const pedir = (m: ReturnType<typeof montar>, forma: "pix" | "cartao") =>
-    m.ad.criarPreferencia({ orgId: ORG, referencia: ref(nova, 0), titulo: "Plano", valorCents: 52_500, forma, urlDeVolta: "https://crm.example.com/cobranca/pagar/x?voltou=1" });
-  const corpo = (m: ReturnType<typeof montar>) => JSON.parse(String(m.pedidos.at(-1)!.init.body));
+describe("o cartão cobrado sozinho", () => {
+  const cobrada = (em: string, status = "approved") => ({ em, status });
 
-  it("⭐ cartão: 1x, R$ 525,00, e nenhuma outra forma", async () => {
-    const m = montar();
-    expect(await pedir(m, "cartao")).toMatch(/^https:\/\/www\.mercadopago\.com\.br\//);
-    const c = corpo(m);
-    expect(c.items).toEqual([expect.objectContaining({ unit_price: 525, quantity: 1, currency_id: "BRL" })]);
-    expect(c.payment_methods).toEqual({ excluded_payment_types: [{ id: "bank_transfer" }, { id: "debit_card" }, { id: "ticket" }], installments: 1 });
-    expect(c.external_reference).toBe(ref(nova, 0));
+  it("⭐ cadastrou o cartão e ele cobrou: um período pago, sem link, e reler não avança de novo", async () => {
+    const cartao = { status: "authorized", date_created: "2027-01-15T14:00:00Z", cobrancas: [cobrada("2027-01-15T14:30:00Z")] };
+    const { ler } = montar({ cartao });
+    const s = await ler(noCartao(nova));
+    expect(traduzirSituacao(s, null, new Date("2027-01-15T15:00:00Z"))).toBe("ativa");
+    const depois = lerAssinatura(s.assinaturaRef)!;
+    expect(depois).toMatchObject({ pagos: 1, ate: "20270215", cartao: { estado: "ativo", contadas: 1 } });
+    expect(s.linkDePagamento).toBeNull();
+    expect((await ler(depois)).assinaturaRef).toBe(s.assinaturaRef);
   });
 
-  it("⭐ Pix: exclui os cartões e o boleto", async () => {
+  it("⭐ cada mês cobrado paga um mês, inclusive os que passaram sem leitura, e além de uma página", async () => {
+    const mes = (n: number) => new Date(Date.UTC(2025, n, 10, 12)).toISOString();
+    const cobrancas = Array.from({ length: 20 }, (_, n) => cobrada(mes(n)));
+    const { ler } = montar({ agora: "2026-08-12T12:00:00Z", cartao: { status: "authorized", date_created: "2025-01-10T11:00:00Z", cobrancas } });
+    expect(lerAssinatura((await ler(noCartao(nova))).assinaturaRef)).toMatchObject({ pagos: 20, ate: "20260910", cartao: { contadas: 20 } });
+  });
+
+  it("⭐ no dia do vencimento, com a cobrança a caminho, a empresa não fica em atraso; dois dias depois, fica, com o link", async () => {
+    const cartao = { status: "authorized", date_created: "2027-01-10T12:00:00Z", cobrancas: [cobrada("2027-01-10T12:00:00Z")] };
+    const a = noCartao(paga, 1, "ativo");
+    const cedo = await montar({ agora: "2027-02-11T15:00:00Z", cartao }).ler(a);
+    expect(cedo).toMatchObject({ emAtraso: false, linkDePagamento: null });
+    const tarde = await montar({ agora: "2027-02-14T15:00:00Z", cartao }).ler(a);
+    expect(tarde).toMatchObject({ emAtraso: true, linkDePagamento: expect.stringContaining("/cobranca/pagar/") });
+    expect(lerAssinatura(tarde.assinaturaRef)!.cartao!.estado).toBe("recusado");
+  });
+
+  it("⭐ recusado: em atraso na hora, com o link; a nova tentativa aprovada põe em dia", async () => {
+    const cartao = { status: "authorized", date_created: "2027-01-10T12:00:00Z", cobrancas: [cobrada("2027-01-10T12:00:00Z"), cobrada("2027-02-10T12:00:00Z", "rejected")] };
+    const { ler } = montar({ agora: "2027-02-11T15:00:00Z", cartao });
+    const s = await ler(noCartao(paga, 1, "ativo"));
+    expect(s).toMatchObject({ emAtraso: true, linkDePagamento: expect.any(String) });
+    cartao.cobrancas[1] = cobrada("2027-02-10T12:00:00Z");
+    const depois = await ler(lerAssinatura(s.assinaturaRef));
+    expect(depois).toMatchObject({ emAtraso: false, linkDePagamento: null });
+    expect(lerAssinatura(depois.assinaturaRef)).toMatchObject({ pagos: 2, ate: "20270310" });
+  });
+
+  it("⭐ quem já devia e só cadastrou o cartão continua devendo até a cobrança passar", async () => {
+    const { ler } = montar({ agora: "2027-02-15T15:00:00Z", cartao: { status: "authorized", date_created: "2027-02-15T14:00:00Z" } });
+    expect((await ler(noCartao(paga))).emAtraso).toBe(true);
+    const semPagar = await montar({ cartao: { status: "authorized", date_created: "2027-01-15T14:00:00Z" } }).ler(noCartao(nova));
+    expect(traduzirSituacao(semPagar, null, new Date("2027-01-15T15:00:00Z"))).toBe("em_atraso");
+  });
+
+  it("⭐ teste grátis com cartão: segue em teste até a cobrança, e a cobrança começa o período no fim dele", async () => {
+    const cartao = { status: "authorized", date_created: "2027-01-05T12:00:00Z", cobrancas: [] as Array<{ em: string; status: string }> };
+    const emTeste = noCartao({ ...nova, ate: "20270115" });
+    const fimDoTeste = new Date("2027-01-15T12:00:00Z");
+    const s = await montar({ agora: "2027-01-16T15:00:00Z", cartao }).ler(emTeste);
+    expect(traduzirSituacao(s, fimDoTeste, new Date("2027-01-16T15:00:00Z"))).toBe("trial");
+    cartao.cobrancas.push(cobrada("2027-01-15T06:00:00Z"));
+    expect(lerAssinatura((await montar({ agora: "2027-01-16T15:00:00Z", cartao }).ler(emTeste)).assinaturaRef)).toMatchObject({ pagos: 1, desde: "20270115", ate: "20270215" });
+  });
+
+  it("⭐ cadastro aberto, pausado ou encerrado: vale o link, como sem cartão", async () => {
+    for (const status of ["pending", "paused", "cancelled"]) {
+      const s = await montar({ agora: "2027-02-05T15:00:00Z", cartao: { status } }).ler(noCartao(paga));
+      expect(s.linkDePagamento).toContain("/cobranca/pagar/");
+    }
+  });
+
+  it("⭐ estorno no cartão devolve o período", async () => {
+    const cartao = { status: "cancelled", cobrancas: [cobrada("2027-01-10T12:00:00Z", "refunded")] };
+    const s = await montar({ cartao }).ler(noCartao(paga, 1, "ativo"));
+    expect(lerAssinatura(s.assinaturaRef)).toMatchObject({ pagos: 0, cartao: { contadas: 0 } });
+  });
+
+  it("⭐ cartão que o provedor não acha LANÇA: nunca vira 'não pagou'", async () => {
+    await expect(montar().ler(noCartao(paga, 1, "ativo"))).rejects.toMatchObject({ status: 404 });
+  });
+
+  const cadastrar = (m: ReturnType<typeof montar>, assinatura: AssinaturaDoMercadoPago) =>
+    m.ad.criarCobrancaNoCartao({ orgId: ORG, assinatura, titulo: "Marca — Pro", valorCents: 52_500, email: "quem@example.com", cartao: "c".repeat(32), urlDeVolta: "https://crm.example.com/v" });
+
+  it("⭐ o cadastro: já autorizado com o código do cartão, valor com a taxa, começando quando acaba o que já está pago", async () => {
     const m = montar();
-    await pedir(m, "pix");
-    expect(corpo(m).payment_methods.excluded_payment_types).toEqual([{ id: "credit_card" }, { id: "debit_card" }, { id: "ticket" }]);
+    expect(await cadastrar(m, paga)).toBe("2c93808400000001");
+    const corpo = JSON.parse(String(m.pedidos.at(-1)!.init.body)) as Record<string, unknown>;
+    expect(corpo).toMatchObject({
+      status: "authorized", card_token_id: "c".repeat(32), payer_email: "quem@example.com", back_url: "https://crm.example.com/v",
+      auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: 525, currency_id: "BRL", start_date: "2027-02-10T03:04:59.000Z" },
+    });
+    await cadastrar(m, { ...nova, intervalo: "ano" });
+    const anual = JSON.parse(String(m.pedidos.at(-1)!.init.body)) as { auto_recurring: Record<string, unknown> };
+    expect(anual.auto_recurring).toMatchObject({ frequency: 12 });
+    expect(anual.auto_recurring).not.toHaveProperty("start_date");
+  });
+
+  it("⭐ cadastro que cai no meio não é repetido: cada repetição criaria OUTRA cobrança mensal", async () => {
+    const m = montar({ rotas: { "/preapproval": [500, {}] } });
+    await expect(cadastrar(m, nova)).rejects.toMatchObject({ transitorio: true });
+    expect(m.pedidos).toHaveLength(1);
+  });
+
+  const reservada = { ...nova, cartao: reservaDeCartao(new Date("2027-01-15T14:59:00Z")) };
+  const nossa = `crm-${ORG.replaceAll("-", "")}-mabc1234-cartao`;
+
+  it("⭐ a reserva cabe na referência, tranca por dois minutos e depois solta", () => {
+    expect(lerAssinatura(escreverAssinatura(reservada))).toEqual(reservada);
+    expect(cadastroEmAndamento(reservada, new Date("2027-01-15T15:00:00Z"))).toBe(true);
+    expect(cadastroEmAndamento(reservada, new Date("2027-01-15T15:01:01Z"))).toBe(false);
+    expect(cadastroEmAndamento(noCartao(nova), new Date("2027-01-15T15:00:00Z"))).toBe(false);
+  });
+
+  it("⭐ a resposta do cadastro se perdeu: a leitura acha a cobrança no provedor, mesmo na segunda página", async () => {
+    const outras = Array.from({ length: 60 }, (_, i) => ({ id: `outra${String(i).padStart(6, "0")}`, external_reference: i % 2 ? null : "crm-outra-cartao" }));
+    const m = montar({ achadas: [...outras, { id: CARTAO, external_reference: nossa }], cartao: { status: "authorized", date_created: "2027-01-15T14:59:00Z", cobrancas: [{ em: "2027-01-15T14:59:30Z", status: "approved" }] } });
+    expect(lerAssinatura((await m.ler(reservada)).assinaturaRef)).toMatchObject({ pagos: 1, cartao: { id: CARTAO, estado: "ativo", contadas: 1 } });
+    expect(m.pedidos.filter((x) => x.url.pathname === "/preapproval/search").every((x) => x.url.searchParams.get("status") === "authorized")).toBe(true);
+  });
+
+  it("⭐ a reserva que não virou cobrança: nada muda, e cancelar não encerra a de outra pessoa", async () => {
+    const m = montar({ achadas: [{ id: CARTAO, external_reference: "crm-x-outra123-cartao" }], cartao: { status: "authorized" } });
+    expect((await m.ler(reservada)).assinaturaRef).toBe(escreverAssinatura(reservada));
+    await m.ad.cancelarNoFim(escreverAssinatura(reservada));
+    expect(puts(m.pedidos)).toEqual([]);
+  });
+
+  it("⭐ cancelar com a resposta perdida encerra a cobrança que ficou viva", async () => {
+    const m = montar({ achadas: [{ id: CARTAO, external_reference: nossa }], cartao: { status: "authorized" } });
+    await m.ad.cancelarNoFim(escreverAssinatura(reservada));
+    expect(puts(m.pedidos)).toEqual([{ status: "cancelled" }]);
+  });
+
+  it("⭐ trocar o cartão mexe na cobrança que já existe, com o preço de agora", async () => {
+    const m = montar({ cartao: { status: "authorized" } });
+    await m.ad.trocarCartao({ id: CARTAO, cartao: "d".repeat(32), valorCents: 52_500 });
+    expect(puts(m.pedidos)).toEqual([{ card_token_id: "d".repeat(32), auto_recurring: { transaction_amount: 525, currency_id: "BRL" } }]);
+  });
+
+  it("⭐ cancelar a assinatura encerra o cartão; já encerrado, não repete; sem cartão, nem chama", async () => {
+    const { ad, pedidos } = montar({ cartao: { status: "authorized" } });
+    await ad.cancelarNoFim(escreverAssinatura(noCartao(paga, 1, "ativo")));
+    await ad.cancelarNoFim(escreverAssinatura(noCartao(paga, 1, "ativo")));
+    expect(puts(pedidos)).toEqual([{ status: "cancelled" }]);
+    const semCartao = montar();
+    await semCartao.ad.cancelarNoFim(escreverAssinatura(paga));
+    expect(semCartao.pedidos).toHaveLength(0);
+  });
+
+  it("⭐ provedor que não encerra LANÇA: ninguém recebe 'cancelado' com o cartão ainda cobrando", async () => {
+    const { ad } = montar({ cartao: { status: "authorized" }, recusaPut: true });
+    await expect(ad.cancelarNoFim(escreverAssinatura(noCartao(paga, 1, "ativo")))).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("⭐ trocar de plano muda o valor do cartão, com a taxa; cadastro aberto no preço velho morre", async () => {
+    const plano = { id: "p", nome: "Outro", precoCents: 20_000, moeda: "BRL" as const, intervalo: "mes" as const };
+    const ativo = montar({ cartao: { status: "authorized" } });
+    await ativo.ad.trocarPlano({ assinaturaRef: escreverAssinatura(noCartao(paga, 1, "ativo")), plano });
+    expect(puts(ativo.pedidos)).toEqual([{ auto_recurring: { transaction_amount: 210, currency_id: "BRL" } }]);
+    const aberto = montar({ cartao: { status: "pending" } });
+    await aberto.ad.trocarPlano({ assinaturaRef: escreverAssinatura(noCartao(paga)), plano });
+    expect(puts(aberto.pedidos)).toEqual([{ status: "cancelled" }]);
+  });
+
+  it("⭐ chave de outra conta: o cartão automático não existe nela", async () => {
+    const quem = escreverAssinatura(noCartao(paga, 1, "ativo"));
+    expect(await montar({ cartao: { status: "authorized" } }).ad.clienteExiste(quem)).toBe(true);
+    expect(await montar().ad.clienteExiste(quem)).toBe(false);
+  });
+});
+
+describe("Pix e cartão avulso", () => {
+  const avulsa = { orgId: ORG, referencia: ref(nova, 0), titulo: "Plano", valorCents: 50_000, email: "quem@example.com", documento: "52998224725" };
+  const corpo = (m: ReturnType<typeof montar>) => JSON.parse(String(m.pedidos.at(-1)!.init.body));
+  const chave = (m: ReturnType<typeof montar>) => new Headers(m.pedidos.at(-1)!.init.headers).get("x-idempotency-key");
+
+  it("⭐ Pix: R$ 500,00 na referência da cobrança, com quem paga, e devolve o QR Code", async () => {
+    const m = montar();
+    expect(await m.ad.criarPix(avulsa)).toEqual({ copiaECola: COPIA_E_COLA, imagem: expect.stringMatching(/^iVBOR/), expiraEm: new Date("2027-01-15T16:30:00Z") });
+    expect(corpo(m)).toMatchObject({
+      payment_method_id: "pix", transaction_amount: 500, external_reference: ref(nova, 0), date_of_expiration: "2027-01-15T16:30:00.000+00:00",
+      payer: { email: "quem@example.com", identification: { type: "CPF", number: "52998224725" } },
+    });
+  });
+
+  it("⭐ o mesmo Pix pedido de novo é o MESMO: mesma chave na mesma meia hora, outra se mudar o valor", async () => {
+    const chaveDe = async (agora: string, p = avulsa) => {
+      const m = montar({ agora });
+      await m.ad.criarPix(p);
+      return chave(m);
+    };
+    const primeira = await chaveDe("2027-01-15T15:00:00Z");
+    expect(await chaveDe("2027-01-15T15:29:59Z")).toBe(primeira);
+    expect(await chaveDe("2027-01-15T15:30:00Z")).not.toBe(primeira);
+    expect(await chaveDe("2027-01-15T15:00:00Z", { ...avulsa, valorCents: 60_000 })).not.toBe(primeira);
+  });
+
+  it("⭐ cartão avulso: em 1x, com resposta na hora; recusado devolve false", async () => {
+    const m = montar();
+    const pedir = (x: ReturnType<typeof montar>) => x.ad.cobrarNoCartao({ ...avulsa, valorCents: 52_500, documento: "11222333000181", cartao: "c".repeat(32), metodo: "visa" });
+    expect(await pedir(m)).toBe(true);
+    expect(corpo(m)).toMatchObject({ token: "c".repeat(32), payment_method_id: "visa", installments: 1, binary_mode: true, transaction_amount: 525, payer: { identification: { type: "CNPJ" } } });
+    expect(chave(m)).toMatch(/^[0-9a-f]{64}$/);
+    expect(await pedir(montar({ rotas: { "/v1/payments": [201, { status: "rejected" }] } }))).toBe(false);
   });
 
   it("⭐ o aviso leva o carimbo da empresa, nunca o segredo nem o Access Token, e cabe em 248", async () => {
     const m = montar();
-    await pedir(m, "pix");
+    await m.ad.criarPix(avulsa);
     const url: string = corpo(m).notification_url;
     expect(url.length).toBeLessThanOrEqual(248);
     expect(url).not.toContain(SEGREDO);
@@ -230,17 +438,18 @@ describe("criarPreferencia", () => {
     expect(verificarWebhookMercadoPago("{}", new Headers(), SEGREDO, new Date(), new URL(`${url}&data.id=99&type=payment`))).toMatchObject({ clienteRef: `org:${ORG}`, tipo: "payment" });
   });
 
-  it("conta sem Pix: forma indisponível, sem criar checkout", async () => {
-    const m = montar({ rotas: { "/v1/payment_methods": [200, [{ id: "visa", payment_type_id: "credit_card" }]] } });
-    await expect(pedir(m, "pix")).rejects.toMatchObject({ codigo: "forma_indisponivel" });
-    expect(m.pedidos.some((p) => p.url.pathname === "/checkout/preferences")).toBe(false);
+  it("⭐ caiu no meio: repete com a MESMA chave, e o provedor não cobra duas vezes", async () => {
+    const m = montar({ rotas: { "/v1/payments": [500, {}] } });
+    await expect(m.ad.criarPix(avulsa)).rejects.toMatchObject({ transitorio: true });
+    expect(m.pedidos).toHaveLength(3);
+    expect(new Set(m.pedidos.map((x) => new Headers(x.init.headers).get("x-idempotency-key"))).size).toBe(1);
   });
 
-  it("link que não é https não sai daqui; POST não repete em 500 (cobraria duas vezes)", async () => {
-    await expect(pedir(montar({ rotas: { "/checkout/preferences": [200, { id: "p", init_point: "javascript:alert(1)" }] } }), "pix")).rejects.toMatchObject({ codigo: "resposta_invalida" });
-    const m = montar({ rotas: { "/checkout/preferences": [500, {}] } });
-    await expect(pedir(m, "pix")).rejects.toMatchObject({ transitorio: true });
-    expect(m.pedidos.filter((p) => p.url.pathname === "/checkout/preferences")).toHaveLength(1);
+  it("conta sem chave Pix: forma indisponível; QR Code estranho não chega à página", async () => {
+    const semChave = montar({ rotas: { "/v1/payments": [400, { message: "Collector user without key enabled for QR render", error: "bad_request", cause: [{ code: 13253 }] }] } });
+    await expect(semChave.ad.criarPix(avulsa)).rejects.toMatchObject({ codigo: "forma_indisponivel" });
+    const torto = montar({ rotas: { "/v1/payments": [201, { point_of_interaction: { transaction_data: { qr_code: COPIA_E_COLA, qr_code_base64: "\"><script>" } } }] } });
+    await expect(torto.ad.criarPix(avulsa)).rejects.toMatchObject({ codigo: "resposta_invalida" });
   });
 });
 
@@ -269,7 +478,7 @@ describe("a credencial", () => {
   });
 
   it("base que não é loopback é recusada; com o dublê, produção também", async () => {
-    const dep = { lerChave: async () => `producao:${TOKEN}`, marca: "t", urlPublica: null, lerSegredo: async () => null, tolerancia: async () => 7 };
+    const dep = { lerChave: async () => `producao:${TOKEN}`, marca: "t", urlPublica: null, lerSegredo: async () => null, tolerancia: async () => 7, percentual: async () => 5 };
     expect(() => criarAdaptadorMercadoPago({ ...dep, baseUrl: "https://evil.example.com" })).toThrow();
     expect(await criarAdaptadorMercadoPago({ ...dep, baseUrl: "http://127.0.0.1:9" }).testarChave()).toMatchObject({ motivo: "modo_divergente" });
   });

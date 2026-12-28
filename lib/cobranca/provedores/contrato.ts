@@ -177,7 +177,7 @@ export interface AdaptadorDeCobranca {
    * Os dois campos convivem: o `organizacao` é o recorte da leitura no Asaas, o
    * `assinaturaRef` é o atalho do Efi. Nenhum deles afrouxa o outro.
    *
-   * O Mercado Pago não tem assinatura no provedor: a `assinaturaRef` É a assinatura
+   * No Mercado Pago a assinatura é nossa (o cartão automático é só um meio de pagá-la): a `assinaturaRef` É a assinatura
    * (a leitura a devolve avançada), e `cancelaNoFim` é a marca da linha, a única
    * memória do cancelamento pedido. Os outros sabem isso do provedor e a ignoram.
    */

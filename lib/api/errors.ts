@@ -244,6 +244,8 @@ export const ApiErrorCodes = {
   // "confira os dados" no outro.
   provedor_indisponivel: "provedor_indisponivel",
   provedor_recusou: "provedor_recusou",
+  /** O cartão digitado na página de pagamento não passou (422): a pessoa tenta outro. */
+  cartao_recusado: "cartao_recusado",
   // A instalação ainda não conectou provedor (a empresa lê "o administrador ainda não conectou a cobrança").
   provedor_nao_conectado: "provedor_nao_conectado",
   // Trocar de provedor, ou pôr chave de teste no lugar da de produção, com empresas pagando de verdade.

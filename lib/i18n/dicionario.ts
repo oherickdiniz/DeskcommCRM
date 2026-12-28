@@ -20134,41 +20134,71 @@ export const DICIONARIO: Traducoes = {
   "Troque a chave, o ambiente ou o fluxo de retorno.": { es: "Cambia la clave, el entorno o el flujo de retorno." },
   "Chave de API do Asaas": { es: "Clave de API de Asaas" },
   // ── Mercado Pago (Pix e cartão em 1x com acréscimo) ──
+  "CPF ou CNPJ inválido. Confira os números.": { es: "CPF o CNPJ inválido. Revisa los números." },
+  "Cartão trocado. As próximas cobranças saem no cartão novo.": { es: "Tarjeta cambiada. Los próximos cobros salen en la tarjeta nueva." },
+  "Cartão aceito. A confirmação aparece aqui em alguns minutos; não é preciso enviar de novo.": { es: "Tarjeta aceptada. La confirmación aparece aquí en unos minutos; no hace falta enviar de nuevo." },
+  "Este QR Code venceu. Se você ainda não pagou, gere outro.": { es: "Este código QR venció. Si aún no pagaste, genera otro." },
+  "Código copiado. Cole no aplicativo do seu banco.": { es: "Código copiado. Pégalo en la aplicación de tu banco." },
+  "O Mercado Pago pede estes dados para gerar o Pix. Eles não ficam guardados neste sistema.": { es: "Mercado Pago pide estos datos para generar el Pix. No se guardan en este sistema." },
+  "Gerar QR Code": { es: "Generar código QR" },
+  "Abra o aplicativo do seu banco, escolha pagar com Pix e aponte para o QR Code, ou copie o código.": { es: "Abre la aplicación de tu banco, elige pagar con Pix y apunta al código QR, o copia el código." },
+  "QR Code do Pix": { es: "Código QR de Pix" },
+  "Copiar código Pix": { es: "Copiar código Pix" },
+  "Aguardando o pagamento. Esta página avisa sozinha quando ele entrar.": { es: "Esperando el pago. Esta página avisa sola cuando entre." },
+  "Pagar {valor}": { es: "Pagar {valor}" },
+  "Cadastrar cartão": { es: "Registrar tarjeta" },
+  "{valor}, em uma vez só.": { es: "{valor}, en un solo pago." },
+  "A próxima cobrança sai em {data}.": { es: "El próximo cobro sale el {data}." },
+  "Número do cartão": { es: "Número de la tarjeta" },
+  "Validade": { es: "Vencimiento" },
+  "Código de segurança": { es: "Código de seguridad" },
+  "Não foi possível abrir os campos do cartão. Confira sua conexão e recarregue a página, ou pague com Pix.": { es: "No se pudieron abrir los campos de la tarjeta. Revisa tu conexión y recarga la página, o paga con Pix." },
+  "Confira o número, a validade e o código de segurança do cartão.": { es: "Revisa el número, el vencimiento y el código de seguridad de la tarjeta." },
+  "Este cartão não é de crédito. Use outro cartão ou pague com Pix.": { es: "Esta tarjeta no es de crédito. Usa otra tarjeta o paga con Pix." },
+  "Não foi possível conferir o cartão agora. Tente de novo.": { es: "No se pudo verificar la tarjeta ahora. Inténtalo de nuevo." },
+  "Nome impresso no cartão": { es: "Nombre impreso en la tarjeta" },
+  "Os dados do cartão vão direto para o Mercado Pago e não passam por este sistema. Não é preciso ter conta lá.": { es: "Los datos de la tarjeta van directo a Mercado Pago y no pasan por este sistema. No hace falta tener cuenta allí." },
+  "E-mail de quem paga": { es: "Correo de quien paga" },
+  "Com ela, seu cliente digita o cartão na sua própria página de pagamento, sem precisar de conta no Mercado Pago.": { es: "Con ella, tu cliente escribe la tarjeta en tu propia página de pago, sin necesitar cuenta en Mercado Pago." },
+  "O cartão não foi aprovado. Confira os dados, tente outro cartão ou pague com Pix.": { es: "La tarjeta no fue aprobada. Revisa los datos, prueba otra tarjeta o paga con Pix." },
+  "Muitas tentativas com cartão. Tente de novo mais tarde ou pague com Pix.": { es: "Demasiados intentos con tarjeta. Inténtalo más tarde o paga con Pix." },
+  "Um cartão está sendo cadastrado agora. Aguarde dois minutos e recarregue a página.": { es: "Se está registrando una tarjeta ahora. Espera dos minutos y recarga la página." },
+  "O Mercado Pago não confirmou o cadastro do cartão. Aguarde dois minutos e recarregue a página antes de tentar de novo.": { es: "Mercado Pago no confirmó el registro de la tarjeta. Espera dos minutos y recarga la página antes de intentarlo de nuevo." },
   "{n} cliente(s) pagaram o mesmo período duas vezes. Devolva um dos pagamentos no painel do Mercado Pago.": {
     es: "{n} cliente(s) pagaron el mismo período dos veces. Devuelve uno de los pagos en el panel de Mercado Pago.",
   },
   "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@example.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança e pague com um cartão de teste do Mercado Pago. Em modo de teste ele não manda aviso: depois de pagar, clique em Já paguei.": {
     es: "Crea una empresa de prueba con otro correo tuyo (ej.: tu+prueba@example.com), abre la invitación en una ventana de incógnito, haz clic en Suscribirse en Plan y facturación y paga con una tarjeta de prueba de Mercado Pago. En modo de prueba no envía avisos: después de pagar, haz clic en Ya pagué.",
   },
-  "Quando a compra de teste der certo, escolha Produção em Conexão e cole o Access Token de produção. Até lá, clientes reais NÃO conseguem pagar.": {
-    es: "Cuando la compra de prueba funcione, elige Producción en Conexión y pega el Access Token de producción. Hasta entonces, los clientes reales NO pueden pagar.",
+  "Quando a compra de teste der certo, escolha Produção em Conexão e cole as duas chaves de produção. Até lá, clientes reais NÃO conseguem pagar.": {
+    es: "Cuando la compra de prueba funcione, elige Producción en Conexión y pega las dos claves de producción. Hasta entonces, los clientes reales NO pueden pagar.",
   },
-  "Seu pagamento está pronto. Escolha Pix ou cartão de crédito em 1x.": {
-    es: "Tu pago está listo. Elige Pix o tarjeta de crédito en 1 cuota.",
+  "Seu pagamento está pronto. Escolha Pix, ou cartão de crédito cobrado sozinho.": {
+    es: "Tu pago está listo. Elige Pix, o tarjeta de crédito con cobro automático.",
   },
   "Ir para o pagamento": { es: "Ir al pago" },
-  "O pagamento abre numa nova aba. A cobrança não é automática: a cada período, pague por este link. Depois de pagar, volte aqui e clique em Já paguei.": {
-    es: "El pago se abre en una pestaña nueva. El cobro no es automático: en cada período, paga por este enlace. Después de pagar, vuelve aquí y haz clic en Ya pagué.",
+  "O pagamento abre numa nova aba. No Pix, você paga cada período por este link; no cartão, a cobrança sai sozinha. Depois de pagar, volte aqui e clique em Já paguei.": {
+    es: "El pago se abre en una pestaña nueva. Con Pix, pagas cada período por este enlace; con tarjeta, el cobro es automático. Después de pagar, vuelve aquí y haz clic en Ya pagué.",
   },
-  "Pagamento processado pelo Mercado Pago: Pix ou cartão de crédito em 1x. A cobrança não é automática: a cada período você recebe um link para pagar.": {
-    es: "Pago procesado por Mercado Pago: Pix o tarjeta de crédito en 1 cuota. El cobro no es automático: en cada período recibes un enlace para pagar.",
+  "Pagamento processado pelo Mercado Pago. No Pix, a cada período você recebe um link para pagar; no cartão de crédito, a cobrança sai sozinha.": {
+    es: "Pago procesado por Mercado Pago. Con Pix, en cada período recibes un enlace para pagar; con tarjeta de crédito, el cobro es automático.",
   },
   "O Mercado Pago só avisa pagamentos num endereço https público (ex.: https://crm.example.com). Configure o domínio do sistema com HTTPS e volte aqui.": {
     es: "Mercado Pago solo avisa los pagos en una dirección https pública (ej.: https://crm.example.com). Configura el dominio del sistema con HTTPS y vuelve aquí.",
   },
-  "o cliente escolhe Pix ou cartão de crédito em 1x, e você decide quanto o cartão custa a mais. Não é débito automático: a cada mês ele recebe um link e paga.": {
-    es: "el cliente elige Pix o tarjeta de crédito en 1 cuota, y tú decides cuánto más cuesta la tarjeta. No es débito automático: cada mes recibe un enlace y paga.",
+  "o cliente escolhe: Pix, pago todo mês por um link, ou cartão de crédito, cobrado sozinho todo mês. Você decide quanto o cartão custa a mais.": {
+    es: "el cliente elige: Pix, pagado cada mes por un enlace, o tarjeta de crédito, con cobro automático cada mes. Tú decides cuánto más cuesta la tarjeta.",
   },
   "Teste (nenhum pagamento é real)": { es: "Prueba (ningún pago es real)" },
   "Produção (pagamentos reais)": { es: "Producción (pagos reales)" },
-  "No Mercado Pago: Suas integrações › sua aplicação (produto Checkout Pro) › Credenciais de teste ou de produção. Copie o Access Token, não a Public Key. Para receber Pix, a conta precisa ter uma chave Pix cadastrada.": {
-    es: "En Mercado Pago: Tus integraciones › tu aplicación (producto Checkout Pro) › Credenciales de prueba o de producción. Copia el Access Token, no la Public Key. Para recibir Pix, la cuenta debe tener una clave Pix registrada.",
+  "No Mercado Pago: Suas integrações › sua aplicação (produto Checkout Transparente) › Credenciais de teste ou de produção. Copie as duas chaves do mesmo lugar. Para receber Pix, a conta precisa ter uma chave Pix cadastrada.": {
+    es: "En Mercado Pago: Tus integraciones › tu aplicación (producto Checkout Transparente) › Credenciales de prueba o de producción. Copia las dos claves del mismo lugar. Para recibir Pix, la cuenta debe tener una clave Pix registrada.",
   },
   "Taxa salva.": { es: "Recargo guardado." },
   "Pix e cartão de crédito": { es: "Pix y tarjeta de crédito" },
   "Acréscimo no cartão (%)": { es: "Recargo en la tarjeta (%)" },
-  "De 0 a {n}%. O preço do plano é o do Pix; no cartão, em 1x, entra este acréscimo. Vale para os próximos pagamentos.": {
-    es: "De 0 a {n}%. El precio del plan es el de Pix; en la tarjeta, en 1 cuota, se suma este recargo. Vale para los próximos pagos.",
+  "De 0 a {n}%. O preço do plano é o do Pix; no cartão entra este acréscimo. Quem já tem o cartão cadastrado continua no valor que aceitou, até trocar de cartão ou de plano.": {
+    es: "De 0 a {n}%. El precio del plan es el de Pix; en la tarjeta se suma este recargo. Quien ya registró su tarjeta sigue con el valor que aceptó, hasta cambiar de tarjeta o de plan.",
   },
   "Exemplo: {pix} no Pix, {cartao} no cartão.": {
     es: "Ejemplo: {pix} con Pix, {cartao} con tarjeta.",
@@ -20186,12 +20216,25 @@ export const DICIONARIO: Traducoes = {
   "Ainda não identificamos o pagamento. Se você acabou de pagar, confira de novo em instantes.": {
     es: "Aún no identificamos el pago. Si acabas de pagar, comprueba de nuevo en unos instantes.",
   },
+  "Cartão cadastrado: a próxima cobrança sai sozinha em {data}.": { es: "Tarjeta registrada: el próximo cobro sale solo el {data}." },
+  "Cartão cadastrado: a cobrança está sendo processada.": { es: "Tarjeta registrada: el cobro se está procesando." },
+  "A cobrança no cartão ainda não foi aprovada. Cadastre outro cartão ou pague com Pix.": { es: "El cobro en la tarjeta aún no fue aprobado. Registra otra tarjeta o paga con Pix." },
+  "Pronto! Seu cartão está cadastrado e a cobrança sai sozinha.": { es: "¡Listo! Tu tarjeta está registrada y el cobro es automático." },
+  "Cobrança automática encerrada. O cartão não será mais cobrado.": { es: "Cobro automático terminado. No se cobrará más a la tarjeta." },
+  "Trocar o cartão": { es: "Cambiar la tarjeta" },
+  "Cartão de crédito, cobrado sozinho": { es: "Tarjeta de crédito, cobro automático" },
+  "/ano": { es: "/año" },
+  "{valor} por ano, cobrados sozinhos no cartão.": { es: "{valor} por año, cobrados automáticamente en la tarjeta." },
+  "{valor} por mês, cobrados sozinhos no cartão.": { es: "{valor} por mes, cobrados automáticamente en la tarjeta." },
+  "A primeira cobrança sai em {data}.": { es: "El primer cobro sale el {data}." },
+  "A primeira cobrança sai logo depois do cadastro.": { es: "El primer cobro sale justo después del registro." },
+  "Você pode parar quando quiser, nesta página.": { es: "Puedes detenerlo cuando quieras, en esta página." },
+  "Parar a cobrança automática": { es: "Detener el cobro automático" },
+  "O cartão deixa de ser cobrado, e as próximas mensalidades passam a ser pagas por aqui. A assinatura continua.": { es: "La tarjeta deja de cobrarse y las próximas mensualidades se pagan por aquí. La suscripción continúa." },
+  "Parar de cobrar o cartão": { es: "Dejar de cobrar la tarjeta" },
+  "Sua assinatura mudou agora há pouco. Recarregue a página e tente de novo.": { es: "Tu suscripción cambió hace un momento. Recarga la página e inténtalo de nuevo." },
   "Pagar com Pix": { es: "Pagar con Pix" },
   "Cartão de crédito em 1x": { es: "Tarjeta de crédito en 1 cuota" },
-  "No cartão há um acréscimo de {n}%.": { es: "Con tarjeta hay un recargo del {n}%." },
-  "O pagamento é feito na página do Mercado Pago.": {
-    es: "El pago se hace en la página de Mercado Pago.",
-  },
   "Ir para o sistema": { es: "Ir al sistema" },
   "Esta forma de pagamento não está disponível agora. Use a outra.": {
     es: "Esta forma de pago no está disponible ahora. Usa la otra.",
