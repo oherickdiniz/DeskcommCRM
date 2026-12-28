@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
 import { agentRunsKey } from "@/hooks/ai/useAgentRuns";
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { useTelefoneExemplo } from "@/hooks/contacts/useTelefoneExemplo";
 import type { AgentRow } from "@/hooks/ai/useAgent";
@@ -218,6 +219,13 @@ function Verificacoes({ g }: { g: NonNullable<TestResponse["data"]["guardrails"]
 export function TestPanel({ agent, draft, published, readOnly, channelSessions }: Props) {
   const t = useT();
   const telefoneExemplo = useTelefoneExemplo();
+  // `cost_cents` é centavo de DÓLAR. 6 casas, como em Execuções: com 2, um teste viraria "US$ 0,00".
+  const usd = new Intl.NumberFormat(useTagDeIdioma(), {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  });
   const target = draft ?? published;
   const qc = useQueryClient();
 
@@ -475,7 +483,9 @@ export function TestPanel({ agent, draft, published, readOnly, channelSessions }
                 {result.tokens_in?.toLocaleString()??"—"} /{" "}
                 {result.tokens_out?.toLocaleString()??"—"}
               </Cell>
-              <Cell label={t("Custo (cents)")}>{result.cost_cents ?? "—"}</Cell>
+              <Cell label={t("Custo")}>
+                {result.cost_cents == null ? "—" : usd.format(result.cost_cents / 100)}
+              </Cell>
             </div>
 
             {result.candidates ? (
