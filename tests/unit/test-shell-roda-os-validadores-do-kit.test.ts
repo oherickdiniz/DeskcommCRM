@@ -67,6 +67,59 @@ describe("test:shell", () => {
     expect(output).toContain(`CONFERENCIA_KIT_RELEASE=${release}\n`);
   });
 
+  // Fork que publica a primeira release: a "última" é dele, a v1.63.0 só existe no pai.
+  it.each([
+    ["com pai, busca lá a tag que falta", "example/upstream", true],
+    ["sem pai, reprova em vez de seguir sem a tag", "", false],
+  ])("fork com release própria e sem a v1.63.0: %s", (_caso, pai, passa) => {
+    const rodar = () =>
+      execFileSync(
+        "bash",
+        [
+          "-c",
+          `
+          exec 3>&1
+          gh() {
+            case "$*" in
+              "repo view"*) echo "$PAI" ;;
+              "release view"*) echo v1.90.0 ;;
+              *) return 1 ;;
+            esac
+          }
+          git() {
+            shift 2 # -C <root>
+            case "$1 $2" in
+              "rev-parse -q") return 1 ;;
+              "rev-parse --is-shallow-repository") echo true ;;
+              "fetch -q")
+                echo "$*" >&3
+                case "$*" in *" origin "*v1.63.0*) return 128 ;; esac ;;
+              "show "*) echo "update.sh" ;;
+              *) return 1 ;;
+            esac
+          }
+          source "$0" --prepare-releases
+        `,
+          "scripts/conferir-isolamento-do-kit.sh",
+        ],
+        {
+          encoding: "utf8",
+          stdio: "pipe",
+          env: { NODE_ENV: "test", PATH: process.env.PATH, GH_TOKEN: "fixture", PAI: pai },
+        },
+      );
+    if (!passa) {
+      expect(rodar).toThrow(/a tag v1\.63\.0 não está em origin/);
+      return;
+    }
+    const saida = rodar();
+    expect(saida).toContain("origin +refs/tags/v1.90.0:refs/tags/v1.90.0");
+    expect(saida).toContain(
+      "https://github.com/example/upstream.git +refs/tags/v1.63.0:refs/tags/v1.63.0",
+    );
+    expect(saida).toContain("CONFERENCIA_KIT_RELEASE=v1.90.0\n");
+  });
+
   it("roda os validadores do instalador", () => {
     const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as {
       scripts: Record<string, string>;

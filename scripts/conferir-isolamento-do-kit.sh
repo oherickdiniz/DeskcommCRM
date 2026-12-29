@@ -61,6 +61,11 @@
 # aqui com o baseline verde. Então, sem release no próprio repositório, a
 # pergunta vai ao repositório PAI (`gh repo view`), e a tag é buscada lá. Fork
 # com release própria continua respondendo pela sua.
+#
+# A v1.63.0 é outra história: ela é FIXA e é do projeto de origem. Um fork que
+# publica a primeira release passa a ter a "última" no próprio repositório e
+# continua sem essa tag — o fetch morria com 128 e o CI reprovava antes de abrir o
+# banco. Por isso a tag que o repositório não tem é buscada no PAI.
 set -euo pipefail
 
 if [ "${1:-}" != --prepare-releases ]; then
@@ -70,12 +75,18 @@ fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 KIT="$ROOT/hostgator-setup-kit"
 
+# O repositório de onde este fork saiu ("dono/nome"), ou vazio.
+repo_pai() {
+  [ -n "${GH_TOKEN:-}" ] && command -v gh >/dev/null 2>&1 || return 0
+  (cd "$ROOT" && gh repo view --json parent -q '.parent | select(. != null) | .owner.login + "/" + .name' 2>/dev/null) || true
+}
+
 release="${CONFERENCIA_KIT_RELEASE:-}"
 origem_das_tags="origin"
 if [ -z "$release" ] && [ -n "${GH_TOKEN:-}" ] && command -v gh >/dev/null 2>&1; then
   release="$(cd "$ROOT" && gh release view --json tagName -q .tagName 2>/dev/null || true)"
   if [ -z "$release" ]; then
-    pai="$(cd "$ROOT" && gh repo view --json parent -q '.parent | select(. != null) | .owner.login + "/" + .name' 2>/dev/null || true)"
+    pai="$(repo_pai)"
     if [ -n "$pai" ]; then
       release="$(gh release view -R "$pai" --json tagName -q .tagName 2>/dev/null || true)"
       [ -n "$release" ] && origem_das_tags="https://github.com/$pai.git"
@@ -100,9 +111,13 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/deskcomm-update-sh.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 update_sh_da() {  # update_sh_da <tag> — caminho de uma cópia do update.sh da tag
   if ! git -C "$ROOT" rev-parse -q --verify "refs/tags/$1^{commit}" >/dev/null; then
-    local profundidade=""
+    local profundidade="" pai=""
     [ "$(git -C "$ROOT" rev-parse --is-shallow-repository)" = true ] && profundidade="--depth=1"
-    git -C "$ROOT" fetch -q --no-tags $profundidade "$origem_das_tags" "+refs/tags/$1:refs/tags/$1"
+    if ! git -C "$ROOT" fetch -q --no-tags $profundidade "$origem_das_tags" "+refs/tags/$1:refs/tags/$1"; then
+      pai="$(repo_pai)"
+      [ -n "$pai" ] || { echo "FATAL: a tag $1 não está em $origem_das_tags, e não achei o repositório pai." >&2; return 1; }
+      git -C "$ROOT" fetch -q --no-tags $profundidade "https://github.com/$pai.git" "+refs/tags/$1:refs/tags/$1"
+    fi
   fi
   git -C "$ROOT" show "$1:hostgator-setup-kit/update.sh" > "$TMP/$1"
   printf '%s' "$TMP/$1"
