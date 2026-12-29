@@ -1,0 +1,143 @@
+{
+  "id": "servicos-da-agenda",
+  "trilha": "dono",
+  "titulo": "Cadastrar os serviços da Agenda",
+  "resumo": "Diga o que pode ser marcado, quanto tempo dura e quem atende.",
+  "fim": "Muito bem! Com os serviços em ordem, a equipe marca sem errar o tempo nem a pessoa.",
+  "abrir": {
+    "href": "/app/settings/tenant/agenda",
+    "rotulo": "Abrir os serviços"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/settings/tenant/agenda",
+      "falas": [
+        {
+          "texto": "Esta lista é o cardápio da sua Agenda. Só dá para marcar o que está aqui."
+        },
+        {
+          "texto": "Cada linha mostra o nome, quanto tempo dura e onde acontece.",
+          "foco": {
+            "css": "[data-testid^='tipo-']:has-text('Limpeza dental')"
+          }
+        },
+        {
+          "texto": "Um aviso amarelo quer dizer que falta escolher quem atende. Sem isso, não há horário para oferecer.",
+          "foco": {
+            "texto": "sem responsável — definir quem atende"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "abrir-novo-tipo"
+      },
+      "pedido": "Vamos criar um serviço. Clique em Novo tipo de agendamento."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "abrir-novo-tipo"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "form-novo-tipo"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "novo-tipo-nome"
+          },
+          "valor": "Retorno de fisioterapia"
+        },
+        {
+          "acao": "selecionar",
+          "alvo": {
+            "testid": "novo-tipo-categoria"
+          },
+          "opcao": "Retorno"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Dê um nome que o cliente entenda. Aqui é Retorno de fisioterapia.",
+          "foco": {
+            "testid": "novo-tipo-nome"
+          }
+        },
+        {
+          "texto": "Coloque a duração de verdade, em minutos. É ela que evita um cliente em cima do outro.",
+          "foco": {
+            "testid": "novo-tipo-duracao"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "selecionar",
+          "alvo": {
+            "testid": "novo-tipo-dono"
+          },
+          "opcao": "Ana Ribeiro"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Por fim, escolha quem atende. Os horários oferecidos serão os dessa pessoa.",
+          "foco": {
+            "testid": "novo-tipo-dono"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "salvar-novo-tipo"
+      },
+      "pedido": "Clique em Criar tipo."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "salvar-novo-tipo"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "css": "[data-testid^='tipo-']:has-text('Retorno de fisioterapia')"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O serviço novo entrou na lista e já pode ser marcado.",
+          "foco": {
+            "css": "[data-testid^='tipo-']:has-text('Retorno de fisioterapia')"
+          }
+        },
+        {
+          "texto": "Parou de oferecer um serviço? Use Desativar. Ele sai da Agenda, e dá para ligar de novo depois.",
+          "foco": {
+            "role": "button",
+            "nome": "Desativar",
+            "exato": true,
+            "dentro": {
+              "css": "[data-testid^='tipo-']:has-text('Retorno de fisioterapia')"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

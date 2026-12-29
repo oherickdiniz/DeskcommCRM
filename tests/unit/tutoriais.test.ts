@@ -9,7 +9,7 @@ import vozes from "@/lib/tutoriais/aulas/assumir-e-responder.vozes.json";
 import type { AuthUser } from "@/lib/auth/types";
 import { NAV_CATALOG } from "@/lib/navigation/catalogo";
 import { enquadrar, noPalco } from "@/lib/tutoriais/camera";
-import { AULAS, aulaPara, guiasDe, montarAula, trilhasDe, type Aula } from "@/lib/tutoriais/catalogo";
+import { AULAS, aulaPara, guiasDe, montarAula, trilhasDe } from "@/lib/tutoriais/catalogo";
 import { escolherVoz, falar, tempoDeLeitura, tocar } from "@/lib/tutoriais/narracao";
 
 const pessoa = (plataforma: boolean) =>
@@ -30,15 +30,16 @@ describe("quem vê cada tutorial", () => {
 
   it("a aula de um login acima não abre nem pelo endereço", () => {
     expect(aulaPara(["atendente"], "assumir-e-responder")?.id).toBe("assumir-e-responder");
-    expect(aulaPara(["administrador"], "assumir-e-responder")).toBeNull();
+    expect(aulaPara(["dono", "atendente"], "conectar-o-whatsapp")?.trilha).toBe("dono");
+    expect(aulaPara(["atendente"], "conectar-o-whatsapp")).toBeNull();
     expect(aulaPara(["atendente"], "nao-existe")).toBeNull();
   });
 
   it("guia sem aula pronta não aparece", () => {
-    const doDono = { ...AULAS[0]!, id: "x", trilha: "dono" } as Aula;
-    expect(guiasDe(["dono", "atendente"]).map((g) => g.trilha)).toEqual(["atendente"]);
-    expect(guiasDe(["dono", "atendente"], [...AULAS, doDono]).map((g) => g.trilha)).toEqual(["dono", "atendente"]);
-    expect(guiasDe(["atendente"], [doDono])).toEqual([]);
+    const soDoAtendente = AULAS.filter((a) => a.trilha === "atendente");
+    expect(guiasDe(["dono", "atendente"]).map((g) => g.trilha)).toEqual(["dono", "atendente"]);
+    expect(guiasDe(["dono", "atendente"], soDoAtendente).map((g) => g.trilha)).toEqual(["atendente"]);
+    expect(guiasDe(["atendente"]).map((g) => g.trilha)).toEqual(["atendente"]);
   });
 });
 

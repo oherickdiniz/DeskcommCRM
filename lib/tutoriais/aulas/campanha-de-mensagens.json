@@ -1,0 +1,287 @@
+{
+  "id": "campanha-de-mensagens",
+  "trilha": "dono",
+  "titulo": "Fazer uma campanha no WhatsApp",
+  "resumo": "Mande a mesma mensagem para um grupo de clientes, com cuidado para não ter o número bloqueado.",
+  "fim": "Muito bem! Mande pouco, para quem quer receber. É isso que protege o seu número.",
+  "abrir": {
+    "href": "/app/campaigns",
+    "rotulo": "Abrir as Campanhas"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/campaigns",
+      "falas": [
+        {
+          "texto": "A campanha manda a mesma mensagem para vários clientes de uma vez."
+        },
+        {
+          "texto": "Um aviso importante. Só mande para quem aceitou receber. Mensagem para desconhecido pode bloquear o seu número."
+        }
+      ],
+      "clicar": {
+        "role": "link",
+        "nome": "Nova campanha",
+        "exato": true
+      },
+      "pedido": "Clique em Nova campanha."
+    },
+    {
+      "id": "p2",
+      "rota": "/app/campaigns/new",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Nome da campanha",
+            "exato": true
+          },
+          "valor": "Lembrete de retorno"
+        },
+        {
+          "acao": "selecionar",
+          "alvo": {
+            "rotulo": "Enviar pelo número",
+            "exato": true
+          },
+          "opcao": "Recepção Bem Viver"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Primeiro, um nome para a sua organização. O cliente não vê.",
+          "foco": {
+            "rotulo": "Nome da campanha",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Depois, o número que vai enviar.",
+          "foco": {
+            "rotulo": "Enviar pelo número",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Ver quantas pessoas",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui você escolhe quem recebe. O jeito mais simples é pela etiqueta do cliente.",
+          "foco": {
+            "role": "textbox",
+            "nome": "Com alguma destas etiquetas",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Com alguma destas etiquetas: particular",
+        "exato": true
+      },
+      "pedido": "Clique na etiqueta particular."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Com alguma destas etiquetas: particular",
+            "exato": true
+          }
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Ver quantas pessoas",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "podem receber"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O botão Ver quantas pessoas conta antes de você enviar. Confira se o número faz sentido.",
+          "foco": {
+            "css": "p:has(> strong)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Texto da mensagem",
+            "exato": true
+          },
+          "valor": "{{saudacao}}, {{primeiro_nome}}! Aqui é da Clínica Bem Viver. Está na hora do seu retorno. Quer que a gente veja um horário para você?"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva uma mensagem curta e termine com uma pergunta. Fica mais fácil o cliente responder.",
+          "foco": {
+            "rotulo": "Texto da mensagem",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar rascunho",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "No fim da página, salve. Isso não envia nada, a campanha fica guardada como rascunho.",
+          "foco": {
+            "role": "button",
+            "nome": "Salvar rascunho",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Salvar rascunho",
+        "exato": true
+      },
+      "pedido": "Clique em Salvar rascunho."
+    },
+    {
+      "id": "p7",
+      "rota": "/app/campaigns",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "link",
+            "nome": "Convite para a avaliação odontológica"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "heading",
+            "nome": "Convite para a avaliação odontológica",
+            "exato": true
+          }
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Preparar lista",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Pronta para iniciar",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "No rascunho, o botão Preparar lista separa quem vai receber. Esta campanha já está pronta.",
+          "foco": {
+            "texto": "Pronta para iniciar",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Antes de enviar para todos, use Enviar teste e mande para você mesmo.",
+          "foco": {
+            "role": "button",
+            "nome": "Enviar teste",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Só o botão Iniciar envio, com a sua confirmação, manda de verdade.",
+          "foco": {
+            "role": "button",
+            "nome": "Iniciar envio",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "rota": "/app/campaigns",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "link",
+            "nome": "Avaliação nutricional de outubro"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Progresso",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Nesta outra, as mensagens já estão saindo, bem devagar. Isso é proposital, para proteger o número.",
+          "foco": {
+            "css": "div:has(> [role=progressbar])"
+          }
+        },
+        {
+          "texto": "Aqui você vê quantas chegaram e quantas pessoas responderam.",
+          "foco": {
+            "css": "div:has(> p:text-is('Responderam'))"
+          }
+        },
+        {
+          "texto": "Algo errado? Clique em Pausar, e as próximas mensagens não saem.",
+          "foco": {
+            "role": "button",
+            "nome": "Pausar",
+            "exato": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -5054,7 +5054,7 @@ Tela: menu › **Tutoriais**, ao lado de Ajuda. As fotos são do CRM real com da
 
 | Caso | O quê | Prioridade | Prova | Onde |
 |---|---|---|---|---|
-| J84.1 | Cada login abre a lista | P1 | O atendente vê só as aulas dele; o dono, as dele e as do atendente; o administrador, todas. Guia sem aula pronta não aparece | `tests/unit/tutoriais.test.ts`; `evidence/tutoriais/lista.jpg` |
+| J84.1 | Cada login abre a lista | P1 | O atendente vê só as aulas dele; o dono, as dele e as do atendente; o administrador, todas. Guia sem aula pronta não aparece | `tests/unit/tutoriais.test.ts`; `evidence/tutoriais/lista.jpg`; como dono, com as dez aulas dele, `evidence/tutoriais/lista-dono.jpg` |
 | J84.2 | Assistir e clicar junto | P1 | A voz explica, a imagem aproxima e a aula espera o clique; no lugar errado, avisa e continua esperando | `components/tutoriais/AulaNarrada.test.tsx`; `evidence/tutoriais/sua-vez.jpg` |
 | J84.3 | Terminar | P2 | Oferece abrir a tela ensinada, e a lista marca a aula como concluída neste navegador | os mesmos testes; `evidence/tutoriais/fim.jpg` |
 | J84.4 | Assistir no celular (375 px) | P1 | O destaque cabe na imagem, os botões cabem na tela e nada transborda | `evidence/tutoriais/celular.jpg` |

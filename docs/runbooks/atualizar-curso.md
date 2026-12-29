@@ -189,6 +189,11 @@ CURSO_MARCA=curso/marca-dos-tutoriais.json pnpm exec tsx --env-file=.env.e2e cur
 CURSO_URL=http://127.0.0.1:3460 pnpm exec tsx --env-file=.env.e2e curso/capturar-tutoriais.ts assumir-e-responder
 ```
 
+As aulas do dono pedem a semente `tutoriais-do-dono` (o Carlos vira dono, e uma segunda empresa
+esconde dele "Criar usuário com senha", como numa instalação com vários clientes) e, para a janela de
+conectar o WhatsApp, `node curso/duble-whatsapp.mjs` ligado. Fotografe `conectar-o-whatsapp` por
+último: ela cria um segundo número, que apareceria nas outras fotos.
+
 A bancada precisa dos três níveis de acesso ligados (sem `NIVEIS_DE_ACESSO=original`): o menu da foto
 é o que o cliente vê. Aula nova também entra em `AULAS`, em `lib/tutoriais/catalogo.ts`.
 

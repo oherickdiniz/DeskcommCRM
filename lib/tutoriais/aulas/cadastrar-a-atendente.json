@@ -1,0 +1,221 @@
+{
+  "id": "cadastrar-a-atendente",
+  "trilha": "dono",
+  "titulo": "Cadastrar uma atendente",
+  "resumo": "Convide uma pessoa para a equipe com o acesso certo, e tire o acesso de quem saiu.",
+  "fim": "Muito bem! Cada pessoa com o próprio acesso, e você sempre sabe quem fez o quê.",
+  "abrir": {
+    "href": "/app/team",
+    "rotulo": "Abrir a Equipe"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/team",
+      "falas": [
+        {
+          "texto": "Cada pessoa que atende precisa do próprio acesso. Assim você sabe quem falou com cada cliente."
+        },
+        {
+          "texto": "Esta é a sua equipe, com o papel de cada um.",
+          "foco": {
+            "role": "table",
+            "n": 0
+          }
+        },
+        {
+          "texto": "Para chamar alguém, use este botão.",
+          "foco": {
+            "role": "link",
+            "nome": "Convidar membros",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "link",
+        "nome": "Convidar membros",
+        "exato": true
+      },
+      "pedido": "Clique em Convidar membros."
+    },
+    {
+      "id": "p2",
+      "rota": "/app/team/invite",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "E-mails"
+          },
+          "valor": "joana.martins@clinicabemviver.com.br"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva o e-mail da pessoa. Se forem várias, coloque uma em cada linha.",
+          "foco": {
+            "rotulo": "E-mails"
+          }
+        },
+        {
+          "texto": "O papel decide o que ela pode fazer. Para quem atende, deixe em Secretária.",
+          "foco": {
+            "role": "combobox",
+            "nome": "Papel",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Cuidado com o papel Dono. Quem recebe esse papel pode tudo na empresa, como você."
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Enviar convites",
+        "exato": true
+      },
+      "pedido": "Clique em Enviar convites."
+    },
+    {
+      "id": "p3",
+      "rota": "/app/team",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "heading",
+            "nome": "Convites",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O convite da Joana está aqui embaixo. Pendente quer dizer que ela ainda não aceitou.",
+          "foco": {
+            "css": "tr:has-text('joana.martins')"
+          }
+        },
+        {
+          "texto": "Apareceu Não saiu? O e-mail não foi enviado. Então mande o link para ela pelo WhatsApp.",
+          "foco": {
+            "texto": "Não saiu",
+            "exato": true,
+            "dentro": {
+              "css": "tr:has-text('joana.martins')"
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Copiar link",
+        "exato": true,
+        "dentro": {
+          "css": "tr:has-text('joana.martins')"
+        }
+      },
+      "pedido": "Clique em Copiar link."
+    },
+    {
+      "id": "p4",
+      "falas": [
+        {
+          "texto": "Pronto, o link foi copiado. Agora é só colar numa conversa com a Joana."
+        },
+        {
+          "texto": "O convite vale por vinte e quatro horas. Depois disso, ele precisa ser reenviado.",
+          "foco": {
+            "css": "tr:has-text('joana.martins')"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "rota": "/app/team",
+      "falas": [
+        {
+          "texto": "E quando alguém sai da empresa? Tire o acesso no mesmo dia."
+        },
+        {
+          "texto": "Na linha da pessoa, os três pontinhos abrem as opções.",
+          "foco": {
+            "role": "button",
+            "nome": "Ações",
+            "exato": true,
+            "dentro": {
+              "role": "row",
+              "nome": "Ana Ribeiro",
+              "regex": true
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Ações",
+        "exato": true,
+        "dentro": {
+          "role": "row",
+          "nome": "Ana Ribeiro",
+          "regex": true
+        }
+      },
+      "pedido": "Clique nos três pontinhos da Ana."
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Ações",
+            "exato": true,
+            "dentro": {
+              "role": "row",
+              "nome": "Ana Ribeiro",
+              "regex": true
+            }
+          }
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "menuitem",
+            "nome": "Revogar acesso",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escolhendo Revogar acesso, o sistema pede esta confirmação.",
+          "foco": {
+            "role": "dialog"
+          }
+        },
+        {
+          "texto": "A pessoa não entra mais, e as conversas que estavam com ela voltam para a Fila."
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Cancelar",
+        "exato": true,
+        "dentro": {
+          "role": "dialog"
+        }
+      },
+      "pedido": "A Ana continua na equipe. Clique em Cancelar."
+    }
+  ]
+}

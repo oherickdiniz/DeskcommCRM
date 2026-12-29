@@ -38,6 +38,26 @@ import vozesDeRemarcar from "./aulas/remarcar-e-cancelar.vozes.json";
 import tarefas from "./aulas/suas-tarefas.json";
 import medidasDeTarefas from "./aulas/suas-tarefas.medidas.json";
 import vozesDeTarefas from "./aulas/suas-tarefas.vozes.json";
+import conectar from "./aulas/conectar-o-whatsapp.json";
+import medidasDeConectar from "./aulas/conectar-o-whatsapp.medidas.json";
+import cadastrar from "./aulas/cadastrar-a-atendente.json";
+import medidasDeCadastrar from "./aulas/cadastrar-a-atendente.medidas.json";
+import horario from "./aulas/horario-da-equipe.json";
+import medidasDeHorario from "./aulas/horario-da-equipe.medidas.json";
+import receber from "./aulas/quem-recebe-o-cliente.json";
+import medidasDeReceber from "./aulas/quem-recebe-o-cliente.medidas.json";
+import servicos from "./aulas/servicos-da-agenda.json";
+import medidasDeServicos from "./aulas/servicos-da-agenda.medidas.json";
+import respostas from "./aulas/respostas-prontas.json";
+import medidasDeRespostas from "./aulas/respostas-prontas.medidas.json";
+import negocios from "./aulas/acompanhar-os-negocios.json";
+import medidasDeNegocios from "./aulas/acompanhar-os-negocios.medidas.json";
+import ensinar from "./aulas/ensinar-a-ia.json";
+import medidasDeEnsinar from "./aulas/ensinar-a-ia.medidas.json";
+import campanha from "./aulas/campanha-de-mensagens.json";
+import medidasDeCampanha from "./aulas/campanha-de-mensagens.medidas.json";
+import numeros from "./aulas/numeros-da-empresa.json";
+import medidasDeNumeros from "./aulas/numeros-da-empresa.medidas.json";
 import type { Caixa, Tamanho } from "./camera";
 import { Medidas, Roteiro, Vozes } from "./roteiro";
 import { tempoDeLeitura } from "./narracao";
@@ -111,6 +131,16 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown, vozesCrua
 }
 
 export const AULAS: readonly Aula[] = [
+  montarAula(conectar, medidasDeConectar),
+  montarAula(cadastrar, medidasDeCadastrar),
+  montarAula(horario, medidasDeHorario),
+  montarAula(receber, medidasDeReceber),
+  montarAula(servicos, medidasDeServicos),
+  montarAula(respostas, medidasDeRespostas),
+  montarAula(negocios, medidasDeNegocios),
+  montarAula(ensinar, medidasDeEnsinar),
+  montarAula(campanha, medidasDeCampanha),
+  montarAula(numeros, medidasDeNumeros),
   montarAula(assumir, medidasDeAssumir, vozesDeAssumir),
   montarAula(achar, medidasDeAchar, vozesDeAchar),
   montarAula(ficha, medidasDeFicha, vozesDeFicha),

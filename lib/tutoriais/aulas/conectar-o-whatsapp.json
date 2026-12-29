@@ -1,0 +1,214 @@
+{
+  "id": "conectar-o-whatsapp",
+  "trilha": "dono",
+  "titulo": "Conectar o WhatsApp da empresa",
+  "resumo": "Ligue o número da empresa ao sistema lendo um código com o celular, e saiba o que fazer se ele cair.",
+  "fim": "Muito bem! Com o número conectado, as mensagens dos clientes chegam no Inbox da sua equipe.",
+  "abrir": {
+    "href": "/app/connections",
+    "rotulo": "Abrir Conexões"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/connections",
+      "antes": [
+        {
+          "acao": "esperar",
+          "ms": 1500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Nesta aula você vai ligar o WhatsApp da empresa ao sistema. Deixe o celular da empresa por perto."
+        },
+        {
+          "texto": "Tudo começa neste botão.",
+          "foco": {
+            "role": "button",
+            "nome": "Conectar novo WhatsApp",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Conectar novo WhatsApp",
+        "exato": true
+      },
+      "pedido": "Clique em Conectar novo WhatsApp."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Conectar novo WhatsApp",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "img",
+            "nome": "QR Code para conectar WhatsApp"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 2500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este é o código que liga o celular ao sistema.",
+          "foco": {
+            "role": "img",
+            "nome": "QR Code para conectar WhatsApp"
+          }
+        },
+        {
+          "texto": "No celular, abra o WhatsApp, entre em Aparelhos conectados e toque em Conectar um aparelho."
+        },
+        {
+          "texto": "Depois é só apontar a câmera para o código e esperar a confirmação."
+        },
+        {
+          "texto": "Se a câmera não funcionar, use a opção Conectar por código, que troca a câmera por um número digitado.",
+          "foco": {
+            "role": "button",
+            "nome": "Conectar por código",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Fechar",
+        "exato": true,
+        "dentro": {
+          "role": "dialog"
+        }
+      },
+      "pedido": "Clique no xis para fechar a janela."
+    },
+    {
+      "id": "p3",
+      "rota": "/app/connections",
+      "antes": [
+        {
+          "acao": "esperar",
+          "ms": 1500
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "texto": "Conectado",
+            "exato": true,
+            "dentro": {
+              "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Cada número conectado aparece num cartão como este.",
+          "foco": {
+            "texto": "Recepção Bem Viver",
+            "exato": true
+          }
+        },
+        {
+          "texto": "O selo verde diz que está tudo certo. As mensagens entram e saem por ele.",
+          "foco": {
+            "texto": "Conectado",
+            "exato": true,
+            "dentro": {
+              "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+            }
+          }
+        },
+        {
+          "texto": "Se o selo mudar para Caiu, nada chega e nada sai. Procure o botão Reconectar, no mesmo cartão, e leia o código de novo."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [],
+      "falas": [
+        {
+          "texto": "Este outro selo mostra se a inteligência artificial responde os clientes neste número.",
+          "foco": {
+            "texto": "IA aberta ao público",
+            "exato": true,
+            "dentro": {
+              "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+            }
+          }
+        },
+        {
+          "texto": "Todo número novo começa em modo de teste. A inteligência artificial fica calada até você liberar."
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Configurar acesso da IA",
+        "exato": true,
+        "dentro": {
+          "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+        }
+      },
+      "pedido": "Clique em Configurar acesso da IA."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Configurar acesso da IA",
+            "exato": true,
+            "dentro": {
+              "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+            }
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 600
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui você escreve os telefones que podem testar. Use o seu ou o de alguém da equipe.",
+          "foco": {
+            "rotulo": "Números autorizados para teste"
+          }
+        },
+        {
+          "texto": "Teste com calma. Só depois libere o atendimento para todos os clientes."
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Cancelar",
+        "exato": true,
+        "dentro": {
+          "role": "dialog"
+        }
+      },
+      "pedido": "Por enquanto, clique em Cancelar."
+    }
+  ]
+}

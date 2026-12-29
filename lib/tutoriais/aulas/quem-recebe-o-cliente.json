@@ -1,0 +1,159 @@
+{
+  "id": "quem-recebe-o-cliente",
+  "trilha": "dono",
+  "titulo": "Decidir quem recebe cada cliente",
+  "resumo": "Escolha se a equipe pega os clientes da fila ou se o sistema distribui sozinho.",
+  "fim": "Muito bem! Nenhum cliente novo fica sem dono, e a equipe divide o trabalho de um jeito justo.",
+  "abrir": {
+    "href": "/app/settings/atendimento",
+    "rotulo": "Abrir a distribuição"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/settings/atendimento",
+      "falas": [
+        {
+          "texto": "Quando um cliente novo chama no WhatsApp, quem atende? É você que decide, nesta tela."
+        },
+        {
+          "texto": "No primeiro jeito, o cliente cai numa fila, e quem clicar primeiro assume.",
+          "foco": {
+            "testid": "opcao-modo-manual"
+          }
+        },
+        {
+          "texto": "No rodízio, o sistema entrega um cliente para cada pessoa, na vez de cada uma.",
+          "foco": {
+            "testid": "opcao-modo-round_robin"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "opcao-modo-round_robin"
+      },
+      "pedido": "Clique em Rodízio automático."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "opcao-modo-round_robin"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Com o rodízio ligado, só recebe quem está disponível e dentro do horário.",
+          "foco": {
+            "testid": "opcao-modo-round_robin"
+          }
+        },
+        {
+          "texto": "A última opção olha quem está mais livre, e entrega para quem tem menos conversas abertas.",
+          "foco": {
+            "testid": "opcao-modo-load"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "opcao-visibilidade-own"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Mais abaixo, você escolhe o que cada atendente enxerga."
+        },
+        {
+          "texto": "Do jeito que vem, ela vê os próprios clientes e os que ainda não têm ninguém.",
+          "foco": {
+            "testid": "opcao-visibilidade-own_and_unassigned"
+          }
+        },
+        {
+          "texto": "Você e os gerentes continuam vendo tudo."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar",
+            "exato": true,
+            "dentro": {
+              "testid": "form-atendimento"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este aviso lembra que a mudança ainda não está valendo.",
+          "foco": {
+            "texto": "Há mudanças não salvas.",
+            "exato": true,
+            "dentro": {
+              "testid": "form-atendimento"
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Salvar",
+        "exato": true,
+        "dentro": {
+          "testid": "form-atendimento"
+        }
+      },
+      "pedido": "Clique em Salvar."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar",
+            "exato": true,
+            "dentro": {
+              "testid": "form-atendimento"
+            }
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1800
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "opcao-modo-round_robin"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto. O próximo cliente que chegar sem dono já entra no rodízio.",
+          "foco": {
+            "testid": "opcao-modo-round_robin"
+          }
+        }
+      ]
+    }
+  ]
+}
