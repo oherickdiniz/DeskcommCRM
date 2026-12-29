@@ -1,0 +1,17 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Depois de iniciar um disparo, acompanhe por aqui. O selo mostra em que pé ele está.": "p1-1.mp3",
+    "Clique em Avaliação nutricional de outubro.": "p1-pedido.mp3",
+    "Estes números mostram quantas mensagens saíram, quantas chegaram e quem respondeu.": "p2-1.mp3",
+    "Fique de olho em quem pediu para parar. Essas pessoas não recebem os próximos disparos.": "p2-2.mp3",
+    "Neste filtro, escolha Responderam para ver só quem deu retorno.": "p3-1.mp3",
+    "Comece o atendimento por essas pessoas, enquanto o assunto está quente.": "p3-2.mp3",
+    "Muita gente pedindo para parar, ou quase ninguém respondendo? Pause e mude a mensagem.": "p4-1.mp3",
+    "Clique em Pausar.": "p4-pedido.mp3",
+    "Pausado. Ninguém mais recebe até você clicar em Retomar.": "p5-1.mp3",
+    "Em Configuração fica a lista de exclusão. Quem está nela nunca recebe disparo.": "p6-1.mp3",
+    "Use para fornecedores, parentes e quem pediu por telefone para não receber.": "p6-2.mp3",
+    "Muito bem! Responda logo quem retornou. É aí que o disparo vira venda.": "fim.mp3"
+  }
+}

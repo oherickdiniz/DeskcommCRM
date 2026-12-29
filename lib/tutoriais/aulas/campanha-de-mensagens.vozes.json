@@ -1,0 +1,23 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "A campanha manda a mesma mensagem para vários clientes de uma vez.": "p1-1.mp3",
+    "Um aviso importante. Só mande para quem aceitou receber. Mensagem para desconhecido pode bloquear o seu número.": "p1-2.mp3",
+    "Clique em Nova campanha.": "p1-pedido.mp3",
+    "Primeiro, um nome para a sua organização. O cliente não vê.": "p2-1.mp3",
+    "Depois, o número que vai enviar.": "p2-2.mp3",
+    "Aqui você escolhe quem recebe. O jeito mais simples é pela etiqueta do cliente.": "p3-1.mp3",
+    "Clique na etiqueta particular.": "p3-pedido.mp3",
+    "O botão Ver quantas pessoas conta antes de você enviar. Confira se o número faz sentido.": "p4-1.mp3",
+    "Escreva uma mensagem curta e termine com uma pergunta. Fica mais fácil o cliente responder.": "p5-1.mp3",
+    "No fim da página, salve. Isso não envia nada, a campanha fica guardada como rascunho.": "p6-1.mp3",
+    "Clique em Salvar rascunho.": "p6-pedido.mp3",
+    "No rascunho, o botão Preparar lista separa quem vai receber. Esta campanha já está pronta.": "p7-1.mp3",
+    "Antes de enviar para todos, use Enviar teste e mande para você mesmo.": "p7-2.mp3",
+    "Só o botão Iniciar envio, com a sua confirmação, manda de verdade.": "p7-3.mp3",
+    "Nesta outra, as mensagens já estão saindo, bem devagar. Isso é proposital, para proteger o número.": "p8-1.mp3",
+    "Aqui você vê quantas chegaram e quantas pessoas responderam.": "p8-2.mp3",
+    "Algo errado? Clique em Pausar, e as próximas mensagens não saem.": "p8-3.mp3",
+    "Muito bem! Mande pouco, para quem quer receber. É isso que protege o seu número.": "fim.mp3"
+  }
+}

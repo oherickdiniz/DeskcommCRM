@@ -1,0 +1,17 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Etiqueta é uma marca no cliente, como convênio ou particular. É ela que separa os grupos.": "p1-1.mp3",
+    "Marque a caixinha dos clientes. Aqui marcamos duas, e apareceu esta barra.": "p1-2.mp3",
+    "Clique em Mais ações.": "p1-pedido.mp3",
+    "Dá para mudar muita gente de uma vez. Vamos pôr uma etiqueta.": "p2-1.mp3",
+    "Clique em Adicionar etiqueta.": "p2-pedido.mp3",
+    "Escreva a etiqueta. Se ela já existe, use exatamente o mesmo nome.": "p3-1.mp3",
+    "Clique em Adicionar.": "p3-pedido.mp3",
+    "Pronto, a etiqueta entrou nas duas.": "p4-1.mp3",
+    "Para ver só um grupo, use este filtro.": "p4-2.mp3",
+    "Em Configurações, Tags, ficam todas as etiquetas, com quantos clientes cada uma tem.": "p5-1.mp3",
+    "Ali você muda a cor, corrige o nome e junta duas etiquetas que são a mesma coisa.": "p5-2.mp3",
+    "Muito bem! Cliente bem separado recebe a mensagem certa.": "fim.mp3"
+  }
+}

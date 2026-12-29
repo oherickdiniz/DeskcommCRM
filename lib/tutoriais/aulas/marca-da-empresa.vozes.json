@@ -1,0 +1,12 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Aqui você deixa o sistema com a cara da sua empresa. Este é o nome que aparece no menu.": "p1-1.mp3",
+    "Esta é a cor dos botões. Clique no quadradinho para escolher a sua.": "p1-2.mp3",
+    "E aqui entra o logo, em PNG ou JPG. O de fundo transparente fica melhor.": "p2-1.mp3",
+    "No fim da página, salve.": "p3-1.mp3",
+    "Clique em Salvar.": "p3-pedido.mp3",
+    "Pronto. A cor nova já vale para toda a sua equipe.": "p4-1.mp3",
+    "Muito bem! O sistema agora tem a cara da sua empresa.": "fim.mp3"
+  }
+}

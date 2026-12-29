@@ -5063,6 +5063,7 @@ Tela: menu › **Tutoriais**, ao lado de Ajuda. As fotos são do CRM real com da
 
 **Provado pela tela** com `next dev` sobre um Supabase local novo do `supabase/baseline.sql`, nos logins de atendente, gerente e administrador, no
 Chrome: os 148 áudios gravados das nove aulas do atendente tocaram até o fim e na ordem, clicando em cada passo, em 1280 px e em 375 px; com os áudios bloqueados, a primeira aula seguiu.
+Os 383 áudios das outras trinta aulas tocaram até o fim e na ordem, em 1280 px, com a reprodução acelerada em 8×; em 375 px, cinco dessas aulas. A voz do navegador não entrou em nenhuma.
 **Não provado:** o build de produção, iPhone e Android.
 
 ## J82 — Publicar o agente vendo o que muda, e ser avisado do rascunho que um aplicativo salvou `[P1]` (2026-12-23)

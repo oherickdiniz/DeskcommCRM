@@ -84,9 +84,11 @@ describe("as aulas publicadas", () => {
       ...aula.passos.flatMap((p) => [...p.falas.map((f) => f.audio), p.clique?.audio]),
       aula.audioDoFim,
     ].filter((a) => a !== undefined);
-    if (usados.length === 0) return; // aula sem gravação: voz do navegador
     for (const a of usados) expect(existsSync(path.join("public", a)), a).toBe(true);
-    const naPasta = readdirSync(path.join("public/tutoriais", aula.id, "voz"));
+    // Sem gravação, a pasta não existe. Existindo, o catálogo tem de usá-la: gravar e
+    // esquecer de ligar deixa a aula na voz do navegador, sem erro nenhum.
+    const pasta = path.join("public/tutoriais", aula.id, "voz");
+    const naPasta = existsSync(pasta) ? readdirSync(pasta) : [];
     expect(naPasta.sort()).toEqual(usados.map((a) => path.posix.basename(a)).sort());
   });
 

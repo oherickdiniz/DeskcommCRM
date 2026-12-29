@@ -1,0 +1,14 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "O sistema também funciona como aplicativo, no celular e no computador. Não precisa baixar em loja.": "p1-1.mp3",
+    "Entre em Configurações e procure este cartão.": "p1-2.mp3",
+    "Clique em Instalar o aplicativo.": "p1-pedido.mp3",
+    "Esta tela muda conforme o aparelho. Aberta no celular, ela mostra o passo a passo dele.": "p2-1.mp3",
+    "No Android, abra o endereço do sistema no Chrome, entre com a sua senha e venha até esta tela.": "p2-2.mp3",
+    "No iPhone, use o Safari. Toque em Compartilhar e depois em Adicionar à Tela de Início.": "p2-3.mp3",
+    "No computador, o Chrome e o Edge mostram o ícone de instalar na barra de endereço.": "p2-4.mp3",
+    "Cada pessoa da equipe instala no próprio aparelho, com o próprio acesso.": "p2-5.mp3",
+    "Muito bem! Agora o sistema abre pelo ícone, como qualquer aplicativo.": "fim.mp3"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Endereço, preço, forma de pagamento. A equipe responde isso o dia inteiro.": "p1-1.mp3",
+    "As respostas rápidas guardam esses textos prontos. Estas são as da clínica.": "p1-2.mp3",
+    "Clique em Nova resposta rápida.": "p1-pedido.mp3",
+    "O título é só para a equipe achar a resposta.": "p2-1.mp3",
+    "Na mensagem, escreva como se falasse com uma pessoa.": "p2-2.mp3",
+    "Este código entre chaves vira o primeiro nome do cliente na hora do envio.": "p2-3.mp3",
+    "Um atalho curto ajuda a encontrar mais rápido. Aqui é pix.": "p3-1.mp3",
+    "Atenção a esta chave. Desligada, a resposta fica só para você.": "p3-2.mp3",
+    "Ligue a chave Compartilhar com a equipe.": "p3-pedido.mp3",
+    "Agora toda a equipe vai poder usar.": "p4-1.mp3",
+    "Clique em Criar resposta rápida.": "p4-pedido.mp3",
+    "A resposta nova já está na lista. No lápis você corrige o texto quando algo mudar.": "p5-1.mp3",
+    "E é assim que a equipe usa. As respostas ficam em cima do campo de mensagem.": "p6-1.mp3",
+    "Um clique coloca o texto no campo. A pessoa confere e envia.": "p6-2.mp3",
+    "Muito bem! Comece pelas três perguntas que os seus clientes mais fazem.": "fim.mp3"
+  }
+}

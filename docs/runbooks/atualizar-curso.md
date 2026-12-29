@@ -204,7 +204,7 @@ A bancada precisa dos três níveis de acesso ligados (sem `NIVEIS_DE_ACESSO=ori
 é o que o cliente vê. Aula nova também entra em `AULAS`, em `lib/tutoriais/catalogo.ts`.
 
 A narração gravada é opcional: um mp3 por frase em `public/tutoriais/<aula>/voz/`, ligado ao texto em
-`<aula>.vozes.json`. Frase mudada pede só a gravação dela, e a aula não abre até isso ser feito (o teste
+`<aula>.vozes.json`, que entra na linha da aula em `lib/tutoriais/catalogo.ts`. Frase mudada pede só a gravação dela, e a aula não abre até isso ser feito (o teste
 `tests/unit/tutoriais.test.ts` diz qual falta). Sem `<aula>.vozes.json`, lê a voz do navegador. Os áudios
 são gerados fora do CRM (a primeira aula usou a ElevenLabs), então nenhuma chave vai para a instalação.
 

@@ -40,64 +40,94 @@ import medidasDeTarefas from "./aulas/suas-tarefas.medidas.json";
 import vozesDeTarefas from "./aulas/suas-tarefas.vozes.json";
 import conectar from "./aulas/conectar-o-whatsapp.json";
 import medidasDeConectar from "./aulas/conectar-o-whatsapp.medidas.json";
+import vozesDeConectar from "./aulas/conectar-o-whatsapp.vozes.json";
 import cadastrar from "./aulas/cadastrar-a-atendente.json";
 import medidasDeCadastrar from "./aulas/cadastrar-a-atendente.medidas.json";
+import vozesDeCadastrar from "./aulas/cadastrar-a-atendente.vozes.json";
 import horario from "./aulas/horario-da-equipe.json";
 import medidasDeHorario from "./aulas/horario-da-equipe.medidas.json";
+import vozesDeHorario from "./aulas/horario-da-equipe.vozes.json";
 import receber from "./aulas/quem-recebe-o-cliente.json";
 import medidasDeReceber from "./aulas/quem-recebe-o-cliente.medidas.json";
+import vozesDeReceber from "./aulas/quem-recebe-o-cliente.vozes.json";
 import servicos from "./aulas/servicos-da-agenda.json";
 import medidasDeServicos from "./aulas/servicos-da-agenda.medidas.json";
+import vozesDeServicos from "./aulas/servicos-da-agenda.vozes.json";
 import respostas from "./aulas/respostas-prontas.json";
 import medidasDeRespostas from "./aulas/respostas-prontas.medidas.json";
+import vozesDeRespostas from "./aulas/respostas-prontas.vozes.json";
 import negocios from "./aulas/acompanhar-os-negocios.json";
 import medidasDeNegocios from "./aulas/acompanhar-os-negocios.medidas.json";
+import vozesDeNegocios from "./aulas/acompanhar-os-negocios.vozes.json";
 import ensinar from "./aulas/ensinar-a-ia.json";
 import medidasDeEnsinar from "./aulas/ensinar-a-ia.medidas.json";
+import vozesDeEnsinar from "./aulas/ensinar-a-ia.vozes.json";
 import campanha from "./aulas/campanha-de-mensagens.json";
 import medidasDeCampanha from "./aulas/campanha-de-mensagens.medidas.json";
+import vozesDeCampanha from "./aulas/campanha-de-mensagens.vozes.json";
 import numeros from "./aulas/numeros-da-empresa.json";
 import medidasDeNumeros from "./aulas/numeros-da-empresa.medidas.json";
+import vozesDeNumeros from "./aulas/numeros-da-empresa.vozes.json";
 import instalar from "./aulas/instalar-o-aplicativo.json";
 import medidasDeInstalar from "./aulas/instalar-o-aplicativo.medidas.json";
+import vozesDeInstalar from "./aulas/instalar-o-aplicativo.vozes.json";
 import importar from "./aulas/importar-contatos.json";
 import medidasDeImportar from "./aulas/importar-contatos.medidas.json";
+import vozesDeImportar from "./aulas/importar-contatos.vozes.json";
 import etiquetas from "./aulas/separar-por-etiquetas.json";
 import medidasDeEtiquetas from "./aulas/separar-por-etiquetas.medidas.json";
+import vozesDeEtiquetas from "./aulas/separar-por-etiquetas.vozes.json";
 import disparo from "./aulas/disparo-para-uma-lista.json";
 import medidasDeDisparo from "./aulas/disparo-para-uma-lista.medidas.json";
+import vozesDeDisparo from "./aulas/disparo-para-uma-lista.vozes.json";
 import proteger from "./aulas/proteger-o-numero.json";
 import medidasDeProteger from "./aulas/proteger-o-numero.medidas.json";
+import vozesDeProteger from "./aulas/proteger-o-numero.vozes.json";
 import acompanhar from "./aulas/acompanhar-o-disparo.json";
 import medidasDeAcompanhar from "./aulas/acompanhar-o-disparo.medidas.json";
+import vozesDeAcompanhar from "./aulas/acompanhar-o-disparo.vozes.json";
 import agente from "./aulas/ajustar-o-agente.json";
 import medidasDeAgente from "./aulas/ajustar-o-agente.medidas.json";
+import vozesDeAgente from "./aulas/ajustar-o-agente.vozes.json";
 import retomar from "./aulas/retomar-quem-sumiu.json";
 import medidasDeRetomar from "./aulas/retomar-quem-sumiu.medidas.json";
+import vozesDeRetomar from "./aulas/retomar-quem-sumiu.vozes.json";
 import casos from "./aulas/responder-a-ia.json";
 import medidasDeCasos from "./aulas/responder-a-ia.medidas.json";
+import vozesDeCasos from "./aulas/responder-a-ia.vozes.json";
 import gasto from "./aulas/gasto-da-ia.json";
 import medidasDeGasto from "./aulas/gasto-da-ia.medidas.json";
+import vozesDeGasto from "./aulas/gasto-da-ia.vozes.json";
 import etapas from "./aulas/etapas-do-funil.json";
 import medidasDeEtapas from "./aulas/etapas-do-funil.medidas.json";
+import vozesDeEtapas from "./aulas/etapas-do-funil.vozes.json";
 import produtos from "./aulas/produtos-e-precos.json";
 import medidasDeProdutos from "./aulas/produtos-e-precos.medidas.json";
+import vozesDeProdutos from "./aulas/produtos-e-precos.vozes.json";
 import automacao from "./aulas/criar-automacao.json";
 import medidasDeAutomacao from "./aulas/criar-automacao.medidas.json";
+import vozesDeAutomacao from "./aulas/criar-automacao.vozes.json";
 import esquecidos from "./aulas/clientes-esquecidos.json";
 import medidasDeEsquecidos from "./aulas/clientes-esquecidos.medidas.json";
+import vozesDeEsquecidos from "./aulas/clientes-esquecidos.vozes.json";
 import dia from "./aulas/o-dia-da-empresa.json";
 import medidasDeDia from "./aulas/o-dia-da-empresa.medidas.json";
+import vozesDeDia from "./aulas/o-dia-da-empresa.vozes.json";
 import vendas from "./aulas/vendas-e-meta.json";
 import medidasDeVendas from "./aulas/vendas-e-meta.medidas.json";
+import vozesDeVendas from "./aulas/vendas-e-meta.vozes.json";
 import avisos from "./aulas/avisos-da-agenda.json";
 import medidasDeAvisos from "./aulas/avisos-da-agenda.medidas.json";
+import vozesDeAvisos from "./aulas/avisos-da-agenda.vozes.json";
 import marca from "./aulas/marca-da-empresa.json";
 import medidasDeMarca from "./aulas/marca-da-empresa.medidas.json";
+import vozesDeMarca from "./aulas/marca-da-empresa.vozes.json";
 import seguranca from "./aulas/seguranca-da-conta.json";
 import medidasDeSeguranca from "./aulas/seguranca-da-conta.medidas.json";
+import vozesDeSeguranca from "./aulas/seguranca-da-conta.vozes.json";
 import apagar from "./aulas/apagar-dados-do-cliente.json";
 import medidasDeApagar from "./aulas/apagar-dados-do-cliente.medidas.json";
+import vozesDeApagar from "./aulas/apagar-dados-do-cliente.vozes.json";
 import type { Caixa, Tamanho } from "./camera";
 import { Medidas, Roteiro, Vozes } from "./roteiro";
 import { tempoDeLeitura } from "./narracao";
@@ -179,36 +209,36 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown, vozesCrua
 }
 
 export const AULAS: readonly Aula[] = [
-  montarAula(instalar, medidasDeInstalar),
-  montarAula(conectar, medidasDeConectar),
-  montarAula(proteger, medidasDeProteger),
-  montarAula(cadastrar, medidasDeCadastrar),
-  montarAula(horario, medidasDeHorario),
-  montarAula(receber, medidasDeReceber),
-  montarAula(servicos, medidasDeServicos),
-  montarAula(avisos, medidasDeAvisos),
-  montarAula(respostas, medidasDeRespostas),
-  montarAula(importar, medidasDeImportar),
-  montarAula(etiquetas, medidasDeEtiquetas),
-  montarAula(disparo, medidasDeDisparo),
-  montarAula(campanha, medidasDeCampanha),
-  montarAula(acompanhar, medidasDeAcompanhar),
-  montarAula(negocios, medidasDeNegocios),
-  montarAula(etapas, medidasDeEtapas),
-  montarAula(esquecidos, medidasDeEsquecidos),
-  montarAula(produtos, medidasDeProdutos),
-  montarAula(ensinar, medidasDeEnsinar),
-  montarAula(agente, medidasDeAgente),
-  montarAula(casos, medidasDeCasos),
-  montarAula(retomar, medidasDeRetomar),
-  montarAula(gasto, medidasDeGasto),
-  montarAula(automacao, medidasDeAutomacao),
-  montarAula(numeros, medidasDeNumeros),
-  montarAula(vendas, medidasDeVendas),
-  montarAula(dia, medidasDeDia),
-  montarAula(marca, medidasDeMarca),
-  montarAula(seguranca, medidasDeSeguranca),
-  montarAula(apagar, medidasDeApagar),
+  montarAula(instalar, medidasDeInstalar, vozesDeInstalar),
+  montarAula(conectar, medidasDeConectar, vozesDeConectar),
+  montarAula(proteger, medidasDeProteger, vozesDeProteger),
+  montarAula(cadastrar, medidasDeCadastrar, vozesDeCadastrar),
+  montarAula(horario, medidasDeHorario, vozesDeHorario),
+  montarAula(receber, medidasDeReceber, vozesDeReceber),
+  montarAula(servicos, medidasDeServicos, vozesDeServicos),
+  montarAula(avisos, medidasDeAvisos, vozesDeAvisos),
+  montarAula(respostas, medidasDeRespostas, vozesDeRespostas),
+  montarAula(importar, medidasDeImportar, vozesDeImportar),
+  montarAula(etiquetas, medidasDeEtiquetas, vozesDeEtiquetas),
+  montarAula(disparo, medidasDeDisparo, vozesDeDisparo),
+  montarAula(campanha, medidasDeCampanha, vozesDeCampanha),
+  montarAula(acompanhar, medidasDeAcompanhar, vozesDeAcompanhar),
+  montarAula(negocios, medidasDeNegocios, vozesDeNegocios),
+  montarAula(etapas, medidasDeEtapas, vozesDeEtapas),
+  montarAula(esquecidos, medidasDeEsquecidos, vozesDeEsquecidos),
+  montarAula(produtos, medidasDeProdutos, vozesDeProdutos),
+  montarAula(ensinar, medidasDeEnsinar, vozesDeEnsinar),
+  montarAula(agente, medidasDeAgente, vozesDeAgente),
+  montarAula(casos, medidasDeCasos, vozesDeCasos),
+  montarAula(retomar, medidasDeRetomar, vozesDeRetomar),
+  montarAula(gasto, medidasDeGasto, vozesDeGasto),
+  montarAula(automacao, medidasDeAutomacao, vozesDeAutomacao),
+  montarAula(numeros, medidasDeNumeros, vozesDeNumeros),
+  montarAula(vendas, medidasDeVendas, vozesDeVendas),
+  montarAula(dia, medidasDeDia, vozesDeDia),
+  montarAula(marca, medidasDeMarca, vozesDeMarca),
+  montarAula(seguranca, medidasDeSeguranca, vozesDeSeguranca),
+  montarAula(apagar, medidasDeApagar, vozesDeApagar),
   montarAula(assumir, medidasDeAssumir, vozesDeAssumir),
   montarAula(achar, medidasDeAchar, vozesDeAchar),
   montarAula(ficha, medidasDeFicha, vozesDeFicha),

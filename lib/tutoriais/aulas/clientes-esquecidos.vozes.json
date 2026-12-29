@@ -1,0 +1,13 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "O Radar mostra os negócios parados há mais de um dia. É venda esfriando.": "p1-1.mp3",
+    "Crítico é quem está há três dias ou mais sem ninguém agir.": "p1-2.mp3",
+    "Este quadro mostra pedidos abertos sem próximo passo combinado.": "p1-3.mp3",
+    "Cada linha diz há quanto tempo parou e se alguém está cuidando. A Sandra está sem dono.": "p2-1.mp3",
+    "Clique em Assumir, na linha da Sandra.": "p2-pedido.mp3",
+    "Agora a conversa é sua, e a inteligência artificial parou de responder ali.": "p3-1.mp3",
+    "Clique no nome do cliente para abrir a conversa e retomar o contato.": "p3-2.mp3",
+    "Muito bem! Peça para a equipe zerar os críticos do Radar toda manhã.": "fim.mp3"
+  }
+}

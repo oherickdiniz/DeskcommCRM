@@ -30,6 +30,5 @@ isso, **Meta Ads** saiu do menu e ficou em "Ver tudo em Análise". Em instalaç�
 três níveis de acesso, o dono deixou de ver o botão "Editar limite" do gasto da IA, que
 o servidor já recusava: esse limite é do administrador.
 
-As aulas do atendente já vêm com narração gravada; as do dono usam a voz do
-navegador, que também assume se um áudio não carregar. Assistir não tem custo nem
-precisa de chave.
+Todas as aulas já vêm com narração gravada. A voz do navegador só entra se um áudio
+não carregar. Assistir não tem custo nem precisa de chave.

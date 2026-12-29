@@ -1,0 +1,14 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Quer saber de cada horário marcado sem abrir o sistema? Receba no seu WhatsApp.": "p1-1.mp3",
+    "Escolha qual número da empresa manda o aviso.": "p1-2.mp3",
+    "Aqui vai o seu celular. Mais cinquenta e cinco, o DDD e o número.": "p1-3.mp3",
+    "Use um celular da equipe, nunca o de um cliente.": "p1-4.mp3",
+    "Esta chave liga o aviso de horário marcado, remarcado ou cancelado.": "p2-1.mp3",
+    "De noite, das vinte e duas às sete, ele não toca. Tudo chega no resumo das sete da manhã.": "p2-2.mp3",
+    "Clique em Salvar.": "p2-pedido.mp3",
+    "Pronto. Use Enviar teste para conferir se chega no seu celular.": "p3-1.mp3",
+    "Muito bem! Agora a agenda vem até você.": "fim.mp3"
+  }
+}

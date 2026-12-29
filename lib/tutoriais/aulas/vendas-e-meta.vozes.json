@@ -1,0 +1,15 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "A tela Vendas mostra o resultado do mês. Ela fica em Ver tudo em Análise.": "p1-1.mp3",
+    "Este é o valor total vendido.": "p1-2.mp3",
+    "Ticket médio é quanto cada venda vale, em média.": "p1-3.mp3",
+    "E a taxa de fechamento diz quantos negócios viraram venda, de cada cem.": "p1-4.mp3",
+    "Aqui estão os clientes que mais compram. É uma ótima lista para uma novidade ou um agrado.": "p2-1.mp3",
+    "Agora a meta. Em Configurações, Meta de vendas, escreva quantas vendas quer fechar no mês.": "p3-1.mp3",
+    "Clique em Salvar meta.": "p3-pedido.mp3",
+    "Meta salva. Se errar, é só corrigir o número e salvar de novo.": "p4-1.mp3",
+    "Na tela Desempenho, a barra mostra quanto da meta já foi feito e quanto falta.": "p5-1.mp3",
+    "Muito bem! Meta boa é a que a equipe conhece. Mostre esse número para todos.": "fim.mp3"
+  }
+}
