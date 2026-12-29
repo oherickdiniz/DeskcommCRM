@@ -84,7 +84,7 @@ function CartaoDaAula({ aula }: { aula: Cartao }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- foto local já no tamanho certo */}
         <img src={aula.capa} alt="" loading="lazy" className="size-full object-cover" />
         <span className="absolute inset-0 grid place-items-center">
-          <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow">
+          <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm">
             <Play size={22} weight="fill" aria-hidden />
           </span>
         </span>

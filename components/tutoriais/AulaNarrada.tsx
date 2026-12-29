@@ -139,7 +139,7 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
                 ref={alvoRef}
                 type="button"
                 aria-label={clique.pedido}
-                className="absolute inset-0 cursor-pointer rounded-md focus-visible:outline-none"
+                className="absolute inset-0 cursor-pointer rounded-md focus-visible:outline-hidden"
                 onClick={(e) => {
                   e.stopPropagation();
                   irPara(indice.passo + 1);
@@ -284,7 +284,7 @@ function Destaque({
             aria-hidden
             style={{ left: meio }}
             className={cn(
-              "pointer-events-none absolute -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow",
+              "pointer-events-none absolute -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-sm",
               embaixo ? "top-full mt-2" : "bottom-full mb-2",
             )}
           >
