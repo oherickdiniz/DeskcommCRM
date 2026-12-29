@@ -179,6 +179,35 @@ O argumento pode selecionar o nicho ou a jornada. Execute apenas os candidatos c
 sem argumento, a rodada é completa. Não trate roteiro demonstrativo como atendimento executado
 pela IA: preserve a distinção do contrato `curso/jornada.ts` e diga quando a resposta foi semeada.
 
+### As aulas da tela Tutoriais
+
+As aulas narradas de `/app/tutoriais` usam esta mesma bancada, mas vão dentro do CRM. O roteiro é
+`lib/tutoriais/aulas/<aula>.json`; semeie com a marca fictícia e fotografe com o login da trilha:
+
+```bash
+CURSO_MARCA=curso/marca-dos-tutoriais.json pnpm exec tsx --env-file=.env.e2e curso/semear-demonstracao.ts tutoriais
+CURSO_URL=http://127.0.0.1:3460 pnpm exec tsx --env-file=.env.e2e curso/capturar-tutoriais.ts assumir-e-responder
+```
+
+As aulas do dono pedem a semente `tutoriais-do-dono` (o Carlos vira dono, e uma segunda empresa
+esconde dele "Criar usuário com senha", como numa instalação com vários clientes) e, para a janela de
+conectar o WhatsApp, `node curso/duble-whatsapp.mjs` ligado. Fotografe `conectar-o-whatsapp` por
+último: ela cria um segundo número, que apareceria nas outras fotos. As aulas do dono que usam
+follow-ups, automações, produtos ou campanhas pedem `tutoriais-do-dono-mais`; nelas, a última é
+`marca-da-empresa`, que muda a cor do sistema.
+
+O botão Tutorial das telas sai das aulas publicadas. Para fotografar várias de uma vez, grave as medidas
+fora do repositório com `CURSO_PASTA_DAS_MEDIDAS=<pasta>` e copie no fim: trocá-las com o sistema aberto
+muda a tela no meio da foto. Aula nova começa com um `<aula>.medidas.json` contendo `{}`.
+
+A bancada precisa dos três níveis de acesso ligados (sem `NIVEIS_DE_ACESSO=original`): o menu da foto
+é o que o cliente vê. Aula nova também entra em `AULAS`, em `lib/tutoriais/catalogo.ts`.
+
+A narração gravada é opcional: um mp3 por frase em `public/tutoriais/<aula>/voz/`, ligado ao texto em
+`<aula>.vozes.json`, que entra na linha da aula em `lib/tutoriais/catalogo.ts`. Frase mudada pede só a gravação dela, e a aula não abre até isso ser feito (o teste
+`tests/unit/tutoriais.test.ts` diz qual falta). Sem `<aula>.vozes.json`, lê a voz do navegador. Os áudios
+são gerados fora do CRM (a primeira aula usou a ElevenLabs), então nenhuma chave vai para a instalação.
+
 ## 4. Retomar uma falha e validar
 
 Falha em seletor, navegação, medição, screenshot ou gravação de manifesto mantém a captura

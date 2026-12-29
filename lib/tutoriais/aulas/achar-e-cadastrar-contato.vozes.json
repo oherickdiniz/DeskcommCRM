@@ -1,0 +1,21 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Em Contatos ficam todas as pessoas que já falaram com a empresa, ou que você cadastrou.": "p1-1.mp3",
+    "Antes de cadastrar alguém, procure aqui. Pode ser que a pessoa já esteja na lista.": "p1-2.mp3",
+    "Clique no campo de busca.": "p1-pedido.mp3",
+    "Com parte do nome, a Fernanda já apareceu.": "p2-1.mp3",
+    "Clicando no nome dela, você abre a ficha completa.": "p2-2.mp3",
+    "Clique em Fernanda Oliveira.": "p2-pedido.mp3",
+    "Aqui estão os dados dela. Se o telefone ou o e-mail mudou, use o botão Editar.": "p3-1.mp3",
+    "E por aqui você volta direto para a conversa com ela.": "p3-2.mp3",
+    "Agora vamos cadastrar alguém que ligou, mas nunca escreveu.": "p4-1.mp3",
+    "Clique em Novo contato.": "p4-pedido.mp3",
+    "Escreva o nome da pessoa.": "p5-1.mp3",
+    "E o telefone com o DDD. Não precisa colocar o código do Brasil.": "p5-2.mp3",
+    "Se quiser já falar com ela, use Salvar e iniciar conversa. Aqui, vamos só cadastrar.": "p6-1.mp3",
+    "Clique em Criar contato.": "p6-pedido.mp3",
+    "Pronto. A Carolina já está na lista, e você pode marcar um horário para ela.": "p7-1.mp3",
+    "Muito bem! Agora você já sabe achar e cadastrar clientes. Faça o mesmo na sua lista de contatos.": "fim.mp3"
+  }
+}

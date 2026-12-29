@@ -1,0 +1,22 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Na tela Equipe, a aba Atendimento mostra o horário de cada pessoa.": "p1-1.mp3",
+    "A Ana está como Não publicado. Assim, a Agenda não oferece nenhum horário com ela.": "p1-2.mp3",
+    "Clique em Editar, na linha da Ana.": "p1-pedido.mp3",
+    "Este é o horário da Ana, ainda vazio. Cada período de trabalho se chama janela.": "p2-1.mp3",
+    "Clique em Adicionar janela.": "p2-pedido.mp3",
+    "A janela já vem na segunda, das oito às dezoito horas. Dá para trocar o dia e as horas.": "p3-1.mp3",
+    "Se a pessoa para no almoço, crie duas janelas no mesmo dia. Uma de manhã e outra à tarde.": "p3-2.mp3",
+    "Para não repetir tudo, este botão copia a segunda para os outros dias úteis.": "p3-3.mp3",
+    "Clique em Copiar estes horários.": "p3-pedido.mp3",
+    "A semana está montada, de segunda a sexta.": "p4-1.mp3",
+    "Mas nada foi gravado ainda. Falta salvar.": "p4-2.mp3",
+    "Clique em Salvar.": "p4-pedido.mp3",
+    "Este resumo mostra o que ficou gravado. Confira sempre antes de sair.": "p5-1.mp3",
+    "Clique em Fechar.": "p5-pedido.mp3",
+    "Agora a Agenda já oferece os horários da Ana.": "p6-1.mp3",
+    "Alguém faltou ou está de folga? Desligue esta chave, e a pessoa sai da distribuição automática.": "p6-2.mp3",
+    "Muito bem! Com o horário publicado, a Agenda só oferece o que a sua equipe pode atender.": "fim.mp3"
+  }
+}

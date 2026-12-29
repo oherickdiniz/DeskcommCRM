@@ -1,0 +1,17 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Este é o seu atendente de inteligência artificial. Na clínica, ele se chama Bia.": "p1-1.mp3",
+    "O selo Publicado diz que ele está respondendo os clientes agora.": "p1-2.mp3",
+    "Clique em Editar.": "p1-pedido.mp3",
+    "Aqui você escolhe se ele responde sozinho ou só sugere a resposta para a sua equipe.": "p2-1.mp3",
+    "Precisa parar a inteligência artificial na hora? É este botão.": "p2-2.mp3",
+    "Estas são as instruções. Escreva com suas palavras quem ele é e como deve falar.": "p3-1.mp3",
+    "Diga também o que ele não pode fazer, como prometer desconto ou dar conselho de saúde.": "p3-2.mp3",
+    "Deixe esta chave ligada. Com ela, o agente chama alguém da equipe quando o caso não é para ele.": "p4-1.mp3",
+    "Na aba Teste, você escreve como se fosse um cliente e vê a resposta. Nada vai para o WhatsApp.": "p5-1.mp3",
+    "Cada teste gasta um pouquinho do crédito da inteligência artificial.": "p5-2.mp3",
+    "Mudou as instruções? Salve o rascunho e depois publique. Só então os clientes percebem a mudança.": "p6-1.mp3",
+    "Muito bem! Mude uma coisa por vez e teste. Assim você sabe o que melhorou.": "fim.mp3"
+  }
+}

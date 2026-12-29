@@ -271,13 +271,16 @@ export const NAV_CATALOG = [
     // herda, e só sabe deixar mais devagar.
     href: "/app/campaigns",
     label: "Campanhas",
-    description: "Fale com uma lista de contatos que você escolhe, no ritmo do número.",
+    description: "Disparo em massa para uma lista de contatos, no ritmo que protege o número de bloqueio.",
     icon: "Megaphone",
     group: "crm",
     section: "O dia a dia da venda",
-    // SÓ NO HUB, como as demais telas de preparação: o quinto item do sidebar do
-    // CRM já fez o menu rolar 13px em 900px (e2e `navegacao.spec.ts`), e a
-    // campanha é montada de vez em quando, não aberta todo dia.
+    // No menu porque o dono procurou "disparo para lista de contatos" e não achou
+    // no hub. O menu não ganha linha: Meta Ads cedeu a dela (o hub de Análise é a
+    // porta), e assim ele segue cabendo em 900px (e2e `navegacao.spec.ts`).
+    // `manager` é o papel que a API exige até para listar.
+    minRole: "manager",
+    sidebar: true,
   },
   {
     href: "/app/contacts",
@@ -1140,8 +1143,8 @@ export const NAV_CATALOG = [
     // `manager`, e não o `viewer` de Desempenho: aqui não há recorte por
     // pessoa — orçamento e criativo são da empresa inteira. Mesmo grau dos
     // outros dois vizinhos do grupo.
+    // SEM `sidebar`: cedeu a linha a Campanhas; a porta é "Ver tudo em Análise".
     minRole: "manager",
-    sidebar: true,
   },
   {
     href: "/app/ads/google",
@@ -1561,6 +1564,17 @@ export const NAV_CATALOG = [
     // Módulo opcional da instalação, desligado por padrão (doc 37): a porta só
     // existe onde quem administra o servidor o ligou, em `/admin/sistema`.
     modulo: "banco_externo",
+  },
+  {
+    // As aulas narradas (`lib/tutoriais`). Vizinha da Ajuda, no rodapé fixo: a
+    // Ajuda diz onde clicar, o tutorial mostra clicando.
+    href: "/app/tutoriais",
+    label: "Tutoriais",
+    description: "Aulas curtas e narradas, tela por tela, sobre o que o seu acesso pode fazer.",
+    icon: "GraduationCap",
+    group: "organizacao",
+    section: "Ajuda",
+    sidebar: true,
   },
   {
     // A porta da ajuda dentro do produto (issue #3567, fatia F1). Fica por

@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AvisoSemOrganizacao } from "@/components/shell/AvisoSemOrganizacao";
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { Card } from "@/components/ui/card";
 import type { Role } from "@/lib/auth/types";
 import { permissaoDaCapacidade } from "@/lib/extensions/capacidades";
@@ -139,22 +140,31 @@ export function NavHub({
             {items.map((item) => {
               const Icon = item.icon;
               return (
-                <Link key={item.href} href={item.href} className="block">
-                  <Card className="flex h-full gap-3 p-4 transition-colors hover:border-border-strong">
-                    <Icon
-                      size={20}
-                      weight="regular"
-                      aria-hidden
-                      className="mt-0.5 shrink-0 text-muted-foreground"
-                    />
-                    <div>
-                      <h3 className="text-sm font-semibold">{traduzir(item.label, locale)}</h3>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {traduzir(item.description, locale)}
-                      </p>
-                    </div>
-                  </Card>
-                </Link>
+                // O tutorial fica por cima do cartão, e não dentro: botão dentro de link não vale.
+                <div key={item.href} className="group/cartao relative">
+                  <Link href={item.href} className="block h-full">
+                    <Card className="flex h-full gap-3 p-4 transition-colors group-has-[[data-testid=botao-tutorial]]/cartao:pr-12 hover:border-border-strong">
+                      <Icon
+                        size={20}
+                        weight="regular"
+                        aria-hidden
+                        className="mt-0.5 shrink-0 text-muted-foreground"
+                      />
+                      <div>
+                        <h3 className="text-sm font-semibold">{traduzir(item.label, locale)}</h3>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {traduzir(item.description, locale)}
+                        </p>
+                      </div>
+                    </Card>
+                  </Link>
+                  <BotaoTutorial
+                    tela={item.href}
+                    nomeDaTela={traduzir(item.label, locale)}
+                    soIcone
+                    className="absolute top-1 right-1 text-muted-foreground"
+                  />
+                </div>
               );
             })}
             {section === cartaoExtra?.section && cartaoExtra.node}

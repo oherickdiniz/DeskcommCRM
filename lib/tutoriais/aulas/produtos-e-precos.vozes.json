@@ -1,0 +1,18 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Este é o catálogo da empresa. É daqui que a inteligência artificial tira o preço para responder.": "p1-1.mp3",
+    "Vale para produto de prateleira e também para serviço.": "p1-2.mp3",
+    "Vamos cadastrar um.": "p1-3.mp3",
+    "Clique em Novo produto.": "p1-pedido.mp3",
+    "O código identifica o produto. Cada um tem o seu, sem repetir.": "p2-1.mp3",
+    "Escreva o nome como o cliente conhece.": "p2-2.mp3",
+    "E o preço do jeito normal, com vírgula.": "p2-3.mp3",
+    "Se for um serviço, desmarque o controle de estoque.": "p2-4.mp3",
+    "Clique em Salvar produto.": "p2-pedido.mp3",
+    "O produto já está na lista.": "p3-1.mp3",
+    "Mudou o preço? Use Editar. Parou de vender? Use Desativar.": "p3-2.mp3",
+    "Tem muitos produtos? Baixe esta planilha modelo, preencha e importe todos de uma vez.": "p3-3.mp3",
+    "Muito bem! Preço em dia no catálogo é resposta certa para o cliente.": "fim.mp3"
+  }
+}

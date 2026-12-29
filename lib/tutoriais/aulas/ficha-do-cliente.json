@@ -1,0 +1,281 @@
+{
+  "id": "ficha-do-cliente",
+  "trilha": "atendente",
+  "titulo": "Usar a ficha do cliente",
+  "resumo": "Veja quem é o cliente, coloque etiquetas e anote o próximo passo, sem sair da conversa.",
+  "fim": "Muito bem! Com a ficha em dia, qualquer pessoa da equipe continua o atendimento de onde você parou.",
+  "abrir": {
+    "href": "/app/inbox",
+    "rotulo": "Abrir o Inbox"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/inbox?filter=all&id=be100000-0000-4000-8000-000000000005",
+      "falas": [
+        {
+          "texto": "Ao lado da conversa fica a ficha do cliente. Nela você vê tudo sem trocar de tela."
+        },
+        {
+          "texto": "Daqui você já marca um compromisso para esta pessoa.",
+          "foco": {
+            "role": "link",
+            "nome": "Marcar compromisso"
+          }
+        },
+        {
+          "texto": "E aqui você coloca etiquetas, para lembrar o que é importante sobre ela.",
+          "foco": {
+            "role": "button",
+            "nome": "Tags do contato"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Tags do contato"
+      },
+      "pedido": "Clique em Tags do contato."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Tags do contato"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "role": "textbox",
+            "nome": "Adicionar tag ao contato"
+          },
+          "valor": "vip"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva a etiqueta e aperte Enter. Ela acompanha o cliente em todas as conversas.",
+          "foco": {
+            "role": "textbox",
+            "nome": "Adicionar tag ao contato"
+          }
+        },
+        {
+          "texto": "Para tirar uma etiqueta, clique no xis ao lado dela.",
+          "foco": {
+            "role": "button",
+            "nome": "Remover tag retorno",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "press",
+          "tecla": "Enter",
+          "alvo": {
+            "role": "textbox",
+            "nome": "Adicionar tag ao contato"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "button",
+            "nome": "Remover tag vip",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto, a etiqueta nova já aparece. Agora vamos ver o que está em aberto com ela.",
+          "foco": {
+            "role": "button",
+            "nome": "Remover tag vip",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "tab",
+        "nome": "Negócio",
+        "exato": true
+      },
+      "pedido": "Clique na aba Negócio."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 600
+        },
+        {
+          "acao": "press",
+          "tecla": "ArrowUp",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        },
+        {
+          "acao": "press",
+          "tecla": "ArrowUp",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        },
+        {
+          "acao": "press",
+          "tecla": "ArrowUp",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        },
+        {
+          "acao": "press",
+          "tecla": "ArrowUp",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        },
+        {
+          "acao": "press",
+          "tecla": "ArrowUp",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        },
+        {
+          "acao": "press",
+          "tecla": "ArrowUp",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        },
+        {
+          "acao": "press",
+          "tecla": "ArrowUp",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        },
+        {
+          "acao": "press",
+          "tecla": "ArrowUp",
+          "alvo": {
+            "role": "tab",
+            "nome": "Negócio",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui ficam os pedidos do cliente que ainda não foram resolvidos.",
+          "foco": {
+            "testid": "inbox-demandas"
+          }
+        },
+        {
+          "texto": "Este ainda não tem um próximo passo. Vamos anotar um, para ninguém esquecer.",
+          "foco": {
+            "testid": "marcar-proximo-passo"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "marcar-proximo-passo"
+      },
+      "pedido": "Clique em Marcar próximo passo."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "marcar-proximo-passo"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "campo-proximo-passo"
+          },
+          "valor": "Ligar para confirmar o curativo"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva em poucas palavras o que vai acontecer a seguir.",
+          "foco": {
+            "testid": "campo-proximo-passo"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "salvar-proximo-passo"
+      },
+      "pedido": "Clique em Salvar."
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "salvar-proximo-passo"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "demanda-com-proximo-passo"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto. Agora toda a equipe sabe o que falta fazer por esta cliente.",
+          "foco": {
+            "testid": "demanda-com-proximo-passo"
+          }
+        }
+      ]
+    }
+  ]
+}

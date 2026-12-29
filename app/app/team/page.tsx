@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { podeCriarPessoaComSenha } from "@/lib/auth/criar-pessoa-com-senha";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -77,7 +78,10 @@ export default async function TeamPage({
     <div className="flex h-full flex-col gap-6 md:p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("Equipe")}</h1>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("Equipe")}</h1>
+            <BotaoTutorial />
+          </div>
           <p className="text-sm text-muted-foreground">
             {t("Gestão de membros, roles e atendimento do tenant.")}
           </p>

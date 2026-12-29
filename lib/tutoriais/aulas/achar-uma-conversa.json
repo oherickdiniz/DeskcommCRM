@@ -1,0 +1,269 @@
+{
+  "id": "achar-uma-conversa",
+  "trilha": "atendente",
+  "titulo": "Achar uma conversa",
+  "resumo": "Encontre qualquer cliente na lista usando a busca, os filtros e as etiquetas.",
+  "fim": "Muito bem! Agora nenhum cliente se perde na sua lista. Experimente a busca no seu Inbox.",
+  "abrir": {
+    "href": "/app/inbox",
+    "rotulo": "Abrir o Inbox"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/inbox?filter=all",
+      "falas": [
+        {
+          "texto": "Nesta aula você vai aprender a encontrar um cliente, mesmo com a lista cheia."
+        },
+        {
+          "texto": "O jeito mais rápido é a busca. Ela procura pelo nome e pelo telefone.",
+          "foco": {
+            "role": "textbox",
+            "nome": "Buscar conversas",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "textbox",
+        "nome": "Buscar conversas",
+        "exato": true
+      },
+      "pedido": "Clique no campo de busca."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "role": "textbox",
+            "nome": "Buscar conversas",
+            "exato": true
+          },
+          "valor": "Mari"
+        },
+        {
+          "acao": "esperar",
+          "ms": 1000
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Com as primeiras letras do nome, a lista já mostra a Mariana.",
+          "foco": {
+            "css": "[data-conversation-id=\"be100000-0000-4000-8000-000000000001\"]"
+          }
+        },
+        {
+          "texto": "Agora veja este botão. Ele mostra só as conversas que ninguém leu ainda.",
+          "foco": {
+            "role": "button",
+            "nome": "Não lidos",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Não lidos",
+        "exato": true
+      },
+      "pedido": "Clique em Não lidos."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "role": "textbox",
+            "nome": "Buscar conversas",
+            "exato": true
+          },
+          "valor": ""
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Não lidos",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1000
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O botão ficou colorido. Isso quer dizer que o filtro está ligado.",
+          "foco": {
+            "role": "button",
+            "nome": "Não lidos",
+            "exato": true
+          }
+        },
+        {
+          "texto": "As etiquetas também ajudam. Elas marcam o assunto do cliente, como retorno ou convênio.",
+          "foco": {
+            "role": "button",
+            "nome": "Filtrar por tag",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Filtrar por tag",
+        "exato": true
+      },
+      "pedido": "Clique em Todas as tags."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Não lidos",
+            "exato": true
+          }
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Filtrar por tag",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "menuitemcheckbox",
+            "nome": "retorno",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui estão as etiquetas da clínica. Você pode marcar uma ou várias."
+        }
+      ],
+      "clicar": {
+        "role": "menuitemcheckbox",
+        "nome": "retorno",
+        "exato": true
+      },
+      "pedido": "Clique na etiqueta retorno."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "menuitemcheckbox",
+            "nome": "retorno",
+            "exato": true
+          }
+        },
+        {
+          "acao": "press",
+          "tecla": "Escape"
+        },
+        {
+          "acao": "esperar",
+          "ms": 1000
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto. Agora só aparece quem tem a etiqueta retorno.",
+          "foco": {
+            "css": "[data-conversation-id=\"be100000-0000-4000-8000-000000000005\"]"
+          }
+        },
+        {
+          "texto": "O filtro continua ligado até você desligar. É bom prestar atenção nisso.",
+          "foco": {
+            "role": "button",
+            "nome": "Filtrar por tag",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "role": "textbox",
+            "nome": "Buscar conversas",
+            "exato": true
+          },
+          "valor": "Joa"
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Nenhuma conversa com esses filtros",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A lista ficou vazia? Calma, nada foi apagado. São os filtros que esconderam as conversas.",
+          "foco": {
+            "texto": "Nenhuma conversa com esses filtros",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Este botão desliga todos os filtros de uma vez.",
+          "foco": {
+            "role": "button",
+            "nome": "Limpar filtros",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Limpar filtros",
+        "exato": true
+      },
+      "pedido": "Clique em Limpar filtros."
+    },
+    {
+      "id": "p7",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Limpar filtros",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1000
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A lista voltou inteira. Sempre que sentir falta de alguém, confira primeiro os filtros."
+        }
+      ]
+    }
+  ]
+}

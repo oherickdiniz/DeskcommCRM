@@ -1,0 +1,154 @@
+{
+  "id": "ensinar-a-ia",
+  "trilha": "dono",
+  "titulo": "Ensinar a IA sobre o seu negócio",
+  "resumo": "Escreva o que a inteligência artificial precisa saber para responder os clientes direito.",
+  "fim": "Muito bem! Quanto mais claro o material, melhor a resposta que o seu cliente recebe.",
+  "abrir": {
+    "href": "/app/ai/knowledge/sources",
+    "rotulo": "Abrir o Conhecimento"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/ai/knowledge/sources",
+      "falas": [
+        {
+          "texto": "O agente de inteligência artificial só responde bem sobre o que você ensinou."
+        },
+        {
+          "texto": "Tudo o que ele estuda fica nesta tela. São os materiais do seu negócio."
+        },
+        {
+          "texto": "Para ensinar algo novo, use este botão.",
+          "foco": {
+            "testid": "acervo-adicionar"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "acervo-adicionar"
+      },
+      "pedido": "Clique em Adicionar material."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "acervo-adicionar"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "material-tipos"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Perguntas e respostas é o melhor formato. Você escreve a dúvida e a resposta certa.",
+          "foco": {
+            "testid": "material-tipo-faq"
+          }
+        },
+        {
+          "texto": "Em Documento, você envia um arquivo pronto, como um manual ou uma política.",
+          "foco": {
+            "testid": "material-tipo-documento"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "material-nome"
+      },
+      "pedido": "Clique em Nome do material."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "material-nome"
+          },
+          "valor": "Primeira consulta de nutrição"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "material-conteudo"
+          },
+          "valor": "## Pergunta: Quanto tempo dura a primeira consulta de nutrição?\n## Resposta: Cerca de 1 hora. O retorno dura 30 minutos.\n\n## Pergunta: Preciso levar exames?\n## Resposta: Se tiver exames de sangue dos últimos 6 meses, traga."
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva a pergunta numa linha e a resposta na linha de baixo, seguindo este modelo.",
+          "foco": {
+            "testid": "material-conteudo"
+          }
+        },
+        {
+          "texto": "Use as dúvidas reais dos clientes, e coloque só o que é verdade hoje. Preço velho vira problema."
+        }
+      ],
+      "clicar": {
+        "testid": "material-criar"
+      },
+      "pedido": "Clique em Adicionar ao acervo."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "material-criar"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "css": "div[data-testid^='material-']:has-text('Primeira consulta de nutrição')"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O material entrou na lista. O sistema leva um tempinho para preparar.",
+          "foco": {
+            "css": "div[data-testid^='material-']:has-text('Primeira consulta de nutrição')"
+          }
+        },
+        {
+          "texto": "O selo verde, O agente já sabe, diz que aquele material está pronto.",
+          "foco": {
+            "texto": "O agente já sabe",
+            "exato": true,
+            "n": 0
+          }
+        },
+        {
+          "texto": "Se ficar em Esperando a chave ou Não entrou, avise quem cuida do seu sistema."
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "falas": [
+        {
+          "texto": "Mudou um preço ou uma regra? Volte aqui e use Editar conteúdo. O sistema prepara tudo de novo.",
+          "foco": {
+            "role": "button",
+            "nome": "Editar conteúdo",
+            "exato": true,
+            "n": 0
+          }
+        }
+      ]
+    }
+  ]
+}

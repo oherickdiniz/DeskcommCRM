@@ -1,0 +1,18 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Em Tarefas fica tudo o que você combinou de fazer: ligar para alguém, enviar um documento.": "p1-1.mp3",
+    "O que passou do prazo aparece primeiro, em Atrasadas. Comece sempre por aqui.": "p1-2.mp3",
+    "Fez a tarefa? Marque a caixinha ao lado dela.": "p1-3.mp3",
+    "Marque a tarefa da Mariana como feita.": "p1-pedido.mp3",
+    "Pronto, ela saiu da lista. Agora vamos anotar uma tarefa nova.": "p2-1.mp3",
+    "Clique em Nova tarefa.": "p2-pedido.mp3",
+    "Escreva a tarefa numa frase curta. Este é o único campo obrigatório.": "p3-1.mp3",
+    "Coloque um prazo. É ele que faz a tarefa aparecer no dia certo.": "p3-2.mp3",
+    "Aqui você escolhe quem vai fazer. Pode ser você ou um colega.": "p3-3.mp3",
+    "Clique em Salvar.": "p3-pedido.mp3",
+    "A tarefa nova já está na lista. Como ficou sem prazo, ela entrou em Sem prazo.": "p4-1.mp3",
+    "Para mudar alguma coisa depois, passe o mouse na linha e use o lápis.": "p4-2.mp3",
+    "Muito bem! Comece o dia por aqui, e nada do que você combinou com um cliente fica para trás.": "fim.mp3"
+  }
+}

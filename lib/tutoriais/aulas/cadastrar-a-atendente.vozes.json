@@ -1,0 +1,25 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Cada pessoa que atende precisa do próprio acesso. Assim você sabe quem falou com cada cliente.": "p1-1.mp3",
+    "Esta é a sua equipe, com o papel de cada um.": "p1-2.mp3",
+    "Para chamar alguém, use este botão.": "p1-3.mp3",
+    "Clique em Convidar membros.": "p1-pedido.mp3",
+    "Escreva o e-mail da pessoa. Se forem várias, coloque uma em cada linha.": "p2-1.mp3",
+    "O papel decide o que ela pode fazer. Para quem atende, deixe em Secretária.": "p2-2.mp3",
+    "Cuidado com o papel Dono. Quem recebe esse papel pode tudo na empresa, como você.": "p2-3.mp3",
+    "Clique em Enviar convites.": "p2-pedido.mp3",
+    "O convite da Joana está aqui embaixo. Pendente quer dizer que ela ainda não aceitou.": "p3-1.mp3",
+    "Apareceu Não saiu? O e-mail não foi enviado. Então mande o link para ela pelo WhatsApp.": "p3-2.mp3",
+    "Clique em Copiar link.": "p3-pedido.mp3",
+    "Pronto, o link foi copiado. Agora é só colar numa conversa com a Joana.": "p4-1.mp3",
+    "O convite vale por vinte e quatro horas. Depois disso, ele precisa ser reenviado.": "p4-2.mp3",
+    "E quando alguém sai da empresa? Tire o acesso no mesmo dia.": "p5-1.mp3",
+    "Na linha da pessoa, os três pontinhos abrem as opções.": "p5-2.mp3",
+    "Clique nos três pontinhos da Ana.": "p5-pedido.mp3",
+    "Escolhendo Revogar acesso, o sistema pede esta confirmação.": "p6-1.mp3",
+    "A pessoa não entra mais, e as conversas que estavam com ela voltam para a Fila.": "p6-2.mp3",
+    "A Ana continua na equipe. Clique em Cancelar.": "p6-pedido.mp3",
+    "Muito bem! Cada pessoa com o próprio acesso, e você sempre sabe quem fez o quê.": "fim.mp3"
+  }
+}

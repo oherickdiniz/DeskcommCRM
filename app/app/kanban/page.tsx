@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { Kanban } from "@/lib/ui/icons";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -97,7 +98,10 @@ export default async function KanbanPickerPage({
             era maior do que o comentário contava: são QUATRO assertions em TRÊS
             specs, e `pipelines-gestao.spec.ts` — a spec da própria feature que
             gerou o comentário — é uma delas. Todas atualizadas junto. */}
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Funis")}</h1>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("Funis")}</h1>
+          <BotaoTutorial />
+        </div>
       </header>
 
       <FunisClient

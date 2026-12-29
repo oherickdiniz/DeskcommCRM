@@ -49,6 +49,8 @@ export {
   WifiHigh,
   Brain,
   ArrowsClockwise,
+  SpeakerHigh,
+  SpeakerSlash,
   Dot,
   // actions
   ArrowBendUpLeft,
@@ -107,6 +109,7 @@ export {
   Sun,
   Moon,
   MonitorPlay,
+  GraduationCap,
   // conversation
   ChatCircle,
   WhatsappLogo,

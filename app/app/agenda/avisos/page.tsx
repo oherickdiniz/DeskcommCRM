@@ -13,6 +13,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -34,7 +35,10 @@ export default async function AvisoDeAgendamentoPage() {
   return (
     <div className="flex h-full flex-col gap-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Aviso de agendamento", idioma)}</h1>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Aviso de agendamento", idioma)}</h1>
+          <BotaoTutorial />
+        </div>
         <p className="text-sm text-muted-foreground">
           {traduzir(
             "Receba no WhatsApp cada horário marcado, remarcado ou cancelado, e às 7h o resumo do dia.",

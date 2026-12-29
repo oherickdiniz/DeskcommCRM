@@ -1,0 +1,67 @@
+{
+  "id": "o-dia-da-empresa",
+  "trilha": "dono",
+  "titulo": "Ver como foi o dia",
+  "resumo": "Em uma tela só, veja quem chegou, quem está esperando e guarde o relatório do dia.",
+  "fim": "Muito bem! Cinco minutos no fim do dia bastam para saber como foi.",
+  "abrir": {
+    "href": "/app/operacao",
+    "rotulo": "Abrir a Operação do dia"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/operacao",
+      "falas": [
+        {
+          "texto": "Esta tela resume o dia da empresa. Ela fica em Análise, no menu Ver tudo em Análise."
+        },
+        {
+          "texto": "Aqui você vê quantas pessoas novas chamaram hoje.",
+          "foco": {
+            "texto": "Conversas novas no dia",
+            "exato": true
+          }
+        },
+        {
+          "texto": "E aqui, quem está esperando alguém da equipe agora, e há quanto tempo.",
+          "foco": {
+            "texto": "Aguardando uma pessoa (agora)",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Para ver outro dia, troque a data.",
+          "foco": {
+            "css": "input[type=date]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "rota": "/app/operacao/relatorios",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "texto": "Salvar o relatório automaticamente todo dia",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Em Relatórios salvos, o sistema pode guardar um resumo por dia, sozinho.",
+          "foco": {
+            "texto": "Salvar o relatório automaticamente todo dia",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Ligue a chave, escolha a hora e salve."
+        }
+      ]
+    }
+  ]
+}

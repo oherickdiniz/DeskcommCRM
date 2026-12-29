@@ -1,0 +1,20 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "As etapas são as colunas do funil. Elas devem contar o caminho que o seu cliente faz até comprar.": "p1-1.mp3",
+    "Cada quadro é um funil da empresa. Vamos abrir o Pilates.": "p1-2.mp3",
+    "Clique em Pilates.": "p1-pedido.mp3",
+    "Estas são as colunas do Pilates, na ordem em que o cliente avança. Aqui você muda o nome de cada uma.": "abrir-1.mp3",
+    "No fim da lista, dá para criar uma. Vamos fazer a de quem ainda não pagou.": "nova-1.mp3",
+    "Clique em Acrescentar etapa ao fim.": "nova-pedido.mp3",
+    "Dê um nome curto, que a equipe entenda na hora.": "p2-1.mp3",
+    "Clique em Criar.": "p2-pedido.mp3",
+    "A etapa nova entra no fim da lista. Com esta seta, você leva ela para o lugar certo.": "p3-1.mp3",
+    "Duas colunas são especiais. Nesta aqui, o negócio vira venda.": "p4-1.mp3",
+    "E nesta, ele conta como perdido.": "p4-2.mp3",
+    "Os números de venda saem dessas duas. Só mude se tiver certeza.": "p4-3.mp3",
+    "Este é o tempo parado, em dias, até o negócio aparecer como esfriando.": "p5-1.mp3",
+    "Para tirar uma coluna, use Arquivar. O sistema pergunta para onde vão os clientes que estão nela.": "p5-2.mp3",
+    "Muito bem! Poucas etapas, com nomes claros, funcionam melhor.": "fim.mp3"
+  }
+}

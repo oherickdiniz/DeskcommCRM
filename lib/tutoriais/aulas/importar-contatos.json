@@ -1,0 +1,101 @@
+{
+  "id": "importar-contatos",
+  "trilha": "dono",
+  "titulo": "Trazer contatos de uma planilha",
+  "resumo": "Coloque a sua lista de clientes no sistema de uma vez, sem digitar um por um.",
+  "fim": "Muito bem! Com a lista no sistema, você já pode separar os clientes e fazer um disparo.",
+  "abrir": {
+    "href": "/app/contacts",
+    "rotulo": "Abrir os Contatos"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/contacts",
+      "falas": [
+        {
+          "texto": "Já tem uma lista de clientes? Não precisa digitar um por um."
+        },
+        {
+          "texto": "Aqui ficam todos os contatos da empresa. Este botão traz a sua planilha.",
+          "foco": {
+            "role": "button",
+            "nome": "Importar CSV",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Importar CSV",
+        "exato": true
+      },
+      "pedido": "Clique em Importar CSV."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Importar CSV",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A primeira linha da planilha precisa ter os títulos, como nome, telefone e e-mail.",
+          "foco": {
+            "role": "dialog"
+          }
+        },
+        {
+          "texto": "Crie também uma coluna chamada tags, com uma etiqueta para o grupo. Ela ajuda muito na hora do disparo."
+        },
+        {
+          "texto": "No Excel ou no Google Planilhas, salve como CSV. Se a lista for grande, o sistema envia em partes sozinho."
+        },
+        {
+          "texto": "Escolha o arquivo aqui e confirme.",
+          "foco": {
+            "rotulo": "Arquivo CSV",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "rota": "/app/contacts",
+      "falas": [
+        {
+          "texto": "Quem já está cadastrado com o mesmo telefone não entra repetido."
+        },
+        {
+          "texto": "Se aparecer alguém em dobro, este botão junta os dois cadastros.",
+          "foco": {
+            "role": "button",
+            "nome": "Duplicados",
+            "exato": true
+          }
+        },
+        {
+          "texto": "E por aqui você baixa a sua lista, quando quiser.",
+          "foco": {
+            "role": "button",
+            "nome": "Exportar",
+            "exato": true
+          }
+        }
+      ]
+    }
+  ]
+}

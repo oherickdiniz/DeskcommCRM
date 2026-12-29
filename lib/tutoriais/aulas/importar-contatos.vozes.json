@@ -1,0 +1,16 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Já tem uma lista de clientes? Não precisa digitar um por um.": "p1-1.mp3",
+    "Aqui ficam todos os contatos da empresa. Este botão traz a sua planilha.": "p1-2.mp3",
+    "Clique em Importar CSV.": "p1-pedido.mp3",
+    "A primeira linha da planilha precisa ter os títulos, como nome, telefone e e-mail.": "p2-1.mp3",
+    "Crie também uma coluna chamada tags, com uma etiqueta para o grupo. Ela ajuda muito na hora do disparo.": "p2-2.mp3",
+    "No Excel ou no Google Planilhas, salve como CSV. Se a lista for grande, o sistema envia em partes sozinho.": "p2-3.mp3",
+    "Escolha o arquivo aqui e confirme.": "p2-4.mp3",
+    "Quem já está cadastrado com o mesmo telefone não entra repetido.": "p3-1.mp3",
+    "Se aparecer alguém em dobro, este botão junta os dois cadastros.": "p3-2.mp3",
+    "E por aqui você baixa a sua lista, quando quiser.": "p3-3.mp3",
+    "Muito bem! Com a lista no sistema, você já pode separar os clientes e fazer um disparo.": "fim.mp3"
+  }
+}

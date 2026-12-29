@@ -5048,6 +5048,24 @@ Tela: IA › Memória, como gerente. A anotação nasce pendente (`crm_save_org_
 
 **Não provado pela tela:** a jornada inteira no navegador, com um agente real anotando.
 
+## J84 — Aprender o CRM por uma aula narrada, clicando junto `[P1]` (2026-12-28)
+
+Tela: menu › **Tutoriais**, ao lado de Ajuda. As fotos são do CRM real com dados fictícios (`curso/capturar-tutoriais.ts`).
+
+| Caso | O quê | Prioridade | Prova | Onde |
+|---|---|---|---|---|
+| J84.1 | Cada login abre a lista | P1 | O atendente vê só as aulas dele; o dono, as dele e as do atendente; o administrador, todas. Guia sem aula pronta não aparece | `tests/unit/tutoriais.test.ts`; `evidence/tutoriais/lista.jpg`; como dono, com as aulas dele, `evidence/tutoriais/lista-dono.jpg` |
+| J84.2 | Assistir e clicar junto | P1 | A voz explica, a imagem aproxima e a aula espera o clique; no lugar errado, avisa e continua esperando | `components/tutoriais/AulaNarrada.test.tsx`; `evidence/tutoriais/sua-vez.jpg` |
+| J84.3 | Terminar | P2 | Oferece abrir a tela ensinada, e a lista marca a aula como concluída neste navegador | os mesmos testes; `evidence/tutoriais/fim.jpg` |
+| J84.4 | Assistir no celular (375 px) | P1 | O destaque cabe na imagem, os botões cabem na tela e nada transborda | `evidence/tutoriais/celular.jpg` |
+| J84.5 | Áudio que não carrega, ou voz desligada | P2 | A voz do navegador assume; sem ela, a aula segue pelas legendas, no tempo de leitura | `tests/unit/tutoriais.test.ts` |
+| J84.6 | Abrir a aula de dentro da tela | P1 | O botão Tutorial aparece só na tela que tem aula para aquele login; com várias, oferece a lista; na aula, "Voltar para a tela" devolve a conversa ou o filtro em que a pessoa estava. Aula quebrada some com o botão, nunca com o sistema | `components/tutoriais/BotaoTutorial.test.tsx`; `tests/unit/tutoriais.test.ts`; `evidence/tutoriais/botao-na-tela.jpg`, `evidence/tutoriais/botao-nos-cartoes.jpg`, `evidence/tutoriais/botao-no-celular.jpg` |
+
+**Provado pela tela** com `next dev` sobre um Supabase local novo do `supabase/baseline.sql`, nos logins de atendente, gerente e administrador, no
+Chrome: os 148 áudios gravados das nove aulas do atendente tocaram até o fim e na ordem, clicando em cada passo, em 1280 px e em 375 px; com os áudios bloqueados, a primeira aula seguiu.
+Os 383 áudios das outras trinta aulas tocaram até o fim e na ordem, em 1280 px, com a reprodução acelerada em 8×; em 375 px, cinco dessas aulas. A voz do navegador não entrou em nenhuma.
+**Não provado:** o build de produção, iPhone e Android.
+
 ## J82 — Publicar o agente vendo o que muda, e ser avisado do rascunho que um aplicativo salvou `[P1]` (2026-12-23)
 
 Tela: Agente de IA › o agente › **Publicar vN**. A caixa de confirmação mostrava só quantos caracteres o texto ganhou ou

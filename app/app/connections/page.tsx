@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { supportWriteError } from "@/lib/impersonate/support";
@@ -46,7 +47,10 @@ export default async function ConnectionsPage() {
   return (
     <div className="flex h-full flex-col gap-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Conexões", idioma)}</h1>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Conexões", idioma)}</h1>
+          <BotaoTutorial />
+        </div>
         <p className="text-sm text-muted-foreground">
           {traduzir(
             "Por onde seu negócio fala com o cliente. Conecte números por QR ou o número oficial da Meta, e acompanhe a saúde de cada um.",

@@ -136,6 +136,9 @@ describe("sidebarGroups", () => {
     const crm = sidebarGroups(true, null).find((g) => g.group.id === "crm");
     expect(crm?.items.map((i) => i.href)).toEqual([
       "/app/kanban",
+      // Disparo para lista: entrou na linha que era de Meta Ads (Análise), sem
+      // aumentar o menu. O teste de dobra do e2e segue valendo.
+      "/app/campaigns",
       "/app/contacts",
       "/app/tasks",
       // "/app/calls" (telefonia por SIP) NÃO entra aqui, e a ausência é a

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { useT } from "@/hooks/i18n/useT";
 import {
   Plus,
@@ -274,7 +275,10 @@ export function ContactsListClient() {
     <div className="space-y-4 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("Contatos")}</h1>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("Contatos")}</h1>
+            <BotaoTutorial />
+          </div>
           <p className="text-sm text-muted-foreground">
             {t("Customer 360 — busque, filtre e gerencie contatos.")}
           </p>

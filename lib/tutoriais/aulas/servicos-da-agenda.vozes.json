@@ -1,0 +1,16 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Esta lista é o cardápio da sua Agenda. Só dá para marcar o que está aqui.": "p1-1.mp3",
+    "Cada linha mostra o nome, quanto tempo dura e onde acontece.": "p1-2.mp3",
+    "Um aviso amarelo quer dizer que falta escolher quem atende. Sem isso, não há horário para oferecer.": "p1-3.mp3",
+    "Vamos criar um serviço. Clique em Novo tipo de agendamento.": "p1-pedido.mp3",
+    "Dê um nome que o cliente entenda. Aqui é Retorno de fisioterapia.": "p2-1.mp3",
+    "Coloque a duração de verdade, em minutos. É ela que evita um cliente em cima do outro.": "p2-2.mp3",
+    "Por fim, escolha quem atende. Os horários oferecidos serão os dessa pessoa.": "p3-1.mp3",
+    "Clique em Criar tipo.": "p3-pedido.mp3",
+    "O serviço novo entrou na lista e já pode ser marcado.": "p4-1.mp3",
+    "Parou de oferecer um serviço? Use Desativar. Ele sai da Agenda, e dá para ligar de novo depois.": "p4-2.mp3",
+    "Muito bem! Com os serviços em ordem, a equipe marca sem errar o tempo nem a pessoa.": "fim.mp3"
+  }
+}

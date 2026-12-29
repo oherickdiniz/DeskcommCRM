@@ -1,0 +1,23 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Nesta aula você vai aprender a encontrar um cliente, mesmo com a lista cheia.": "p1-1.mp3",
+    "O jeito mais rápido é a busca. Ela procura pelo nome e pelo telefone.": "p1-2.mp3",
+    "Clique no campo de busca.": "p1-pedido.mp3",
+    "Com as primeiras letras do nome, a lista já mostra a Mariana.": "p2-1.mp3",
+    "Agora veja este botão. Ele mostra só as conversas que ninguém leu ainda.": "p2-2.mp3",
+    "Clique em Não lidos.": "p2-pedido.mp3",
+    "O botão ficou colorido. Isso quer dizer que o filtro está ligado.": "p3-1.mp3",
+    "As etiquetas também ajudam. Elas marcam o assunto do cliente, como retorno ou convênio.": "p3-2.mp3",
+    "Clique em Todas as tags.": "p3-pedido.mp3",
+    "Aqui estão as etiquetas da clínica. Você pode marcar uma ou várias.": "p4-1.mp3",
+    "Clique na etiqueta retorno.": "p4-pedido.mp3",
+    "Pronto. Agora só aparece quem tem a etiqueta retorno.": "p5-1.mp3",
+    "O filtro continua ligado até você desligar. É bom prestar atenção nisso.": "p5-2.mp3",
+    "A lista ficou vazia? Calma, nada foi apagado. São os filtros que esconderam as conversas.": "p6-1.mp3",
+    "Este botão desliga todos os filtros de uma vez.": "p6-2.mp3",
+    "Clique em Limpar filtros.": "p6-pedido.mp3",
+    "A lista voltou inteira. Sempre que sentir falta de alguém, confira primeiro os filtros.": "p7-1.mp3",
+    "Muito bem! Agora nenhum cliente se perde na sua lista. Experimente a busca no seu Inbox.": "fim.mp3"
+  }
+}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { ArrowRight, ArrowSquareOut, BookOpen, CaretDoubleLeft, CaretDoubleRight, CaretDown, Gear } from "@/lib/ui/icons";
+import { ArrowRight, ArrowSquareOut, CaretDoubleLeft, CaretDoubleRight, CaretDown, Gear } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 import { toggleSidebar } from "@/app/actions/shell/toggleSidebar";
 import { useAuth } from "@/hooks/auth/AuthProvider";
@@ -74,7 +74,7 @@ export function SidebarContent({
   const grupoDoRodape = todos.find((g) => g.group.id === GRUPO_NO_RODAPE);
   const rodape = grupoDoRodape?.group.hub;
   /**
-   * "Ajuda" é o ÚLTIMO item do rodapé fixo (issue #3567), e chega por `href` em
+   * "Tutoriais" e "Ajuda" fecham o rodapé fixo (issue #3567), e chegam por `href` em
    * vez de uma segunda lista escrita aqui: a entrada vive no `NAV_CATALOG` com
    * `sidebar: true`, então atravessa o mesmo filtro de papel, de módulo e de
    * área personalizada que todo o resto do menu. Um `Link` de Ajuda escrito à
@@ -85,7 +85,9 @@ export function SidebarContent({
    * `menu-prefetch-so-por-intencao` lê o TEXTO do arquivo, comentário incluído,
    * e uma tag de exemplo aqui é indistinguível de um link de verdade para ela.
    */
-  const ajuda = grupoDoRodape?.items.find((d) => d.href === "/app/ajuda");
+  const ajuda = ["/app/tutoriais", "/app/ajuda"].flatMap(
+    (href) => grupoDoRodape?.items.find((d) => d.href === href) ?? [],
+  );
 
   /**
    * Grupo fechado é preferência POR NAVEGADOR, não por conta: começa vazio (tudo
@@ -525,31 +527,35 @@ export function SidebarContent({
             {!collapsed && <span className="truncate">{t(rodape.label)}</span>}
           </Link>
         )}
-        {ajuda && (
-          // Último link do rodapé, como pedido na issue #3567: é o que se
-          // procura quando o resto não respondeu. Mesmas classes do link de
-          // Configurações acima — rodapé com dois pesos diferentes lê-se como
-          // dois assuntos diferentes.
-          <Link
-            href={ajuda.href}
-            {...intencao(ajuda.href)}
-            title={collapsed ? t(ajuda.label) : undefined}
-            aria-current={pathname.startsWith(ajuda.href) ? "page" : undefined}
-            onClick={onNavigate}
-            className={cn(
-              "mb-0.5 flex items-center gap-3 rounded-md px-3 py-1 text-sm transition-colors",
-              classeDoItem(ajuda.href),
-              pathname.startsWith(ajuda.href) && CLASSE_DO_ITEM_ATIVO,
-              pathname.startsWith(ajuda.href)
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-              collapsed && "justify-center px-2",
-            )}
-          >
-            <BookOpen size={18} aria-hidden />
-            {!collapsed && <span className="truncate">{t(ajuda.label)}</span>}
-          </Link>
-        )}
+        {/* Últimos links do rodapé, como pedido na issue #3567: é o que se
+            procura quando o resto não respondeu. Mesmas classes do link de
+            Configurações acima — rodapé com dois pesos diferentes lê-se como
+            dois assuntos diferentes. Lado a lado porque o rodapé é medido para o
+            menu caber em 1280×900 (`tests/e2e/navegacao.spec.ts`). */}
+        <div className={cn(!collapsed && "flex gap-0.5")}>
+          {ajuda.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              {...intencao(item.href)}
+              title={collapsed ? t(item.label) : undefined}
+              aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+              onClick={onNavigate}
+              className={cn(
+                "mb-0.5 flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-1 text-sm transition-colors",
+                classeDoItem(item.href),
+                pathname.startsWith(item.href) && CLASSE_DO_ITEM_ATIVO,
+                pathname.startsWith(item.href)
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                collapsed && "justify-center px-2",
+              )}
+            >
+              <item.icon size={18} aria-hidden />
+              {!collapsed && <span className="truncate">{t(item.label)}</span>}
+            </Link>
+          ))}
+        </div>
         <VersionFooter collapsed={collapsed} onNavigate={onNavigate} />
       </div>
     </>

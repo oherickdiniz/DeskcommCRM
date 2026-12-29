@@ -1,0 +1,23 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Esta é a Agenda. Aqui estão os próximos compromissos, com o dia, a hora e quem atende.": "p1-1.mp3",
+    "Com estas setas você muda de semana.": "p1-2.mp3",
+    "E aqui você escolhe ver um dia, a semana ou o mês inteiro.": "p1-3.mp3",
+    "Para marcar um horário, use este botão.": "p1-4.mp3",
+    "Clique em Novo agendamento.": "p1-pedido.mp3",
+    "Primeiro, diga quem vai ser atendido.": "p2-1.mp3",
+    "Clique no campo Quem será atendido.": "p2-pedido.mp3",
+    "Digite o nome e escolha a pessoa na lista. Se ela for nova, dá para criar o cadastro ali mesmo.": "p3-1.mp3",
+    "Clique em Mariana Souza.": "p3-pedido.mp3",
+    "Confira o resumo. Ele mostra quem atende, a duração e o local.": "p4-1.mp3",
+    "Agora o dia. Os dias pintados no calendário têm horário livre.": "p4-2.mp3",
+    "Clique neste dia.": "p4-pedido.mp3",
+    "Estes são os horários livres. Os ocupados nem aparecem, então não tem como marcar dois juntos.": "p5-1.mp3",
+    "Clique no primeiro horário.": "p5-pedido.mp3",
+    "Confira o dia e a hora com o cliente antes de confirmar.": "p6-1.mp3",
+    "Clique em Confirmar.": "p6-pedido.mp3",
+    "Marcado! O compromisso já está na agenda, e toda a equipe consegue ver.": "p7-1.mp3",
+    "Muito bem! Agora você já sabe marcar um horário. A agenda da sua empresa está esperando.": "fim.mp3"
+  }
+}

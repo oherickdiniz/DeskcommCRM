@@ -1,0 +1,330 @@
+{
+  "id": "disparo-para-uma-lista",
+  "trilha": "dono",
+  "titulo": "Disparar para uma lista de contatos",
+  "resumo": "Monte um disparo com a sua planilha e um ritmo seguro, para não ter o número bloqueado.",
+  "fim": "Muito bem! Comece com listas pequenas e aumente aos poucos. O seu número agradece.",
+  "abrir": {
+    "href": "/app/campaigns",
+    "rotulo": "Abrir as Campanhas"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/campaigns",
+      "falas": [
+        {
+          "texto": "Disparo é mandar a mesma mensagem para uma lista de contatos. No sistema, ele se chama Campanha."
+        },
+        {
+          "texto": "Ele fica aqui no menu, em Campanhas.",
+          "foco": {
+            "role": "link",
+            "nome": "Campanhas",
+            "exato": true,
+            "n": 0
+          }
+        },
+        {
+          "texto": "Cada disparo aparece nesta lista. Vamos criar um."
+        }
+      ],
+      "clicar": {
+        "role": "link",
+        "nome": "Nova campanha",
+        "exato": true
+      },
+      "pedido": "Clique em Nova campanha."
+    },
+    {
+      "id": "p2",
+      "rota": "/app/campaigns/new",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Nome da campanha",
+            "exato": true
+          },
+          "valor": "Novidades para a minha lista"
+        },
+        {
+          "acao": "selecionar",
+          "alvo": {
+            "rotulo": "Enviar pelo número",
+            "exato": true
+          },
+          "opcao": "Recepção Bem Viver"
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "planilha-na-campanha"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Sua lista está numa planilha? Este quadro traz os contatos e já monta a lista do disparo.",
+          "foco": {
+            "testid": "planilha-na-campanha"
+          }
+        },
+        {
+          "texto": "A planilha precisa ter nome e telefone com DDD, salva no formato CSV."
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Carregar planilha CSV",
+        "exato": true
+      },
+      "pedido": "Clique em Carregar planilha CSV."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Carregar planilha CSV",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui você escolhe o arquivo e confirma a importação.",
+          "foco": {
+            "role": "dialog"
+          }
+        },
+        {
+          "texto": "Marque sempre esta caixinha. Sem ela, quem já é seu contato fica de fora do disparo.",
+          "foco": {
+            "css": "label:has([data-testid='acrescentar-etiquetas'])"
+          }
+        },
+        {
+          "texto": "O sistema cria uma etiqueta só para essa lista. Assim dá para usar a mesma lista de novo."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "press",
+          "tecla": "Escape"
+        },
+        {
+          "acao": "esperar",
+          "ms": 500
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Sem falar com a gente há (dias)",
+            "exato": true
+          },
+          "valor": "30"
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Ver quantas pessoas",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Também dá para disparar para quem já está no sistema. Por exemplo, quem não fala com você há trinta dias.",
+          "foco": {
+            "rotulo": "Sem falar com a gente há (dias)",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Este campo limita o tamanho da lista. Para começar, até cem pessoas está bom.",
+          "foco": {
+            "rotulo": "Máximo de contatos nesta campanha",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Texto da mensagem",
+            "exato": true
+          },
+          "valor": "{{saudacao}}, {{primeiro_nome}}! Aqui é da Clínica Bem Viver. Temos horários novos em janeiro. Quer que eu veja um para você?"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Na mensagem, estes códigos entre chaves trocam sozinhos. Cada cliente recebe com o próprio nome.",
+          "foco": {
+            "rotulo": "Texto da mensagem",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Se quiser, mande junto uma imagem, um vídeo ou um PDF.",
+          "foco": {
+            "texto": "Imagem, vídeo ou PDF (opcional)",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Intervalo mínimo entre mensagens (segundos)",
+            "exato": true
+          },
+          "valor": "60"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Intervalo máximo (segundos, opcional)",
+            "exato": true
+          },
+          "valor": "180"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Máximo por dia",
+            "exato": true
+          },
+          "valor": "50"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Máximo por hora",
+            "exato": true
+          },
+          "valor": "15"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Enviar só a partir das (hora)",
+            "exato": true
+          },
+          "valor": "9"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Parar de enviar às (hora)",
+            "exato": true
+          },
+          "valor": "18"
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar rascunho",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Agora o mais importante para não ser bloqueado. O ritmo."
+        },
+        {
+          "texto": "Coloque um tempo mínimo e um máximo. Cada mensagem espera um tempo diferente, como uma pessoa faria.",
+          "foco": {
+            "rotulo": "Intervalo máximo (segundos, opcional)",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Limite também quantas saem por dia e por hora.",
+          "foco": {
+            "rotulo": "Máximo por dia",
+            "exato": true
+          }
+        },
+        {
+          "texto": "E mande só em horário comercial.",
+          "foco": {
+            "rotulo": "Enviar só a partir das (hora)",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Salvar rascunho",
+        "exato": true
+      },
+      "pedido": "Clique em Salvar rascunho."
+    },
+    {
+      "id": "p7",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar rascunho",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "button",
+            "nome": "Preparar lista",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O disparo está guardado, e nada foi enviado ainda.",
+          "foco": {
+            "texto": "Rascunho",
+            "exato": true,
+            "n": 0
+          }
+        },
+        {
+          "texto": "O próximo passo é este botão. Ele confere a lista e tira quem não pode receber.",
+          "foco": {
+            "role": "button",
+            "nome": "Preparar lista",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Depois você manda um teste para você mesmo e inicia. A aula Fazer uma campanha mostra essa parte."
+        }
+      ]
+    }
+  ]
+}

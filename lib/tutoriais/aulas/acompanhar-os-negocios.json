@@ -1,0 +1,174 @@
+{
+  "id": "acompanhar-os-negocios",
+  "trilha": "dono",
+  "titulo": "Acompanhar os negócios no funil",
+  "resumo": "Veja em que pé está cada cliente, quem ficou parado e o que foi ganho ou perdido.",
+  "fim": "Muito bem! Olhe o funil todo dia por cinco minutos. Ele mostra onde o dinheiro está parado.",
+  "abrir": {
+    "href": "/app/kanban",
+    "rotulo": "Abrir os Funis"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/kanban",
+      "antes": [
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "group",
+            "nome": "Negócio: Avaliação de fisioterapia — Roberto Almeida",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O funil mostra o caminho do cliente, do primeiro contato até fechar com você."
+        },
+        {
+          "texto": "Cada coluna é uma etapa. No alto aparecem quantos clientes estão nela e quanto valem.",
+          "foco": {
+            "css": "[data-etapa-do-quadro]:has(input[aria-label='Nome da etapa «Primeiro contato»']) [data-cabecalho-da-etapa]"
+          }
+        },
+        {
+          "texto": "Cada cartão é um negócio, com o valor, a última mensagem e quem está cuidando.",
+          "foco": {
+            "role": "group",
+            "nome": "Negócio: Avaliação de fisioterapia — Roberto Almeida",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "falas": [
+        {
+          "texto": "Esta faixa laranja é um alerta. O cliente está parado, sem resposta, há dias.",
+          "foco": {
+            "role": "group",
+            "nome": "Negócio: Avaliação odontológica — Sérgio Tavares",
+            "exato": true
+          }
+        },
+        {
+          "texto": "São esses que você deve cobrar da equipe primeiro. É venda esfriando."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "hover",
+          "alvo": {
+            "role": "group",
+            "nome": "Negócio: Clareamento dental — Juliana Castro",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Quando o cliente avança, arraste o cartão para a próxima coluna."
+        },
+        {
+          "texto": "A Juliana fechou o clareamento. Com o mouse em cima do cartão, aparecem três pontinhos.",
+          "foco": {
+            "role": "group",
+            "nome": "Negócio: Clareamento dental — Juliana Castro",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Ações do negócio",
+        "dentro": {
+          "role": "group",
+          "nome": "Negócio: Clareamento dental — Juliana Castro",
+          "exato": true
+        }
+      },
+      "pedido": "Clique no canto do cartão da Juliana, onde ficam os três pontinhos."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Ações do negócio",
+            "dentro": {
+              "role": "group",
+              "nome": "Negócio: Clareamento dental — Juliana Castro",
+              "exato": true
+            }
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "menu"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Daqui você muda a etapa, troca o responsável ou encerra o negócio.",
+          "foco": {
+            "role": "menu"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "menuitem",
+        "nome": "Marcar como ganho",
+        "exato": true
+      },
+      "pedido": "Clique em Marcar como ganho."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "menuitem",
+            "nome": "Marcar como ganho",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1800
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "css": "[role=group][aria-label^='Negócio']:has-text('Mariana Souza')"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O cartão da Juliana foi para Em tratamento, que é a etapa de ganho desta clínica.",
+          "foco": {
+            "role": "group",
+            "nome": "Negócio: Clareamento dental — Juliana Castro",
+            "exato": true
+          }
+        },
+        {
+          "texto": "E quando não dá certo, use Marcar como perdido. O sistema pergunta o motivo."
+        },
+        {
+          "texto": "Peça para a equipe sempre escolher o motivo certo. É ele que mostra por que você perde vendas."
+        }
+      ]
+    }
+  ]
+}

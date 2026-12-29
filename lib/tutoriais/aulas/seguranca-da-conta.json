@@ -1,0 +1,112 @@
+{
+  "id": "seguranca-da-conta",
+  "trilha": "dono",
+  "titulo": "Proteger a sua conta",
+  "resumo": "Use um código no celular além da senha, e saiba o que fazer se perder o aparelho.",
+  "fim": "Muito bem! Conta protegida é cliente protegido.",
+  "abrir": {
+    "href": "/app/settings/security",
+    "rotulo": "Abrir a Segurança"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/settings/security",
+      "falas": [
+        {
+          "texto": "A sua conta vê tudo da empresa. Vale a pena proteger bem."
+        },
+        {
+          "texto": "Com a verificação em duas etapas, além da senha, o sistema pede um código do seu celular.",
+          "foco": {
+            "css": "div.rounded-lg.border:has(> div > div > h2:text-is('Verificação em duas etapas'))"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Ativar",
+        "exato": true
+      },
+      "pedido": "Clique em Ativar."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Ativar",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Antes, instale no celular um aplicativo como o Google Authenticator.",
+          "foco": {
+            "css": "div.max-w-md:has(#mfa-title)"
+          }
+        },
+        {
+          "texto": "Depois é só ler o código com a câmera e guardar os códigos de recuperação num lugar seguro."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "rota": "/app/settings/security",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "heading",
+            "nome": "Exigir da equipe",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Se quiser, exija essa proteção da equipe também. Você escolhe a partir de qual cargo.",
+          "foco": {
+            "css": "div.rounded-lg.border:has(> h2:text-is('Exigir da equipe'))"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Sair de todos os dispositivos",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Perdeu o celular? Este botão tira a sua conta de todos os aparelhos.",
+          "foco": {
+            "role": "button",
+            "nome": "Sair de todos os dispositivos",
+            "exato": true
+          }
+        },
+        {
+          "texto": "E nunca divida a mesma senha com a equipe. Cada pessoa deve ter o próprio acesso."
+        }
+      ]
+    }
+  ]
+}

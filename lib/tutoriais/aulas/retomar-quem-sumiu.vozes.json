@@ -1,0 +1,20 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Muito cliente some no meio da conversa. O follow-up manda uma mensagem sozinho para retomar.": "p1-1.mp3",
+    "Cada cartão é uma sequência de mensagens. O selo Ativo diz que ela está funcionando.": "p1-2.mp3",
+    "Para começar, use um modelo pronto.": "p1-3.mp3",
+    "Clique em Começar de um modelo.": "p1-pedido.mp3",
+    "Os modelos já vêm com os textos escritos. Escolha o que combina com o seu caso.": "p2-1.mp3",
+    "Instalar não envia nada. Você lê, ajusta para o seu jeito e só depois publica.": "p2-2.mp3",
+    "Este é um fluxo por dentro. Ele anda da esquerda para a direita.": "p3-1.mp3",
+    "Cada cartão é um passo, como esperar um dia ou mandar uma mensagem.": "p3-2.mp3",
+    "Clique neste cartão de mensagem.": "p3-pedido.mp3",
+    "Este é o texto que o cliente recebe. Escreva como a sua equipe falaria.": "p4-1.mp3",
+    "Agora clique no gatilho, no alto da tela.": "p4-pedido.mp3",
+    "O gatilho diz quando começa. Este espera um dia inteiro sem resposta do cliente.": "p5-1.mp3",
+    "Deixe esta chave ligada. Se o cliente responder, as mensagens automáticas param.": "p6-1.mp3",
+    "Na aba Fila, você vê quem está recebendo e quando sai a próxima mensagem.": "p7-1.mp3",
+    "Muito bem! Uma mensagem na hora certa recupera cliente que você já dava como perdido.": "fim.mp3"
+  }
+}

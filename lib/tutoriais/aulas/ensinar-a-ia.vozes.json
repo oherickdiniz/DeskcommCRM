@@ -1,0 +1,20 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "O agente de inteligência artificial só responde bem sobre o que você ensinou.": "p1-1.mp3",
+    "Tudo o que ele estuda fica nesta tela. São os materiais do seu negócio.": "p1-2.mp3",
+    "Para ensinar algo novo, use este botão.": "p1-3.mp3",
+    "Clique em Adicionar material.": "p1-pedido.mp3",
+    "Perguntas e respostas é o melhor formato. Você escreve a dúvida e a resposta certa.": "p2-1.mp3",
+    "Em Documento, você envia um arquivo pronto, como um manual ou uma política.": "p2-2.mp3",
+    "Clique em Nome do material.": "p2-pedido.mp3",
+    "Escreva a pergunta numa linha e a resposta na linha de baixo, seguindo este modelo.": "p3-1.mp3",
+    "Use as dúvidas reais dos clientes, e coloque só o que é verdade hoje. Preço velho vira problema.": "p3-2.mp3",
+    "Clique em Adicionar ao acervo.": "p3-pedido.mp3",
+    "O material entrou na lista. O sistema leva um tempinho para preparar.": "p4-1.mp3",
+    "O selo verde, O agente já sabe, diz que aquele material está pronto.": "p4-2.mp3",
+    "Se ficar em Esperando a chave ou Não entrou, avise quem cuida do seu sistema.": "p4-3.mp3",
+    "Mudou um preço ou uma regra? Volte aqui e use Editar conteúdo. O sistema prepara tudo de novo.": "p5-1.mp3",
+    "Muito bem! Quanto mais claro o material, melhor a resposta que o seu cliente recebe.": "fim.mp3"
+  }
+}

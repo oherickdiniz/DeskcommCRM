@@ -1,0 +1,141 @@
+{
+  "id": "vendas-e-meta",
+  "trilha": "dono",
+  "titulo": "Ver as vendas e definir a meta",
+  "resumo": "Saiba quanto vendeu no mês, quem mais comprou e quanto falta para a meta.",
+  "fim": "Muito bem! Meta boa é a que a equipe conhece. Mostre esse número para todos.",
+  "abrir": {
+    "href": "/app/vendas",
+    "rotulo": "Abrir as Vendas"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/vendas",
+      "falas": [
+        {
+          "texto": "A tela Vendas mostra o resultado do mês. Ela fica em Ver tudo em Análise."
+        },
+        {
+          "texto": "Este é o valor total vendido.",
+          "foco": {
+            "texto": "Valor vendido",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Ticket médio é quanto cada venda vale, em média.",
+          "foco": {
+            "texto": "Ticket médio",
+            "exato": true
+          }
+        },
+        {
+          "texto": "E a taxa de fechamento diz quantos negócios viraram venda, de cada cem.",
+          "foco": {
+            "texto": "Taxa de fechamento",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "texto": "Clientes que mais compram",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui estão os clientes que mais compram. É uma ótima lista para uma novidade ou um agrado.",
+          "foco": {
+            "texto": "Clientes que mais compram",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "rota": "/app/settings/metas",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Vendas ganhas no mês",
+            "exato": true
+          },
+          "valor": "20"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Agora a meta. Em Configurações, Meta de vendas, escreva quantas vendas quer fechar no mês.",
+          "foco": {
+            "rotulo": "Vendas ganhas no mês",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Salvar meta",
+        "exato": true
+      },
+      "pedido": "Clique em Salvar meta."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar meta",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Salvar de novo corrige a meta deste mês"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Meta salva. Se errar, é só corrigir o número e salvar de novo."
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "rota": "/app/metrics",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "texto": "da meta"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 800
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Na tela Desempenho, a barra mostra quanto da meta já foi feito e quanto falta.",
+          "foco": {
+            "css": "div.rounded-lg:has(> div > div:text-matches('^Meta do mês'))"
+          }
+        }
+      ]
+    }
+  ]
+}

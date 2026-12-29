@@ -1,0 +1,12 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Esta tela resume o dia da empresa. Ela fica em Análise, no menu Ver tudo em Análise.": "p1-1.mp3",
+    "Aqui você vê quantas pessoas novas chamaram hoje.": "p1-2.mp3",
+    "E aqui, quem está esperando alguém da equipe agora, e há quanto tempo.": "p1-3.mp3",
+    "Para ver outro dia, troque a data.": "p1-4.mp3",
+    "Em Relatórios salvos, o sistema pode guardar um resumo por dia, sozinho.": "p2-1.mp3",
+    "Ligue a chave, escolha a hora e salve.": "p2-2.mp3",
+    "Muito bem! Cinco minutos no fim do dia bastam para saber como foi.": "fim.mp3"
+  }
+}

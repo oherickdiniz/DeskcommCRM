@@ -1,0 +1,214 @@
+{
+  "id": "respostas-prontas",
+  "trilha": "dono",
+  "titulo": "Criar respostas prontas para a equipe",
+  "resumo": "Escreva uma vez as mensagens que se repetem, e deixe a equipe responder com um clique.",
+  "fim": "Muito bem! Comece pelas três perguntas que os seus clientes mais fazem.",
+  "abrir": {
+    "href": "/app/templates",
+    "rotulo": "Abrir as respostas rápidas"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/templates",
+      "falas": [
+        {
+          "texto": "Endereço, preço, forma de pagamento. A equipe responde isso o dia inteiro."
+        },
+        {
+          "texto": "As respostas rápidas guardam esses textos prontos. Estas são as da clínica.",
+          "foco": {
+            "css": "li:has-text('Endereço da clínica')"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Nova resposta rápida",
+        "exato": true
+      },
+      "pedido": "Clique em Nova resposta rápida."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Nova resposta rápida",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Título",
+            "exato": true
+          },
+          "valor": "Pagamento por Pix"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Mensagem",
+            "exato": true
+          },
+          "valor": "Oi, {{primeiro_nome}}! Aceitamos Pix, sim. Depois é só mandar o comprovante por aqui."
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O título é só para a equipe achar a resposta.",
+          "foco": {
+            "rotulo": "Título",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Na mensagem, escreva como se falasse com uma pessoa.",
+          "foco": {
+            "rotulo": "Mensagem",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Este código entre chaves vira o primeiro nome do cliente na hora do envio.",
+          "foco": {
+            "css": "div:has(> :text-is('Prévia'))"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Atalho (opcional)",
+            "exato": true
+          },
+          "valor": "pix"
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Criar resposta rápida",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Um atalho curto ajuda a encontrar mais rápido. Aqui é pix.",
+          "foco": {
+            "rotulo": "Atalho (opcional)",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Atenção a esta chave. Desligada, a resposta fica só para você.",
+          "foco": {
+            "role": "switch",
+            "nome": "Compartilhar com a equipe",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "switch",
+        "nome": "Compartilhar com a equipe",
+        "exato": true
+      },
+      "pedido": "Ligue a chave Compartilhar com a equipe."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "switch",
+            "nome": "Compartilhar com a equipe",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Agora toda a equipe vai poder usar."
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Criar resposta rápida",
+        "exato": true
+      },
+      "pedido": "Clique em Criar resposta rápida."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Criar resposta rápida",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Pagamento por Pix",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A resposta nova já está na lista. No lápis você corrige o texto quando algo mudar.",
+          "foco": {
+            "css": "li:has-text('Pagamento por Pix')"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "rota": "/app/inbox?id=be100000-0000-4000-8000-000000000001",
+      "antes": [
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "barra-de-recursos"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1200
+        }
+      ],
+      "falas": [
+        {
+          "texto": "E é assim que a equipe usa. As respostas ficam em cima do campo de mensagem.",
+          "foco": {
+            "testid": "barra-de-recursos"
+          }
+        },
+        {
+          "texto": "Um clique coloca o texto no campo. A pessoa confere e envia."
+        }
+      ]
+    }
+  ]
+}

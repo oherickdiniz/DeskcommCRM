@@ -1,0 +1,196 @@
+{
+  "id": "proteger-o-numero",
+  "trilha": "dono",
+  "titulo": "Proteger o número contra bloqueio",
+  "resumo": "Confira o ritmo, o horário e o aquecimento do número antes de fazer disparos.",
+  "fim": "Muito bem! Nenhum sistema garante cem por cento. Mandar só para quem quer receber é a melhor proteção.",
+  "abrir": {
+    "href": "/app/connections",
+    "rotulo": "Abrir Conexões"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/connections",
+      "antes": [
+        {
+          "acao": "esperar",
+          "ms": 1500
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Proteção de envio",
+            "exato": true,
+            "dentro": {
+              "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O WhatsApp pode bloquear um número que manda mensagem demais, ou rápido demais."
+        },
+        {
+          "texto": "O sistema já vem com uma proteção ligada em cada número. Vamos conferir.",
+          "foco": {
+            "role": "button",
+            "nome": "Proteção de envio",
+            "exato": true,
+            "dentro": {
+              "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Proteção de envio",
+        "exato": true,
+        "dentro": {
+          "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+        }
+      },
+      "pedido": "Clique em Proteção de envio."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Proteção de envio",
+            "exato": true,
+            "dentro": {
+              "css": "div:has(> div.mt-auto):has(p:text-is('+551140028922'))"
+            }
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "rotulo": "Este número é usado desde",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Diga desde quando o número é usado. Número novo precisa ir devagar.",
+          "foco": {
+            "rotulo": "Este número é usado desde",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Só ligue esta chave se o número já conversa com muita gente todo dia.",
+          "foco": {
+            "role": "switch",
+            "nome": "Este número já está aquecido — pular o aquecimento",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "spinbutton",
+            "nome": "Hora de início da janela",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este é o horário em que os disparos podem sair. Fora dele, a mensagem espera.",
+          "foco": {
+            "role": "spinbutton",
+            "nome": "Hora de início da janela",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "spinbutton",
+            "nome": "Intervalo mínimo entre envios em segundos",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este é o tempo mínimo entre uma mensagem e outra. O sistema varia um pouco esse tempo, para ficar natural.",
+          "foco": {
+            "role": "spinbutton",
+            "nome": "Intervalo mínimo entre envios em segundos",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "spinbutton",
+            "nome": "Teto diário de mensagens",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "E este é o máximo de mensagens por dia. Vazio, vale o padrão seguro.",
+          "foco": {
+            "role": "spinbutton",
+            "nome": "Teto diário de mensagens",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "anti-ban-save"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este é o aquecimento. O número novo começa com poucas mensagens por dia, e o limite sobe sozinho.",
+          "foco": {
+            "css": "div:has(> p:text-is('Aquecimento automático de número novo'))"
+          }
+        },
+        {
+          "texto": "Se você tiver mais de um número conectado, o disparo pode se dividir entre eles."
+        },
+        {
+          "texto": "Mudou alguma coisa? Salve aqui.",
+          "foco": {
+            "testid": "anti-ban-save"
+          }
+        }
+      ]
+    }
+  ]
+}

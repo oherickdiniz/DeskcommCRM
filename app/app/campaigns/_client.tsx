@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { EstadoDaCampanha } from "@/components/campanhas/EstadoDaCampanha";
 import { EmptyState } from "@/components/empty";
 import { Button } from "@/components/ui/button";
@@ -33,9 +34,12 @@ export function ListaDeCampanhas() {
     <div className="space-y-4 p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("Campanhas")}</h1>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("Campanhas")}</h1>
+            <BotaoTutorial />
+          </div>
           <p className="text-sm text-muted-foreground">
-            {t("Escolha o público, escreva a mensagem e acompanhe quem recebeu.")}
+            {t("Disparo em massa para uma lista de contatos, no ritmo que protege o número de bloqueio.")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

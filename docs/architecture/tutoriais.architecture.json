@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tutoriais narrados",
+    "subtitle": "O roteiro é dado; as fotos e as posições dos destaques são medidas no app real. Roteiro mudado sem refazer as fotos não abre."
+  },
+  "lanes": [
+    {
+      "id": "producao",
+      "label": "Produção da aula"
+    },
+    {
+      "id": "catalogo",
+      "label": "Catálogo e acesso"
+    },
+    {
+      "id": "tela",
+      "label": "Quem aprende"
+    }
+  ],
+  "mainPath": [
+    "roteiro",
+    "captura",
+    "medidas",
+    "catalogo",
+    "lista",
+    "tocador",
+    "telaEnsinada"
+  ],
+  "nodes": [
+    {
+      "id": "roteiro",
+      "lane": "producao",
+      "col": 1,
+      "type": "lib",
+      "label": "Roteiro da aula",
+      "sublabel": "lib/tutoriais/aulas/<aula>.json; contrato em lib/tutoriais/roteiro.ts"
+    },
+    {
+      "id": "captura",
+      "lane": "producao",
+      "col": 2,
+      "type": "lib",
+      "label": "Fotógrafo das aulas",
+      "sublabel": "curso/capturar-tutoriais.ts; bancada do curso com marca fictícia (curso/marca-dos-tutoriais.json)"
+    },
+    {
+      "id": "medidas",
+      "lane": "producao",
+      "col": 3,
+      "type": "lib",
+      "label": "Fotos e medidas",
+      "sublabel": "public/tutoriais/<aula>/*.jpg + <aula>.medidas.json"
+    },
+    {
+      "id": "niveis",
+      "lane": "catalogo",
+      "col": 1,
+      "type": "lib",
+      "label": "Os três logins",
+      "sublabel": "lib/auth/niveis.ts"
+    },
+    {
+      "id": "catalogo",
+      "lane": "catalogo",
+      "col": 2,
+      "type": "lib",
+      "label": "Catálogo de aulas",
+      "sublabel": "lib/tutoriais/catalogo.ts; recusa aula cujo roteiro mudou sem fotos novas"
+    },
+    {
+      "id": "lista",
+      "lane": "tela",
+      "col": 1,
+      "type": "ui",
+      "label": "/app/tutoriais",
+      "sublabel": "Porta no rodapé do menu, ao lado de Ajuda"
+    },
+    {
+      "id": "botao",
+      "lane": "tela",
+      "col": 1,
+      "type": "ui",
+      "label": "Botão Tutorial da tela",
+      "sublabel": "components/tutoriais/BotaoTutorial.tsx, ao lado do título e nos cartões de Ver tudo; some se não há aula"
+    },
+    {
+      "id": "tocador",
+      "lane": "tela",
+      "col": 2,
+      "type": "ui",
+      "label": "Aula narrada",
+      "sublabel": "components/tutoriais/AulaNarrada.tsx; clique errado explica e espera, sem voz segue pelas legendas"
+    },
+    {
+      "id": "voz",
+      "lane": "tela",
+      "col": 3,
+      "type": "external",
+      "label": "Voz gravada ou do navegador",
+      "sublabel": "lib/tutoriais/narracao.ts: mp3 de public/tutoriais/<aula>/voz/; se faltar ou falhar, speechSynthesis. Sem chave e sem custo"
+    },
+    {
+      "id": "telaEnsinada",
+      "lane": "tela",
+      "col": 4,
+      "type": "ui",
+      "label": "A tela ensinada",
+      "sublabel": "Saída da aula; hoje /app/inbox"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "roteiro",
+      "to": "captura",
+      "label": "passos e alvos"
+    },
+    {
+      "id": "e2",
+      "from": "captura",
+      "to": "medidas",
+      "label": "fotografa e mede"
+    },
+    {
+      "id": "e3",
+      "from": "captura",
+      "to": "roteiro",
+      "label": "alvo sumiu: a captura falha e aponta o passo"
+    },
+    {
+      "id": "e4",
+      "from": "roteiro",
+      "to": "catalogo",
+      "label": "falas"
+    },
+    {
+      "id": "e5",
+      "from": "medidas",
+      "to": "catalogo",
+      "label": "posições"
+    },
+    {
+      "id": "e6",
+      "from": "niveis",
+      "to": "catalogo",
+      "label": "quem vê cada guia"
+    },
+    {
+      "id": "e7",
+      "from": "catalogo",
+      "to": "lista",
+      "label": "guias com aula pronta"
+    },
+    {
+      "id": "e8",
+      "from": "lista",
+      "to": "tocador",
+      "label": "abre a aula"
+    },
+    {
+      "id": "e9",
+      "from": "tocador",
+      "to": "voz",
+      "label": "lê a fala"
+    },
+    {
+      "id": "e10",
+      "from": "tocador",
+      "to": "telaEnsinada",
+      "label": "ao terminar"
+    },
+    {
+      "id": "e11",
+      "from": "tocador",
+      "to": "lista",
+      "label": "aula concluída neste navegador"
+    },
+    {
+      "id": "e12",
+      "from": "catalogo",
+      "to": "botao",
+      "label": "aulas de cada tela, pelo app/app/layout.tsx"
+    },
+    {
+      "id": "e13",
+      "from": "botao",
+      "to": "tocador",
+      "label": "abre a aula; ela devolve à tela de origem"
+    }
+  ],
+  "cards": []
+}

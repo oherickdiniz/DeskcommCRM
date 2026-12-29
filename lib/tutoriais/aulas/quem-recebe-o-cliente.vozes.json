@@ -1,0 +1,18 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Quando um cliente novo chama no WhatsApp, quem atende? É você que decide, nesta tela.": "p1-1.mp3",
+    "No primeiro jeito, o cliente cai numa fila, e quem clicar primeiro assume.": "p1-2.mp3",
+    "No rodízio, o sistema entrega um cliente para cada pessoa, na vez de cada uma.": "p1-3.mp3",
+    "Clique em Rodízio automático.": "p1-pedido.mp3",
+    "Com o rodízio ligado, só recebe quem está disponível e dentro do horário.": "p2-1.mp3",
+    "A última opção olha quem está mais livre, e entrega para quem tem menos conversas abertas.": "p2-2.mp3",
+    "Mais abaixo, você escolhe o que cada atendente enxerga.": "p3-1.mp3",
+    "Do jeito que vem, ela vê os próprios clientes e os que ainda não têm ninguém.": "p3-2.mp3",
+    "Você e os gerentes continuam vendo tudo.": "p3-3.mp3",
+    "Este aviso lembra que a mudança ainda não está valendo.": "p4-1.mp3",
+    "Clique em Salvar.": "p4-pedido.mp3",
+    "Pronto. O próximo cliente que chegar sem dono já entra no rodízio.": "p5-1.mp3",
+    "Muito bem! Nenhum cliente novo fica sem dono, e a equipe divide o trabalho de um jeito justo.": "fim.mp3"
+  }
+}

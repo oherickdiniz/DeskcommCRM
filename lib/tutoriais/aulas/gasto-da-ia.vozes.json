@@ -1,0 +1,11 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "A inteligência artificial é cobrada pelo uso, em dólar. Nesta tela você acompanha o gasto.": "p1-1.mp3",
+    "Esta barra mostra quanto já foi gasto no mês e quanto falta para o limite.": "p1-2.mp3",
+    "Este número mostra quantas conversas ela passou para uma pessoa. Se subir muito, ensine mais.": "p1-3.mp3",
+    "Embaixo, o gasto aparece dia a dia. Um dia muito acima dos outros merece uma olhada.": "p2-1.mp3",
+    "Quer mudar o limite do mês? Peça para quem administra o seu sistema.": "p2-2.mp3",
+    "Muito bem! Uma olhada por semana já basta para não ter surpresa.": "fim.mp3"
+  }
+}

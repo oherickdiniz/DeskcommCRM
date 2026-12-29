@@ -1,0 +1,20 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Ao lado da conversa fica a ficha do cliente. Nela você vê tudo sem trocar de tela.": "p1-1.mp3",
+    "Daqui você já marca um compromisso para esta pessoa.": "p1-2.mp3",
+    "E aqui você coloca etiquetas, para lembrar o que é importante sobre ela.": "p1-3.mp3",
+    "Clique em Tags do contato.": "p1-pedido.mp3",
+    "Escreva a etiqueta e aperte Enter. Ela acompanha o cliente em todas as conversas.": "p2-1.mp3",
+    "Para tirar uma etiqueta, clique no xis ao lado dela.": "p2-2.mp3",
+    "Pronto, a etiqueta nova já aparece. Agora vamos ver o que está em aberto com ela.": "p3-1.mp3",
+    "Clique na aba Negócio.": "p3-pedido.mp3",
+    "Aqui ficam os pedidos do cliente que ainda não foram resolvidos.": "p4-1.mp3",
+    "Este ainda não tem um próximo passo. Vamos anotar um, para ninguém esquecer.": "p4-2.mp3",
+    "Clique em Marcar próximo passo.": "p4-pedido.mp3",
+    "Escreva em poucas palavras o que vai acontecer a seguir.": "p5-1.mp3",
+    "Clique em Salvar.": "p5-pedido.mp3",
+    "Pronto. Agora toda a equipe sabe o que falta fazer por esta cliente.": "p6-1.mp3",
+    "Muito bem! Com a ficha em dia, qualquer pessoa da equipe continua o atendimento de onde você parou.": "fim.mp3"
+  }
+}

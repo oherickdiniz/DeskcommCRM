@@ -1,0 +1,190 @@
+{
+  "id": "acompanhar-o-disparo",
+  "trilha": "dono",
+  "titulo": "Acompanhar o resultado do disparo",
+  "resumo": "Veja quem recebeu, quem respondeu e quando é hora de parar.",
+  "fim": "Muito bem! Responda logo quem retornou. É aí que o disparo vira venda.",
+  "abrir": {
+    "href": "/app/campaigns",
+    "rotulo": "Abrir as Campanhas"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/campaigns",
+      "falas": [
+        {
+          "texto": "Depois de iniciar um disparo, acompanhe por aqui. O selo mostra em que pé ele está.",
+          "foco": {
+            "texto": "Enviando",
+            "exato": true,
+            "dentro": {
+              "role": "link",
+              "nome": "Avaliação nutricional de outubro"
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "link",
+        "nome": "Avaliação nutricional de outubro"
+      },
+      "pedido": "Clique em Avaliação nutricional de outubro."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "link",
+            "nome": "Avaliação nutricional de outubro"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Progresso",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Estes números mostram quantas mensagens saíram, quantas chegaram e quem respondeu.",
+          "foco": {
+            "css": "div.grid:has(p:text-is('Enviadas'))"
+          }
+        },
+        {
+          "texto": "Fique de olho em quem pediu para parar. Essas pessoas não recebem os próximos disparos.",
+          "foco": {
+            "texto": "pediram para parar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "selecionar",
+          "alvo": {
+            "rotulo": "Filtrar destinatários",
+            "exato": true
+          },
+          "opcao": "Responderam"
+        },
+        {
+          "acao": "esperar",
+          "ms": 1200
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "rotulo": "Filtrar destinatários",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Neste filtro, escolha Responderam para ver só quem deu retorno.",
+          "foco": {
+            "rotulo": "Filtrar destinatários",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Comece o atendimento por essas pessoas, enquanto o assunto está quente."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Pausar",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Muita gente pedindo para parar, ou quase ninguém respondendo? Pause e mude a mensagem.",
+          "foco": {
+            "role": "button",
+            "nome": "Pausar",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Pausar",
+        "exato": true
+      },
+      "pedido": "Clique em Pausar."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Pausar",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "button",
+            "nome": "Retomar",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pausado. Ninguém mais recebe até você clicar em Retomar.",
+          "foco": {
+            "role": "button",
+            "nome": "Retomar",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "rota": "/app/campaigns/settings",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Excluir das campanhas",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Em Configuração fica a lista de exclusão. Quem está nela nunca recebe disparo.",
+          "foco": {
+            "rotulo": "Telefone com DDI e DDD",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Use para fornecedores, parentes e quem pediu por telefone para não receber."
+        }
+      ]
+    }
+  ]
+}

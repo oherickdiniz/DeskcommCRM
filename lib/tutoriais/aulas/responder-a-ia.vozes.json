@@ -1,0 +1,16 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Às vezes a inteligência artificial recebe um pedido que só a sua equipe pode decidir, como um desconto.": "p1-1.mp3",
+    "Ela abre um caso aqui, e continua conversando com o cliente enquanto espera.": "p1-2.mp3",
+    "Clique em Desconto no Pix.": "p1-pedido.mp3",
+    "Aqui está o que o cliente quer, e por que ela não resolveu sozinha.": "p2-1.mp3",
+    "Você pode resolver, pedir mais informação ao cliente ou passar para uma pessoa atender.": "p3-1.mp3",
+    "Clique em Concluí.": "p3-pedido.mp3",
+    "Escreva a sua decisão com clareza. É com esse texto que ela vai responder o cliente.": "p4-1.mp3",
+    "Depois é só enviar. Ela avisa o cliente e encerra o caso.": "p4-2.mp3",
+    "E este sino abre a Central de avisos. Ela mostra o que deu errado e precisa de alguém.": "p5-1.mp3",
+    "Comece pelos críticos, como uma resposta que não chegou ao cliente.": "p5-2.mp3",
+    "Muito bem! Olhe os casos todo dia. Tem sempre um cliente esperando do outro lado.": "fim.mp3"
+  }
+}

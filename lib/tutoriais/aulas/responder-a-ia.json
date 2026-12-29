@@ -1,0 +1,148 @@
+{
+  "id": "responder-a-ia",
+  "trilha": "dono",
+  "titulo": "Responder quando a IA pede ajuda",
+  "resumo": "Decida o que a IA não pode decidir sozinha e veja os avisos do que deu errado.",
+  "fim": "Muito bem! Olhe os casos todo dia. Tem sempre um cliente esperando do outro lado.",
+  "abrir": {
+    "href": "/app/ai/cases",
+    "rotulo": "Abrir os Casos"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/ai/cases",
+      "falas": [
+        {
+          "texto": "Às vezes a inteligência artificial recebe um pedido que só a sua equipe pode decidir, como um desconto."
+        },
+        {
+          "texto": "Ela abre um caso aqui, e continua conversando com o cliente enquanto espera.",
+          "foco": {
+            "css": "[data-testid='case-list'] ul"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Desconto no Pix"
+      },
+      "pedido": "Clique em Desconto no Pix."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Desconto no Pix"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "heading",
+            "nome": "Pedro Henrique Lima",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui está o que o cliente quer, e por que ela não resolveu sozinha.",
+          "foco": {
+            "css": "[data-testid='case-detail'] div.grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "radiogroup",
+            "nome": "O que você quer fazer?"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Você pode resolver, pedir mais informação ao cliente ou passar para uma pessoa atender.",
+          "foco": {
+            "role": "radiogroup",
+            "nome": "O que você quer fazer?"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "radio",
+        "nome": "Concluí"
+      },
+      "pedido": "Clique em Concluí."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "radio",
+            "nome": "Concluí"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "placeholder": "Escreva sua resposta para a IA..."
+          },
+          "valor": "Pode dar 5% de desconto no Pix: a consulta fica R$ 266,00."
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva a sua decisão com clareza. É com esse texto que ela vai responder o cliente.",
+          "foco": {
+            "placeholder": "Escreva sua resposta para a IA..."
+          }
+        },
+        {
+          "texto": "Depois é só enviar. Ela avisa o cliente e encerra o caso.",
+          "foco": {
+            "role": "button",
+            "nome": "Enviar",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "rota": "/app/ai/inbox",
+      "antes": [
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "css": "[data-testid='inbox-item']:has-text('Uma resposta não chegou ao cliente')"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "E este sino abre a Central de avisos. Ela mostra o que deu errado e precisa de alguém.",
+          "foco": {
+            "testid": "alerts-bell"
+          }
+        },
+        {
+          "texto": "Comece pelos críticos, como uma resposta que não chegou ao cliente.",
+          "foco": {
+            "css": "[data-testid='inbox-item']:has-text('Uma resposta não chegou ao cliente')"
+          }
+        }
+      ]
+    }
+  ]
+}

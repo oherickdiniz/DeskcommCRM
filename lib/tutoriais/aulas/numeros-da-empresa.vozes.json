@@ -1,0 +1,17 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Esta é a tela Desempenho. Ela responde se o atendimento está dando resultado.": "p1-1.mp3",
+    "Sem escolher datas, ela mostra os últimos trinta dias.": "p1-2.mp3",
+    "Este é o número de vendas fechadas no período.": "p1-3.mp3",
+    "Esta tabela compara a equipe, com o que cada um ganhou e perdeu.": "p2-1.mp3",
+    "A última coluna é o tempo da primeira resposta. Quanto menor, menos o cliente esperou.": "p2-2.mp3",
+    "Aqui estão os motivos das vendas perdidas. O que mais se repete aparece primeiro.": "p3-1.mp3",
+    "Nesta clínica, o que mais pesou foi o preço. É um sinal para rever a oferta ou o jeito de explicar o valor.": "p3-2.mp3",
+    "Quer olhar só uma pessoa? Use a lista de atendentes.": "p4-1.mp3",
+    "Clique em Todos os atendentes.": "p4-pedido.mp3",
+    "Pronto. A tabela e o funil agora são só da Ana.": "p5-1.mp3",
+    "Use esses números para ajudar a pessoa, não para dar bronca. Funciona melhor.": "p5-2.mp3",
+    "Muito bem! Escolha um número para melhorar por semana, e converse sobre ele com a equipe.": "fim.mp3"
+  }
+}

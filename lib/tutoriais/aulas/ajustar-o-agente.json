@@ -1,0 +1,180 @@
+{
+  "id": "ajustar-o-agente",
+  "trilha": "dono",
+  "titulo": "Ajustar o atendente de IA",
+  "resumo": "Mude o jeito de falar, teste antes de publicar e pare a IA quando precisar.",
+  "fim": "Muito bem! Mude uma coisa por vez e teste. Assim você sabe o que melhorou.",
+  "abrir": {
+    "href": "/app/ai/agents",
+    "rotulo": "Abrir os Agentes"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/ai/agents",
+      "falas": [
+        {
+          "texto": "Este é o seu atendente de inteligência artificial. Na clínica, ele se chama Bia.",
+          "foco": {
+            "css": "li:has(h3[title='Bia — Recepção virtual'])"
+          }
+        },
+        {
+          "texto": "O selo Publicado diz que ele está respondendo os clientes agora.",
+          "foco": {
+            "css": "[aria-label='status: Publicado']"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Editar",
+        "exato": true
+      },
+      "pedido": "Clique em Editar."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Editar",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "papel-conversa"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui você escolhe se ele responde sozinho ou só sugere a resposta para a sua equipe.",
+          "foco": {
+            "role": "combobox",
+            "nome": "Modo de operação",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Precisa parar a inteligência artificial na hora? É este botão.",
+          "foco": {
+            "role": "button",
+            "nome": "Pausar automático",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "css": "textarea.font-mono"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Estas são as instruções. Escreva com suas palavras quem ele é e como deve falar.",
+          "foco": {
+            "css": "textarea.font-mono"
+          }
+        },
+        {
+          "texto": "Diga também o que ele não pode fazer, como prometer desconto ou dar conselho de saúde."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "switch",
+            "nome": "Deixar o agente chamar uma pessoa quando perceber que não é caso dele",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Deixe esta chave ligada. Com ela, o agente chama alguém da equipe quando o caso não é para ele.",
+          "foco": {
+            "role": "switch",
+            "nome": "Deixar o agente chamar uma pessoa quando perceber que não é caso dele",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "tab",
+            "nome": "^Teste$",
+            "regex": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Mensagem do cliente (sample)"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Na aba Teste, você escreve como se fosse um cliente e vê a resposta. Nada vai para o WhatsApp.",
+          "foco": {
+            "rotulo": "Mensagem do cliente (sample)",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Cada teste gasta um pouquinho do crédito da inteligência artificial."
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "rota": "/app/ai/agents",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Editar",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "papel-conversa"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Mudou as instruções? Salve o rascunho e depois publique. Só então os clientes percebem a mudança.",
+          "foco": {
+            "role": "button",
+            "nome": "Publicar",
+            "exato": true
+          }
+        }
+      ]
+    }
+  ]
+}

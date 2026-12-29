@@ -1,0 +1,266 @@
+{
+  "id": "achar-e-cadastrar-contato",
+  "trilha": "atendente",
+  "titulo": "Achar e cadastrar um cliente",
+  "resumo": "Encontre um cliente na lista de contatos e cadastre quem ainda não escreveu para a empresa.",
+  "fim": "Muito bem! Agora você já sabe achar e cadastrar clientes. Faça o mesmo na sua lista de contatos.",
+  "abrir": {
+    "href": "/app/contacts",
+    "rotulo": "Abrir Contatos"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/contacts",
+      "falas": [
+        {
+          "texto": "Em Contatos ficam todas as pessoas que já falaram com a empresa, ou que você cadastrou."
+        },
+        {
+          "texto": "Antes de cadastrar alguém, procure aqui. Pode ser que a pessoa já esteja na lista.",
+          "foco": {
+            "placeholder": "Buscar por nome, email ou telefone…"
+          }
+        }
+      ],
+      "clicar": {
+        "placeholder": "Buscar por nome, email ou telefone…"
+      },
+      "pedido": "Clique no campo de busca."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "placeholder": "Buscar por nome, email ou telefone…"
+          },
+          "valor": "Fern"
+        },
+        {
+          "acao": "esperar",
+          "ms": 1200
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Com parte do nome, a Fernanda já apareceu.",
+          "foco": {
+            "css": "tr:has(a[href='/app/contacts/be200000-0000-4000-8000-000000000005'])"
+          }
+        },
+        {
+          "texto": "Clicando no nome dela, você abre a ficha completa.",
+          "foco": {
+            "role": "link",
+            "nome": "Fernanda Oliveira",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "link",
+        "nome": "Fernanda Oliveira",
+        "exato": true
+      },
+      "pedido": "Clique em Fernanda Oliveira."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "link",
+            "nome": "Fernanda Oliveira",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "heading",
+            "nome": "Fernanda Oliveira",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 800
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui estão os dados dela. Se o telefone ou o e-mail mudou, use o botão Editar.",
+          "foco": {
+            "role": "button",
+            "nome": "Editar",
+            "exato": true,
+            "n": 0
+          }
+        },
+        {
+          "texto": "E por aqui você volta direto para a conversa com ela.",
+          "foco": {
+            "role": "link",
+            "nome": "^Abrir conversa no Inbox",
+            "regex": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "rota": "/app/contacts",
+      "falas": [
+        {
+          "texto": "Agora vamos cadastrar alguém que ligou, mas nunca escreveu.",
+          "foco": {
+            "role": "button",
+            "nome": "Novo contato",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Novo contato",
+        "exato": true
+      },
+      "pedido": "Clique em Novo contato."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Novo contato",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Nome",
+            "exato": true,
+            "dentro": {
+              "role": "dialog"
+            }
+          },
+          "valor": "Carolina Mendes"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Telefone (DDD + número)",
+            "exato": true
+          },
+          "valor": "(11) 98765-0030"
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "rotulo": "Nome",
+            "exato": true,
+            "dentro": {
+              "role": "dialog"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva o nome da pessoa.",
+          "foco": {
+            "rotulo": "Nome",
+            "exato": true,
+            "dentro": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "texto": "E o telefone com o DDD. Não precisa colocar o código do Brasil.",
+          "foco": {
+            "rotulo": "Telefone (DDD + número)",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Criar contato",
+            "exato": true,
+            "dentro": {
+              "role": "dialog"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Se quiser já falar com ela, use Salvar e iniciar conversa. Aqui, vamos só cadastrar.",
+          "foco": {
+            "role": "button",
+            "nome": "Salvar e iniciar conversa",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Criar contato",
+        "exato": true
+      },
+      "pedido": "Clique em Criar contato."
+    },
+    {
+      "id": "p7",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Criar contato",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "link",
+            "nome": "Carolina Mendes",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 800
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto. A Carolina já está na lista, e você pode marcar um horário para ela.",
+          "foco": {
+            "css": "tr:has(a:text-is('Carolina Mendes'))"
+          }
+        }
+      ]
+    }
+  ]
+}

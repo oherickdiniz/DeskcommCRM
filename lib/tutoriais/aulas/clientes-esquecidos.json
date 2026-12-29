@@ -1,0 +1,95 @@
+{
+  "id": "clientes-esquecidos",
+  "trilha": "dono",
+  "titulo": "Achar os clientes esquecidos",
+  "resumo": "Use o Radar para ver quem está parado, sem ninguém cuidando.",
+  "fim": "Muito bem! Peça para a equipe zerar os críticos do Radar toda manhã.",
+  "abrir": {
+    "href": "/app/radar",
+    "rotulo": "Abrir o Radar"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/radar",
+      "falas": [
+        {
+          "texto": "O Radar mostra os negócios parados há mais de um dia. É venda esfriando."
+        },
+        {
+          "texto": "Crítico é quem está há três dias ou mais sem ninguém agir.",
+          "foco": {
+            "testid": "radar-counts"
+          }
+        },
+        {
+          "texto": "Este quadro mostra pedidos abertos sem próximo passo combinado.",
+          "foco": {
+            "testid": "radar-sem-proximo-passo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "css": "[data-testid=radar-item]:has-text('Sandra Vieira')"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Cada linha diz há quanto tempo parou e se alguém está cuidando. A Sandra está sem dono.",
+          "foco": {
+            "css": "[data-testid=radar-item]:has-text('Sandra Vieira')"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "radar-claim",
+        "dentro": {
+          "css": "[data-testid=radar-item]:has-text('Sandra Vieira')"
+        }
+      },
+      "pedido": "Clique em Assumir, na linha da Sandra."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "radar-claim",
+            "dentro": {
+              "css": "[data-testid=radar-item]:has-text('Sandra Vieira')"
+            }
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Com atendente",
+            "exato": true,
+            "dentro": {
+              "css": "[data-testid=radar-item]:has-text('Sandra Vieira')"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Agora a conversa é sua, e a inteligência artificial parou de responder ali.",
+          "foco": {
+            "css": "[data-testid=radar-item]:has-text('Sandra Vieira')"
+          }
+        },
+        {
+          "texto": "Clique no nome do cliente para abrir a conversa e retomar o contato."
+        }
+      ]
+    }
+  ]
+}

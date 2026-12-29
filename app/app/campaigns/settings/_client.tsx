@@ -20,6 +20,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -56,7 +57,10 @@ export function ConfiguracaoDeCampanhas() {
         </Link>
       </div>
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Configuração de campanhas")}</h1>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("Configuração de campanhas")}</h1>
+          <BotaoTutorial />
+        </div>
         <p className="text-sm text-muted-foreground">
           {t("O que vale para todas as campanhas, e não para uma só.")}
         </p>

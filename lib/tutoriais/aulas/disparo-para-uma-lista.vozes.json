@@ -1,0 +1,28 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Disparo é mandar a mesma mensagem para uma lista de contatos. No sistema, ele se chama Campanha.": "p1-1.mp3",
+    "Ele fica aqui no menu, em Campanhas.": "p1-2.mp3",
+    "Cada disparo aparece nesta lista. Vamos criar um.": "p1-3.mp3",
+    "Clique em Nova campanha.": "p1-pedido.mp3",
+    "Sua lista está numa planilha? Este quadro traz os contatos e já monta a lista do disparo.": "p2-1.mp3",
+    "A planilha precisa ter nome e telefone com DDD, salva no formato CSV.": "p2-2.mp3",
+    "Clique em Carregar planilha CSV.": "p2-pedido.mp3",
+    "Aqui você escolhe o arquivo e confirma a importação.": "p3-1.mp3",
+    "Marque sempre esta caixinha. Sem ela, quem já é seu contato fica de fora do disparo.": "p3-2.mp3",
+    "O sistema cria uma etiqueta só para essa lista. Assim dá para usar a mesma lista de novo.": "p3-3.mp3",
+    "Também dá para disparar para quem já está no sistema. Por exemplo, quem não fala com você há trinta dias.": "p4-1.mp3",
+    "Este campo limita o tamanho da lista. Para começar, até cem pessoas está bom.": "p4-2.mp3",
+    "Na mensagem, estes códigos entre chaves trocam sozinhos. Cada cliente recebe com o próprio nome.": "p5-1.mp3",
+    "Se quiser, mande junto uma imagem, um vídeo ou um PDF.": "p5-2.mp3",
+    "Agora o mais importante para não ser bloqueado. O ritmo.": "p6-1.mp3",
+    "Coloque um tempo mínimo e um máximo. Cada mensagem espera um tempo diferente, como uma pessoa faria.": "p6-2.mp3",
+    "Limite também quantas saem por dia e por hora.": "p6-3.mp3",
+    "E mande só em horário comercial.": "p6-4.mp3",
+    "Clique em Salvar rascunho.": "p6-pedido.mp3",
+    "O disparo está guardado, e nada foi enviado ainda.": "p7-1.mp3",
+    "O próximo passo é este botão. Ele confere a lista e tira quem não pode receber.": "p7-2.mp3",
+    "Depois você manda um teste para você mesmo e inicia. A aula Fazer uma campanha mostra essa parte.": "p7-3.mp3",
+    "Muito bem! Comece com listas pequenas e aumente aos poucos. O seu número agradece.": "fim.mp3"
+  }
+}

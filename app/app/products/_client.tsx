@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
 import { Button } from "@/components/ui/button";
@@ -356,7 +357,10 @@ export function ProdutosClient({
   return (
     <div className="mx-auto w-full max-w-5xl p-6" data-testid="tela-produtos">
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold">{textos.titulo}</h1>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h1 className="text-2xl font-semibold">{textos.titulo}</h1>
+          <BotaoTutorial />
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">{textos.subtitulo}</p>
       </header>
 

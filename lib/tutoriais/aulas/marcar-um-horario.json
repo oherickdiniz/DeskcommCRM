@@ -1,0 +1,261 @@
+{
+  "id": "marcar-um-horario",
+  "trilha": "atendente",
+  "titulo": "Marcar um horário",
+  "resumo": "Encontre um horário livre na agenda e marque o compromisso do cliente.",
+  "fim": "Muito bem! Agora você já sabe marcar um horário. A agenda da sua empresa está esperando.",
+  "abrir": {
+    "href": "/app/agenda",
+    "rotulo": "Abrir a Agenda"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/agenda?tipo=be310000-0000-4000-8000-000000000001",
+      "falas": [
+        {
+          "texto": "Esta é a Agenda. Aqui estão os próximos compromissos, com o dia, a hora e quem atende.",
+          "foco": {
+            "testid": "historico-da-agenda"
+          }
+        },
+        {
+          "texto": "Com estas setas você muda de semana.",
+          "foco": {
+            "testid": "periodo-seguinte"
+          }
+        },
+        {
+          "texto": "E aqui você escolhe ver um dia, a semana ou o mês inteiro.",
+          "foco": {
+            "testid": "alternador-de-visao"
+          }
+        },
+        {
+          "texto": "Para marcar um horário, use este botão.",
+          "foco": {
+            "testid": "novo-agendamento"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "novo-agendamento"
+      },
+      "pedido": "Clique em Novo agendamento."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "novo-agendamento"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "contexto-da-marcacao"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1000
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Primeiro, diga quem vai ser atendido.",
+          "foco": {
+            "testid": "quem-sera-atendido"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "quem-sera-atendido"
+      },
+      "pedido": "Clique no campo Quem será atendido."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "quem-sera-atendido"
+          },
+          "valor": "Mariana"
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "option",
+            "nome": "Mariana Souza",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 800
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Digite o nome e escolha a pessoa na lista. Se ela for nova, dá para criar o cadastro ali mesmo."
+        }
+      ],
+      "clicar": {
+        "role": "option",
+        "nome": "Mariana Souza",
+        "exato": true
+      },
+      "pedido": "Clique em Mariana Souza."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "option",
+            "nome": "Mariana Souza",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1000
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "css": "[data-testid^='dia-'][data-disponivel='true']",
+            "n": 1
+          }
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "contexto-da-marcacao"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Confira o resumo. Ele mostra quem atende, a duração e o local.",
+          "foco": {
+            "testid": "contexto-da-marcacao"
+          }
+        },
+        {
+          "texto": "Agora o dia. Os dias pintados no calendário têm horário livre.",
+          "foco": {
+            "css": "[data-testid^='dia-'][data-disponivel='true']",
+            "n": 1
+          }
+        }
+      ],
+      "clicar": {
+        "css": "[data-testid^='dia-'][data-disponivel='true']",
+        "n": 1
+      },
+      "pedido": "Clique neste dia."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "css": "[data-testid^='dia-'][data-disponivel='true']",
+            "n": 1
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1000
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Estes são os horários livres. Os ocupados nem aparecem, então não tem como marcar dois juntos.",
+          "foco": {
+            "testid": "lista-de-horarios"
+          }
+        }
+      ],
+      "clicar": {
+        "css": "[data-testid^='horario-']",
+        "n": 0
+      },
+      "pedido": "Clique no primeiro horário."
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "css": "[data-testid^='horario-']",
+            "n": 0
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "confirmacao"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 500
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "confirmar-marcacao"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Confira o dia e a hora com o cliente antes de confirmar.",
+          "foco": {
+            "testid": "confirmacao"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "confirmar-marcacao"
+      },
+      "pedido": "Clique em Confirmar."
+    },
+    {
+      "id": "p7",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "confirmar-marcacao"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Marcado.",
+            "exato": false
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Marcado! O compromisso já está na agenda, e toda a equipe consegue ver."
+        }
+      ]
+    }
+  ]
+}

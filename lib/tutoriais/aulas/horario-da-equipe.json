@@ -1,0 +1,246 @@
+{
+  "id": "horario-da-equipe",
+  "trilha": "dono",
+  "titulo": "Definir o horário da equipe",
+  "resumo": "Diga em que dias e horas cada pessoa atende, para a Agenda oferecer os horários certos.",
+  "fim": "Muito bem! Com o horário publicado, a Agenda só oferece o que a sua equipe pode atender.",
+  "abrir": {
+    "href": "/app/team",
+    "rotulo": "Abrir a Equipe"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/team?aba=atendimento",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "css": "div.rounded-md.border:has([data-testid='atendentes-e-horarios'])"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Na tela Equipe, a aba Atendimento mostra o horário de cada pessoa.",
+          "foco": {
+            "role": "tab",
+            "nome": "Atendimento",
+            "exato": true
+          }
+        },
+        {
+          "texto": "A Ana está como Não publicado. Assim, a Agenda não oferece nenhum horário com ela.",
+          "foco": {
+            "texto": "Não publicado",
+            "exato": true,
+            "dentro": {
+              "role": "row",
+              "nome": "Ana Ribeiro",
+              "regex": true
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Editar",
+        "dentro": {
+          "role": "row",
+          "nome": "Ana Ribeiro",
+          "regex": true
+        }
+      },
+      "pedido": "Clique em Editar, na linha da Ana."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Editar",
+            "dentro": {
+              "role": "row",
+              "nome": "Ana Ribeiro",
+              "regex": true
+            }
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este é o horário da Ana, ainda vazio. Cada período de trabalho se chama janela.",
+          "foco": {
+            "role": "dialog"
+          }
+        }
+      ],
+      "clicar": {
+        "css": "div.space-y-2 > button:first-of-type",
+        "dentro": {
+          "role": "dialog"
+        }
+      },
+      "pedido": "Clique em Adicionar janela."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "css": "div.space-y-2 > button:first-of-type",
+            "dentro": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "janela"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A janela já vem na segunda, das oito às dezoito horas. Dá para trocar o dia e as horas.",
+          "foco": {
+            "testid": "janela"
+          }
+        },
+        {
+          "texto": "Se a pessoa para no almoço, crie duas janelas no mesmo dia. Uma de manhã e outra à tarde."
+        },
+        {
+          "texto": "Para não repetir tudo, este botão copia a segunda para os outros dias úteis.",
+          "foco": {
+            "role": "button",
+            "nome": "Copiar estes horários para os outros dias úteis",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Copiar estes horários para os outros dias úteis",
+        "exato": true
+      },
+      "pedido": "Clique em Copiar estes horários."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Copiar estes horários para os outros dias úteis",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 400
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A semana está montada, de segunda a sexta."
+        },
+        {
+          "texto": "Mas nada foi gravado ainda. Falta salvar.",
+          "foco": {
+            "css": "div.flex-col-reverse > button:last-child",
+            "dentro": {
+              "role": "dialog"
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "css": "div.flex-col-reverse > button:last-child",
+        "dentro": {
+          "role": "dialog"
+        }
+      },
+      "pedido": "Clique em Salvar."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "css": "div.flex-col-reverse > button:last-child",
+            "dentro": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "resumo-publicado"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este resumo mostra o que ficou gravado. Confira sempre antes de sair.",
+          "foco": {
+            "testid": "resumo-publicado"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Fechar",
+        "exato": true,
+        "dentro": {
+          "role": "dialog"
+        },
+        "n": 0
+      },
+      "pedido": "Clique em Fechar."
+    },
+    {
+      "id": "p6",
+      "rota": "/app/team?aba=atendimento",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "css": "div.rounded-md.border:has([data-testid='atendentes-e-horarios'])"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Agora a Agenda já oferece os horários da Ana.",
+          "foco": {
+            "role": "row",
+            "nome": "Ana Ribeiro",
+            "regex": true
+          }
+        },
+        {
+          "texto": "Alguém faltou ou está de folga? Desligue esta chave, e a pessoa sai da distribuição automática.",
+          "foco": {
+            "role": "columnheader",
+            "nome": "Disponível",
+            "exato": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "produtos-e-precos",
+  "trilha": "dono",
+  "titulo": "Cadastrar produtos e preços",
+  "resumo": "Monte o catálogo que a IA consulta quando o cliente pergunta quanto custa.",
+  "fim": "Muito bem! Preço em dia no catálogo é resposta certa para o cliente.",
+  "abrir": {
+    "href": "/app/products",
+    "rotulo": "Abrir os Produtos"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/products",
+      "falas": [
+        {
+          "texto": "Este é o catálogo da empresa. É daqui que a inteligência artificial tira o preço para responder.",
+          "foco": {
+            "testid": "lista-produtos"
+          }
+        },
+        {
+          "texto": "Vale para produto de prateleira e também para serviço."
+        },
+        {
+          "texto": "Vamos cadastrar um.",
+          "foco": {
+            "testid": "novo-produto"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "novo-produto"
+      },
+      "pedido": "Clique em Novo produto."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "novo-produto"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "form-produto"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "produto-codigo"
+          },
+          "valor": "FIS-FAIXA"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "produto-nome"
+          },
+          "valor": "Faixa elástica de exercício média"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "produto-preco"
+          },
+          "valor": "39,90"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Quantidade",
+            "exato": true
+          },
+          "valor": "15"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O código identifica o produto. Cada um tem o seu, sem repetir.",
+          "foco": {
+            "testid": "produto-codigo"
+          }
+        },
+        {
+          "texto": "Escreva o nome como o cliente conhece.",
+          "foco": {
+            "testid": "produto-nome"
+          }
+        },
+        {
+          "texto": "E o preço do jeito normal, com vírgula.",
+          "foco": {
+            "testid": "produto-preco"
+          }
+        },
+        {
+          "texto": "Se for um serviço, desmarque o controle de estoque.",
+          "foco": {
+            "css": "label:has([data-testid='produto-controla-estoque'])"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "salvar-produto"
+      },
+      "pedido": "Clique em Salvar produto."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "salvar-produto"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "produto-FIS-FAIXA"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 800
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O produto já está na lista.",
+          "foco": {
+            "testid": "produto-FIS-FAIXA"
+          }
+        },
+        {
+          "texto": "Mudou o preço? Use Editar. Parou de vender? Use Desativar.",
+          "foco": {
+            "testid": "editar-FIS-FAIXA"
+          }
+        },
+        {
+          "texto": "Tem muitos produtos? Baixe esta planilha modelo, preencha e importe todos de uma vez.",
+          "foco": {
+            "testid": "modelo-planilha"
+          }
+        }
+      ]
+    }
+  ]
+}

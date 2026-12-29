@@ -1,0 +1,286 @@
+{
+  "id": "passar-e-encerrar",
+  "trilha": "atendente",
+  "titulo": "Passar adiante e encerrar",
+  "resumo": "Passe a conversa para um colega, crie um lembrete e encerre o atendimento quando o assunto terminar.",
+  "fim": "Muito bem! Agora você sabe passar, lembrar e encerrar. Assim nenhum cliente fica esquecido.",
+  "abrir": {
+    "href": "/app/inbox",
+    "rotulo": "Abrir o Inbox"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/inbox?id=be100000-0000-4000-8000-000000000006",
+      "falas": [
+        {
+          "texto": "Nem todo atendimento termina com você. Nesta aula você vai ver três saídas para uma conversa."
+        },
+        {
+          "texto": "A primeira é passar para um colega, com o botão Transferir.",
+          "foco": {
+            "role": "button",
+            "nome": "Transferir",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Transferir",
+        "exato": true
+      },
+      "pedido": "Clique em Transferir."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Transferir",
+            "exato": true
+          }
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "rotulo": "Transferir para"
+          }
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "option",
+            "nome": "Carlos Mendes"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Motivo (opcional)"
+          },
+          "valor": "O Lucas quer trocar o horário da sessão."
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escolha quem vai continuar o atendimento.",
+          "foco": {
+            "rotulo": "Transferir para"
+          }
+        },
+        {
+          "texto": "E conte o motivo. Assim o colega já começa sabendo do assunto.",
+          "foco": {
+            "rotulo": "Motivo (opcional)"
+          }
+        },
+        {
+          "texto": "Ao confirmar, a conversa passa na hora. Desta vez, vamos ficar com ela.",
+          "foco": {
+            "role": "button",
+            "nome": "Transferir",
+            "exato": true,
+            "dentro": {
+              "role": "dialog",
+              "nome": "Transferir conversa"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "press",
+          "tecla": "Escape"
+        },
+        {
+          "acao": "esperar",
+          "ms": 600
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A segunda saída é o lembrete. Use quando você está esperando o cliente responder."
+        },
+        {
+          "texto": "Ele fica aqui, nos três pontinhos.",
+          "foco": {
+            "role": "button",
+            "nome": "Mais ações",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Mais ações",
+        "exato": true
+      },
+      "pedido": "Clique nos três pontinhos."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Mais ações",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui ficam as ações que você usa menos."
+        }
+      ],
+      "clicar": {
+        "testid": "acao-lembrar"
+      },
+      "pedido": "Clique em Lembrar."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "press",
+          "tecla": "ArrowRight",
+          "alvo": {
+            "testid": "acao-lembrar"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "menuitem",
+            "nome": "Em 1 hora",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escolha o prazo. Se o cliente não responder até lá, a conversa volta sozinha para a sua atenção."
+        }
+      ],
+      "clicar": {
+        "role": "menuitem",
+        "nome": "Em 1 hora",
+        "exato": true
+      },
+      "pedido": "Clique na opção Em 1 hora."
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "menuitem",
+            "nome": "Em 1 hora",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Lembrete criado."
+        },
+        {
+          "texto": "A terceira saída é encerrar. Quando o assunto terminou, use o botão Fechar.",
+          "foco": {
+            "role": "button",
+            "nome": "Fechar",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Fechar",
+        "exato": true
+      },
+      "pedido": "Clique em Fechar."
+    },
+    {
+      "id": "p7",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Fechar",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O sistema pede para você confirmar. Pode ficar tranquilo, porque a conversa não é apagada.",
+          "foco": {
+            "role": "alertdialog",
+            "nome": "Fechar esta conversa?"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Fechar",
+        "exato": true,
+        "dentro": {
+          "role": "alertdialog",
+          "nome": "Fechar esta conversa?"
+        }
+      },
+      "pedido": "Clique em Fechar para confirmar."
+    },
+    {
+      "id": "p8",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Fechar",
+            "exato": true,
+            "dentro": {
+              "role": "alertdialog",
+              "nome": "Fechar esta conversa?"
+            }
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "button",
+            "nome": "Reabrir",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Atendimento encerrado. Se o cliente escrever de novo, a conversa reabre sozinha."
+        },
+        {
+          "texto": "E se precisar voltar antes disso, use o botão Reabrir.",
+          "foco": {
+            "role": "button",
+            "nome": "Reabrir",
+            "exato": true
+          }
+        }
+      ]
+    }
+  ]
+}

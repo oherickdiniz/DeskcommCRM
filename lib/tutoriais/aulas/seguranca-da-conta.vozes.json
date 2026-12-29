@@ -1,0 +1,14 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "A sua conta vê tudo da empresa. Vale a pena proteger bem.": "p1-1.mp3",
+    "Com a verificação em duas etapas, além da senha, o sistema pede um código do seu celular.": "p1-2.mp3",
+    "Clique em Ativar.": "p1-pedido.mp3",
+    "Antes, instale no celular um aplicativo como o Google Authenticator.": "p2-1.mp3",
+    "Depois é só ler o código com a câmera e guardar os códigos de recuperação num lugar seguro.": "p2-2.mp3",
+    "Se quiser, exija essa proteção da equipe também. Você escolhe a partir de qual cargo.": "p3-1.mp3",
+    "Perdeu o celular? Este botão tira a sua conta de todos os aparelhos.": "p4-1.mp3",
+    "E nunca divida a mesma senha com a equipe. Cada pessoa deve ter o próprio acesso.": "p4-2.mp3",
+    "Muito bem! Conta protegida é cliente protegido.": "fim.mp3"
+  }
+}

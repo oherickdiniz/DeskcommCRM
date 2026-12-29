@@ -1,0 +1,115 @@
+{
+  "id": "avisos-da-agenda",
+  "trilha": "dono",
+  "titulo": "Receber os agendamentos no seu WhatsApp",
+  "resumo": "Saiba de cada horário marcado ou cancelado sem precisar abrir o sistema.",
+  "fim": "Muito bem! Agora a agenda vem até você.",
+  "abrir": {
+    "href": "/app/agenda/avisos",
+    "rotulo": "Abrir o Aviso de agendamento"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/agenda/avisos",
+      "antes": [
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "entregas-do-aviso-de-agendamento"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Número que recebe os avisos",
+            "exato": true
+          },
+          "valor": "+55 31 99123-7788"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Quer saber de cada horário marcado sem abrir o sistema? Receba no seu WhatsApp."
+        },
+        {
+          "texto": "Escolha qual número da empresa manda o aviso.",
+          "foco": {
+            "role": "combobox",
+            "nome": "Conexão que envia os avisos",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Aqui vai o seu celular. Mais cinquenta e cinco, o DDD e o número.",
+          "foco": {
+            "rotulo": "Número que recebe os avisos",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Use um celular da equipe, nunca o de um cliente."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Esta chave liga o aviso de horário marcado, remarcado ou cancelado.",
+          "foco": {
+            "role": "switch",
+            "nome": "Receber avisos de agendamento no WhatsApp",
+            "exato": true
+          }
+        },
+        {
+          "texto": "De noite, das vinte e duas às sete, ele não toca. Tudo chega no resumo das sete da manhã."
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Salvar",
+        "exato": true
+      },
+      "pedido": "Clique em Salvar."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 2500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto. Use Enviar teste para conferir se chega no seu celular.",
+          "foco": {
+            "role": "button",
+            "nome": "Enviar teste",
+            "exato": true
+          }
+        }
+      ]
+    }
+  ]
+}

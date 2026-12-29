@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -32,7 +33,10 @@ export default async function OperacaoPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex h-full flex-col gap-4 overflow-y-auto p-4 md:p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Operação do dia")}</h1>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("Operação do dia")}</h1>
+          <BotaoTutorial />
+        </div>
         <p className="text-sm text-text-muted">
           {t("Quem chegou, quem espera uma pessoa, o que foi pedido e o que falhou — no fuso da empresa.")}
         </p>

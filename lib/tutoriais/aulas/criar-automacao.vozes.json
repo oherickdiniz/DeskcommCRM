@@ -1,0 +1,24 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Automação é uma tarefa que o sistema faz sozinho. Quando uma coisa acontece, ele faz outra.": "p1-1.mp3",
+    "Elas ficam no menu, em Webhooks.": "p1-2.mp3",
+    "Vamos criar uma que põe uma etiqueta em quem fechou negócio.": "p1-3.mp3",
+    "Clique em Nova automação.": "p1-pedido.mp3",
+    "Dê um nome que diga o que ela faz.": "p2-1.mp3",
+    "Em Quando, você escolhe o que faz a automação começar.": "p2-2.mp3",
+    "Clique em Escolha o gatilho.": "p2-pedido.mp3",
+    "Tem muita opção. Horário marcado, cliente em silêncio, aniversário, venda ganha.": "p3-1.mp3",
+    "Escolha Quando um negócio for ganho.": "p3-pedido.mp3",
+    "Em Se, dá para pôr uma condição. Sem nenhuma, ela vale sempre.": "p4-1.mp3",
+    "Em Então, você escolhe o que o sistema vai fazer.": "p4-2.mp3",
+    "Clique em Adicionar ação.": "p4-pedido.mp3",
+    "Ele pode mandar mensagem, enviar e-mail, criar tarefa e muito mais.": "p5-1.mp3",
+    "Escolha Adicionar tag.": "p5-pedido.mp3",
+    "Escreva a etiqueta aqui.": "p6-1.mp3",
+    "E crie a automação.": "p6-2.mp3",
+    "Ela nasce pausada. Confira tudo e só depois ligue a chave dela na lista.": "p6-3.mp3",
+    "Cuidado com automação que manda mensagem. Ela também conta para o limite do seu número.": "p6-4.mp3",
+    "Muito bem! Comece com uma automação simples e veja se ela ajuda de verdade.": "fim.mp3"
+  }
+}

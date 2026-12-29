@@ -20576,9 +20576,6 @@ export const DICIONARIO: Traducoes = {
   "Enviar só a partir das (hora)": { es: "Enviar solo a partir de las (hora)" },
   "Enviar teste": { es: "Enviar prueba" },
   "Erro ao carregar as campanhas.": { es: "Error al cargar las campañas." },
-  "Escolha o público, escreva a mensagem e acompanhe quem recebeu.": {
-    es: "Elige el público, escribe el mensaje y revisa quién lo recibió.",
-  },
   "Escolha pelo menos um critério — uma lista sem recorte ninguém confere antes de apertar.": {
     es: "Elige al menos un criterio: nadie revisa una lista sin filtros antes de enviarla.",
   },
@@ -20971,8 +20968,8 @@ export const DICIONARIO: Traducoes = {
   "Uma mensagem que chega depois desse prazo é conversa nova, não resposta à campanha. Isso muda o número de respostas que a tela mostra, inclusive das campanhas já enviadas.": {
     es: "Un mensaje que llega después de ese plazo es una conversación nueva, no una respuesta a la campaña. Eso cambia la cantidad de respuestas que muestra la pantalla, incluso de las campañas ya enviadas.",
   },
-  "Fale com uma lista de contatos que você escolhe, no ritmo do número.": {
-    es: "Envía mensajes a una lista de contactos que elijas, al ritmo del número.",
+  "Disparo em massa para uma lista de contatos, no ritmo que protege o número de bloqueio.": {
+    es: "Envío masivo a una lista de contactos, a un ritmo que protege el número de bloqueos.",
   },
 
   // ── Entrada com Google (issue #1388) ──────────────────────────────────────
@@ -24249,6 +24246,29 @@ export const DICIONARIO: Traducoes = {
   "Botões no card do negócio que abrem outro sistema com o dado do cliente já preenchido. Aceitam tel:, http:// e https://. Marcadores: {{telefone}}, {{nome}}, {{primeiro_nome}}, {{email}} e {{documento}}; campos personalizados entram como {{chave}}, {{lead.chave}} ou {{contact.chave}}.": {
     es: "Botones en la tarjeta del negocio que abren otro sistema con el dato del cliente ya rellenado. Aceptan tel:, http:// y https://. Marcadores: {{telefone}}, {{nome}}, {{primeiro_nome}}, {{email}} y {{documento}}; los campos personalizados entran como {{chave}}, {{lead.chave}} o {{contact.chave}}.",
   },
+  // Tutoriais narrados (`lib/tutoriais`).
+  "Tutoriais": { es: "Tutoriales" },
+  "Tutorial": { es: "Tutorial" },
+  "O que você quer aprender?": { es: "¿Qué quieres aprender?" },
+  "Voltar para a tela": { es: "Volver a la pantalla" },
+  "Aulas curtas e narradas, tela por tela, sobre o que o seu acesso pode fazer.": { es: "Clases cortas y narradas, pantalla por pantalla, sobre lo que puede hacer tu acceso." },
+  "Aulas curtas e narradas: a tela mostra o caminho e você clica junto.": { es: "Clases cortas y narradas: la pantalla muestra el camino y tú haces clic también." },
+  "Aprenda {nome} tela por tela": { es: "Aprende {nome} pantalla por pantalla" },
+  "Tutorial do administrador": { es: "Tutorial del administrador" },
+  "Tutorial do dono": { es: "Tutorial del dueño" },
+  "Tutorial do atendente": { es: "Tutorial del agente" },
+  "Todos os tutoriais": { es: "Todos los tutoriales" },
+  "Cerca de {n} min": { es: "Cerca de {n} min" },
+  "Aula concluída": { es: "Clase completada" },
+  "Começar a aula": { es: "Comenzar la clase" },
+  "Ver de novo": { es: "Ver de nuevo" },
+  "Quase! Clique no lugar que está piscando.": { es: "¡Casi! Haz clic en el lugar que parpadea." },
+  "Avançar": { es: "Avanzar" },
+  "Com voz": { es: "Con voz" },
+  "Sem voz": { es: "Sin voz" },
+  "Velocidade da voz": { es: "Velocidad de la voz" },
+  "Clique aqui": { es: "Haz clic aquí" },
+  "Este navegador não tem voz em português. A aula segue pelas legendas.": { es: "Este navegador no tiene voz en portugués. La clase sigue con subtítulos." },
   // Ajuda dentro do produto (issue #3567, fatia F1). O bloco inteiro é da tela
   // `/app/ajuda`, do rodapé do menu e do hub de Configurações — mesmas frases
   // nos três lugares, uma entrada por frase.

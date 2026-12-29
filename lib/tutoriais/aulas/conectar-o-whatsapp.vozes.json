@@ -1,0 +1,23 @@
+{
+  "modelo": "eleven_v4",
+  "arquivos": {
+    "Nesta aula você vai ligar o WhatsApp da empresa ao sistema. Deixe o celular da empresa por perto.": "p1-1.mp3",
+    "Tudo começa neste botão.": "p1-2.mp3",
+    "Clique em Conectar novo WhatsApp.": "p1-pedido.mp3",
+    "Este é o código que liga o celular ao sistema.": "p2-1.mp3",
+    "No celular, abra o WhatsApp, entre em Aparelhos conectados e toque em Conectar um aparelho.": "p2-2.mp3",
+    "Depois é só apontar a câmera para o código e esperar a confirmação.": "p2-3.mp3",
+    "Se a câmera não funcionar, use a opção Conectar por código, que troca a câmera por um número digitado.": "p2-4.mp3",
+    "Clique no xis para fechar a janela.": "p2-pedido.mp3",
+    "Cada número conectado aparece num cartão como este.": "p3-1.mp3",
+    "O selo verde diz que está tudo certo. As mensagens entram e saem por ele.": "p3-2.mp3",
+    "Se o selo mudar para Caiu, nada chega e nada sai. Procure o botão Reconectar, no mesmo cartão, e leia o código de novo.": "p3-3.mp3",
+    "Este outro selo mostra se a inteligência artificial responde os clientes neste número.": "p4-1.mp3",
+    "Todo número novo começa em modo de teste. A inteligência artificial fica calada até você liberar.": "p4-2.mp3",
+    "Clique em Configurar acesso da IA.": "p4-pedido.mp3",
+    "Aqui você escreve os telefones que podem testar. Use o seu ou o de alguém da equipe.": "p5-1.mp3",
+    "Teste com calma. Só depois libere o atendimento para todos os clientes.": "p5-2.mp3",
+    "Por enquanto, clique em Cancelar.": "p5-pedido.mp3",
+    "Muito bem! Com o número conectado, as mensagens dos clientes chegam no Inbox da sua equipe.": "fim.mp3"
+  }
+}

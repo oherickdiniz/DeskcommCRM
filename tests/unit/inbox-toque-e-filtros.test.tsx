@@ -125,12 +125,13 @@ describe("G1 — «Iniciar conversa» na linha da busca", () => {
 
   it("o layout monta o botão como `acaoDaBusca` e não como faixa própria", () => {
     const layout = fonte("components/inbox/InboxLayout.tsx");
-    expect(layout).toContain("acaoDaBusca={<BotaoIniciarConversa />}");
+    expect(layout).toMatch(/acaoDaBusca=\{\s*<>\s*<BotaoIniciarConversa \/>/);
     // A linha solta acima da busca era a faixa de 44 px — agora o componente só
-    // existe DENTRO de `acaoDaBusca`.
-    expect(layout, "a faixa própria de «Iniciar conversa» voltou para o topo da lista").not.toMatch(
-      /\n\s*<BotaoIniciarConversa\s*\/>\n/,
-    );
+    // existe DENTRO de `acaoDaBusca`, ao lado do ícone do Tutorial.
+    expect(
+      layout.match(/<BotaoIniciarConversa\b/g),
+      "a faixa própria de «Iniciar conversa» voltou para o topo da lista",
+    ).toHaveLength(1);
   });
 
   it("o botão do computador é ícone, mantém o nome acessível e sai do celular", () => {
