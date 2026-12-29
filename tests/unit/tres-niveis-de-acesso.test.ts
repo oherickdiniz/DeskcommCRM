@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { menuDePlataforma, papeisOferecidos, podeMexerNoTecnico } from "@/lib/auth/niveis";
+import { minimoParaExcluir, menuDePlataforma, papeisOferecidos, podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { requireRole } from "@/lib/auth/require-role";
 import { loadAuthUser, orgAtivaSemPortao } from "@/lib/auth/server";
 import type { AuthUser, Role } from "@/lib/auth/types";
@@ -119,6 +119,14 @@ describe("servidor: dono e secretária", () => {
     "%s: o dia a dia continua da secretária",
     async (recurso) => expect(await passa("secretaria", "agent", recurso)).toBe(true),
   );
+});
+
+describe("excluir contato ou negócio", () => {
+  it.each(["contacts", "crm_leads"])("%s: dono e plataforma sim, secretária não", async (recurso) => {
+    expect(await passa("dono", minimoParaExcluir(), recurso)).toBe(true);
+    expect(await passa("plataforma", minimoParaExcluir(), recurso)).toBe(true);
+    expect(await passa("secretaria", minimoParaExcluir(), recurso)).toBe(false);
+  });
 });
 
 describe("menu", () => {

@@ -25,8 +25,13 @@
  *
  * O CSV nasce com BOM: o Excel em português precisa dele para ler acento, e o
  * import já o remove (`parseCsv`/`decodificarCsv`) — é o mesmo contrato de
- * sempre, só que do lado de cá.
+ * sempre, só que do lado de cá. O separador é `;`, o que o Excel em português
+ * divide: com `,` a linha inteira caía numa coluna só. O import detecta os dois.
+ *
+ * O XLSX é o caminho para quem só quer abrir no Excel: colunas prontas e telefone,
+ * CPF e nascimento como texto (ver `lib/planilha/escrever-xlsx.ts`).
  */
+import { escreverXlsx } from "@/lib/planilha/escrever-xlsx";
 import type { ModoDeEtiqueta } from "@/lib/inbox/marcador-da-conversa";
 import { marcadoresEscolhidos } from "@/lib/inbox/marcador-da-conversa";
 import { escaparTextoDeVcard } from "@/lib/messaging/contact-card";
@@ -76,7 +81,10 @@ export interface EnderecoParaExportar {
 }
 
 
-export type FormatoDeExport = "csv" | "vcf";
+export type FormatoDeExport = "xlsx" | "csv" | "vcf";
+
+/** O separador do Excel em pt-BR, o mesmo de `lib/relatorios/vendas-csv.ts`. */
+const SEPARADOR = ";";
 
 /**
  * O recorte de um contato que os dois formatos usam.
@@ -116,20 +124,19 @@ function csvEscape(valor: unknown): string {
   // trecho que começa depois de `;`, `,`, LF ou CR pode virar célula: cada um
   // sai como texto, e não só o começo.
   const texto = bruto.split(/(?<=[;,\n\r])/).map(neutralizarFormula).join("");
-  if (/[",\n\r]/.test(texto)) return `"${texto.replace(/"/g, '""')}"`;
+  if (/[";,\n\r]/.test(texto)) return `"${texto.replace(/"/g, '""')}"`;
   return texto;
 }
 
-export const CABECALHO_DO_CSV = COLUNAS_DO_CSV.join(",");
+export const CABECALHO_DO_CSV = COLUNAS_DO_CSV.join(SEPARADOR);
 
 /**
  * Uma linha de dados.
  *
  * `tags` sai com `;` de separador porque é o que `mapLinha` usa para voltar a
- * lista (`split(/[;|]/)`) — a vírgula estaria dentro de um campo que o
- * importador não divide, e a barra é o outro separador dele.
+ * lista (`split(/[;|]/)`); o campo vai entre aspas, então não vira coluna nova.
  */
-export function linhaDoCsv(contato: ContatoParaExportar): string {
+function camposDoContato(contato: ContatoParaExportar): string[] {
   const tags = (contato.tags ?? []).filter((tag) => tag !== "").join(";");
   return [
     contato.name,
@@ -146,15 +153,46 @@ export function linhaDoCsv(contato: ContatoParaExportar): string {
     contato.district,
     contato.city,
     contato.state,
-  ]
-    .map(csvEscape)
-    .join(",");
+  ].map((valor) => valor ?? "");
 }
 
-/** BOM + cabeçalho + linhas. `parseCsv` tira o BOM e detecta a vírgula. */
+export function linhaDoCsv(contato: ContatoParaExportar): string {
+  return camposDoContato(contato).map(csvEscape).join(SEPARADOR);
+}
+
+/** BOM + cabeçalho + linhas. `parseCsv` tira o BOM e detecta o separador. */
 export function csvDosContatos(contatos: readonly ContatoParaExportar[]): string {
   const linhas = [CABECALHO_DO_CSV, ...contatos.map(linhaDoCsv)];
   return `\uFEFF${linhas.join("\n")}\n`;
+}
+
+/**
+ * Os títulos do Excel, um por coluna de `COLUNAS_DO_CSV`. São nomes que o
+ * importador reconhece (`HEADER_ALIASES`): a planilha exportada volta a entrar.
+ */
+const TITULOS_DO_XLSX: Record<(typeof COLUNAS_DO_CSV)[number], { titulo: string; largura: number }> = {
+  name: { titulo: "Nome", largura: 30 },
+  display_name: { titulo: "Apelido", largura: 24 },
+  email: { titulo: "E-mail", largura: 30 },
+  phone_number: { titulo: "Telefone", largura: 19 },
+  cpf: { titulo: "CPF", largura: 15 },
+  birthdate: { titulo: "Nascimento", largura: 13 },
+  tags: { titulo: "Etiquetas", largura: 26 },
+  zip_code: { titulo: "CEP", largura: 12 },
+  street: { titulo: "Rua", largura: 30 },
+  number: { titulo: "Número", largura: 10 },
+  complement: { titulo: "Complemento", largura: 18 },
+  district: { titulo: "Bairro", largura: 20 },
+  city: { titulo: "Cidade", largura: 20 },
+  state: { titulo: "UF", largura: 6 },
+};
+
+export function xlsxDosContatos(contatos: readonly ContatoParaExportar[]): Uint8Array<ArrayBuffer> {
+  return escreverXlsx(
+    "Contatos",
+    COLUNAS_DO_CSV.map((coluna) => TITULOS_DO_XLSX[coluna]),
+    contatos.map(camposDoContato),
+  );
 }
 
 /**
@@ -235,7 +273,7 @@ export function vcardsDosContatos(contatos: readonly ContatoParaExportar[]): str
 }
 
 /**
- * `contatos-YYYY-MM-DD[-parcial].csv|vcf` — o MESMO formato do export de
+ * `contatos-YYYY-MM-DD[-parcial].xlsx|csv|vcf` — o MESMO formato do export de
  * auditoria (`audit-YYYY-MM-DD.csv`), só muda o prefixo: o nome do arquivo diz
  * QUANDO a base foi tirada, que é a metade da prova que a LGPD pede.
  *

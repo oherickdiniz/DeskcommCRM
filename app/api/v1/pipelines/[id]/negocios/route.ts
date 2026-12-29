@@ -85,6 +85,7 @@ import { registraFalhaDeAtividade } from "@/lib/leads/activity-write-failure";
 import { settingsDoFunil } from "@/lib/leads/campos-exigidos";
 import { recusaDeCopiaAbertaPeloBanco } from "@/lib/leads/copia-aberta-no-funil";
 import { recusaDeCamposDoLote } from "@/lib/leads/campos-obrigatorios-em-lote";
+import { minimoParaExcluir } from "@/lib/auth/niveis";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -257,6 +258,11 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     });
   }
   const pedido = parsed.data;
+
+  if (pedido.escolha === "remover") {
+    const podeExcluir = await requireRole(minimoParaExcluir(), { requestId, resource: "crm_leads" });
+    if (!podeExcluir.ok) return podeExcluir.response;
+  }
 
   const supabase = await createClient();
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { tresNiveisLigados } from "@/lib/auth/niveis-ligados";
-import { minimoParaExcluirContato } from "@/lib/auth/niveis";
+import { minimoParaExcluir } from "@/lib/auth/niveis";
 import { roleAtLeast } from "@/lib/auth/types";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
@@ -143,7 +143,7 @@ export function ContactsTable({
   // e o diálogo segue contando com o vocabulário da organização para sugerir o
   // que já existe.
   const vocabularioDeEtiquetas = useContactTagVocabulary(orgAtiva?.orgId ?? null);
-  const podeExcluir = !tresNiveisLigados() || roleAtLeast(orgAtiva?.role, minimoParaExcluirContato());
+  const podeExcluir = !tresNiveisLigados() || roleAtLeast(orgAtiva?.role, minimoParaExcluir());
   const del = useDeleteContact();
   const [alvo, setAlvo] = useState<Contact | null>(null);
   // Issue #2715 — editar pela linha, sem abrir a ficha.

@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { Providers } from "@/app/providers";
+import { esquecerRascunhos } from "@/lib/inbox/rascunho-da-aba";
 import { definirOrgDaAba } from "@/lib/auth/org-da-aba";
 import { encerrarPushDesteAparelho } from "@/lib/notifications/push_client";
 import { createClient, resetRealtimeAuthentication } from "@/lib/supabase/browser";
@@ -92,6 +93,7 @@ export function AuthProvider({
       refreshing,
       signOut: async () => {
         resetRealtimeAuthentication();
+        esquecerRascunhos();
         // Antes da action: o DELETE da inscrição precisa do cookie que ela
         // apaga. `encerrarPushDesteAparelho` nunca lança, então não segura a saída.
         await encerrarPushDesteAparelho();
@@ -155,7 +157,8 @@ const ACTION_MIN_ROLE: Record<string, Role> = {
   "contact.view": "viewer",
   "contact.create": "agent",
   "contact.update": "agent",
-  "contact.delete": "manager",
+  "contact.delete": "admin",
+  "lead.delete": "admin",
   // Pôr o contato na carteira de alguém: o piso da rota `[id]/carteira`.
   "contact.carteira": "manager",
   "pipeline.view": "viewer",

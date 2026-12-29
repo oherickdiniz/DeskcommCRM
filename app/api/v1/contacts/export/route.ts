@@ -18,13 +18,13 @@
  *     resposta em `max_rows` (a lição da #2561: `.limit(10_000)` devolvia
  *     1.000 linhas caladas e o arquivo saía pela metade);
  *   - `Content-Type` próprio + `Content-Disposition: attachment;
- *     filename="contatos-YYYY-MM-DD[-parcial].csv|vcf"` — o mesmo envelope do
+ *     filename="contatos-YYYY-MM-DD[-parcial].xlsx|csv|vcf"` — o mesmo envelope do
  *     export de auditoria, com o prefixo do recurso; `-parcial` quando o teto
  *     corta a seleção (a tela baixa pelo navegador e não vê o
  *     `X-Export-Truncado`).
  *
- * Nem um formato a mais: CSV é o que a própria tela importa (`lib/contacts/
- * csv.ts`), vCard é o que o celular importa e o produto já lê (#2712).
+ * XLSX é o que abre no Excel com cada título na sua coluna, CSV é o que a
+ * própria tela importa (`lib/contacts/csv.ts`) e outros sistemas leem, vCard é o que o celular importa e o produto já lê (#2712).
  *
  * ─── Papel ──────────────────────────────────────────────────────────────────
  *
@@ -51,10 +51,12 @@ import {
   csvDosContatos,
   nomeDoArquivo,
   vcardsDosContatos,
+  xlsxDosContatos,
   type ContatoParaExportar,
   type FormatoDeExport,
 } from "@/lib/contacts/exportar";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { TIPO_XLSX } from "@/lib/planilha/escrever-xlsx";
 import { contactListQuerySchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import type { Contact } from "@/lib/types/contacts";
@@ -67,7 +69,12 @@ export const dynamic = "force-dynamic";
 const TAMANHO_DA_PAGINA = 100;
 /** Mesmo teto do export de auditoria — cabe na memória do processo que serve o CRM. */
 const TETO_DO_EXPORT = 10_000;
-const FORMATOS: readonly FormatoDeExport[] = ["csv", "vcf"];
+const FORMATOS: readonly FormatoDeExport[] = ["xlsx", "csv", "vcf"];
+const TIPO_DO_ARQUIVO: Record<FormatoDeExport, string> = {
+  xlsx: TIPO_XLSX,
+  csv: "text/csv; charset=utf-8",
+  vcf: "text/vcard; charset=utf-8",
+};
 
 /**
  * O CPF em claro de quem tem cifra, um por contato.
@@ -161,7 +168,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       );
       if (contacts.length === 0) break;
       lidos.push(...contacts);
-      if (formato === "csv") await decifraCpfs(supabase, contacts, cpfs);
+      if (formato !== "vcf") await decifraCpfs(supabase, contacts, cpfs);
       if (lidos.length >= TETO_DO_EXPORT) {
         truncado = has_more || lidos.length > TETO_DO_EXPORT;
         break;
@@ -193,7 +200,12 @@ export async function GET(req: NextRequest): Promise<Response> {
     state: c.state,
   }));
 
-  const corpo = formato === "csv" ? csvDosContatos(contatos) : vcardsDosContatos(contatos);
+  const corpo =
+    formato === "xlsx"
+      ? xlsxDosContatos(contatos)
+      : formato === "csv"
+        ? csvDosContatos(contatos)
+        : vcardsDosContatos(contatos);
 
   await audit({
     action: "contacts.exported",
@@ -222,7 +234,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   return comIdDaRequisicao(new Response(corpo, {
     status: 200,
     headers: {
-      "Content-Type": formato === "csv" ? "text/csv; charset=utf-8" : "text/vcard; charset=utf-8",
+      "Content-Type": TIPO_DO_ARQUIVO[formato],
       "Content-Disposition": `attachment; filename="${nomeDoArquivo(formato, new Date(), truncado)}"`,
       "Cache-Control": "no-store",
       "X-Request-Id": requestId,

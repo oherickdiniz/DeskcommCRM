@@ -31,6 +31,7 @@ import { usePropostaEnviadaDoLead } from "@/hooks/kanban/usePropostaEnviadaDoLea
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useAssignableAgents } from "@/hooks/kanban/useAssignableAgents";
 import { usePermission } from "@/hooks/auth/AuthProvider";
+import { tresNiveisLigados } from "@/lib/auth/niveis-ligados";
 import { BotaoRegistrarVenda } from "@/components/vendas/BotaoRegistrarVenda";
 import { MOEDA_PADRAO } from "@/lib/money";
 import { LoseLeadDialog } from "./LoseLeadDialog";
@@ -73,6 +74,8 @@ export function KanbanCardActions({ lead, pipelineId, etapas, onMoverPara }: Kan
   // spec 13 §4: escrita no funil é agent+ — viewer não reatribui (a rota
   // PATCH também recusa; aqui é só não oferecer o que seria negado).
   const canAssign = usePermission("pipeline.move_card");
+  const donoExclui = usePermission("lead.delete");
+  const podeExcluir = canAssign && (!tresNiveisLigados() || donoExclui);
   const { data: members } = useAssignableMembers(canAssign);
   // A rota já devolve só agente ativo e não arquivado — é o picker.
   const { data: agents } = useAssignableAgents(canAssign);
@@ -258,7 +261,7 @@ export function KanbanCardActions({ lead, pipelineId, etapas, onMoverPara }: Kan
               {t("Levar para outro funil")}
             </DropdownMenuItem>
           )}
-          {canAssign && (
+          {podeExcluir && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem

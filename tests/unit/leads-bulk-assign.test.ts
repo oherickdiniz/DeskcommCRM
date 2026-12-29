@@ -11,7 +11,7 @@
  *  - desatribuir (owner_user_id null) é válido e pula a validação de membership;
  *  - limite: acima do teto (MAX_BULK=50) → 422, sem UPDATE.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { requireRole } from "@/lib/auth/require-role";
@@ -101,7 +101,7 @@ function makeAdminStub(state: StubState) {
     is: () => chain,
     maybeSingle: () => Promise.resolve({ data: state.targetMember, error: null }),
   };
-  return { from: () => chain };
+  return { from: () => chain, rpc: async () => ({ data: null, error: null }) };
 }
 
 function session(effectiveRole: Role, state: StubState) {
@@ -182,6 +182,28 @@ describe("POST /api/v1/leads/bulk — assign gate ≥manager", () => {
       .find((e) => e.action === "leads.bulk_assigned");
     expect(entry).toBeDefined();
     expect(entry?.metadata).toMatchObject({ count: 2, owner_user_id: OWNER_ID });
+  });
+});
+
+describe("POST /api/v1/leads/bulk — excluir com os três níveis de acesso", () => {
+  beforeEach(() => vi.stubEnv("NIVEIS_DE_ACESSO", ""));
+  afterEach(() => vi.unstubAllEnvs());
+  const excluir = { action: "delete", lead_ids: [LEAD_A], params: {} };
+
+  it.each(["agent", "manager"] as const)("%s → 403, e nada é lido nem apagado", async (papel) => {
+    session(papel, stubState());
+    const { POST } = await import("@/app/api/v1/leads/bulk/route");
+    expect((await POST(postReq(excluir))).status).toBe(403);
+    expect(vi.mocked(createClient)).not.toHaveBeenCalled();
+  });
+
+  it("o dono passa pela porta, e a atendente segue mudando etiqueta", async () => {
+    const { POST } = await import("@/app/api/v1/leads/bulk/route");
+    session("admin", stubState());
+    expect((await POST(postReq(excluir))).status).not.toBe(403);
+    session("agent", stubState());
+    const etiqueta = { action: "tag", lead_ids: [LEAD_A], params: { add: ["vip"], remove: [] } };
+    expect((await POST(postReq(etiqueta))).status).not.toBe(403);
   });
 });
 

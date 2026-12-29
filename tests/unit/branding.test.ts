@@ -871,6 +871,12 @@ type CategoriaDeHost =
 type EntradaDeHost = { categoria: CategoriaDeHost; motivo: string };
 
 const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
+  // ── o formato do Excel: identificador, não endereço ──
+  "schemas.openxmlformats.org": {
+    categoria: "PROTOCOLO",
+    motivo:
+      "identificador (namespace) do formato .xlsx, escrito dentro da planilha exportada (`lib/planilha/escrever-xlsx.ts`): o Excel recusa o arquivo sem ele. O produto nunca chama este host e a tela nunca o mostra.",
+  },
   // ── o próprio projeto: exceção nomeada, um host, uma constante ──
   "github.com": {
     categoria: "PRODUTO",
@@ -1645,6 +1651,9 @@ describe("catraca de host de terceiro no código que embarca", () => {
       // protocolo manda. Entrou aqui porque a régua nova do #914 passou a
       // enxergá-lo, e não porque o produto ganhou host novo.
       "s.whatsapp.net",
+      // Decisão escrita: nome do formato .xlsx dentro da planilha de contatos.
+      // O Excel exige este texto; nada o chama e ninguém o vê.
+      "schemas.openxmlformats.org",
       // Decisão escrita (Refs #4727): amostra de FORMATO no segundo campo de
       // base URL da tela de provedores, o do serviço de transcrição da própria
       // organização (#4713). Mesma classe do `mi-gateway.ejemplo.com` acima:

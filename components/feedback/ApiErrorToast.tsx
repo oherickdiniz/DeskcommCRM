@@ -218,7 +218,8 @@ function toastFor(err: unknown, t: (texto: string) => string): void {
       tipo === "tempo_esgotado"
         ? t("A consulta excedeu o tempo limite. Tente de novo.")
         : t("Sem conexão com o servidor. Verifique a rede e tente de novo.");
-    toast.warning(texto, { description: requestId ? `ID: ${requestId}` : undefined });
+    // `id` fixo: cinco consultas que falham juntas mostram UM aviso, não cinco.
+    toast.warning(texto, { id: tipo, description: requestId ? `ID: ${requestId}` : undefined });
     return;
   }
   const generico = t("Erro inesperado. Tente novamente.");

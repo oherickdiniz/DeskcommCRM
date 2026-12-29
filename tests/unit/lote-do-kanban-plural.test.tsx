@@ -6,7 +6,7 @@
  *  2. a confirmação de excluir em lote, em espanhol, saía "Eliminar 1 negocio?"
  *     sem o "¿" de abertura — a frase é montada no catálogo, não no componente.
  */
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 
 const toastSuccess = vi.hoisted(() => vi.fn());
 const post = vi.hoisted(() => vi.fn());
+const papel = vi.hoisted(() => ({ atual: "manager" }));
 const idioma = vi.hoisted(() => ({ atual: "pt-BR" as "pt-BR" | "es" }));
 
 vi.mock("sonner", () => ({ toast: { success: toastSuccess, warning: vi.fn(), error: vi.fn() } }));
@@ -46,7 +47,7 @@ vi.mock("@/hooks/kanban/useDestinosDeFunil", async (original) => ({
 }));
 vi.mock("@/hooks/auth/AuthProvider", () => ({
   useUser: () => ({ id: "u1", is_platform_admin: false }),
-  useActiveOrg: () => ({ role: "manager" }),
+  useActiveOrg: () => ({ role: papel.atual }),
 }));
 vi.mock("@/hooks/inbox/useAssignableMembers", () => ({ useAssignableMembers: () => ({ data: [] }) }));
 vi.mock("@/hooks/kanban/useBulkAction", () => ({
@@ -135,5 +136,22 @@ describe("#5368 — confirmação de excluir em lote em espanhol", () => {
     await excluindo(["lead-1", "lead-2"]);
 
     expect(await screen.findByText("¿Eliminar 2 seleccionados?")).toBeTruthy();
+  });
+});
+
+describe("barra do lote com os três níveis de acesso", () => {
+  beforeEach(() => vi.stubEnv("NIVEIS_DE_ACESSO", ""));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    papel.atual = "manager";
+  });
+
+  it.each([["agent", false], ["admin", true]] as const)("%s vê Excluir: %s", (quem, ve) => {
+    papel.atual = quem;
+    render(
+      <BulkActionBar selectedIds={["lead-1"]} stages={[] as never} pipelineId="p-1" tagsExistentes={[]}
+        onClear={vi.fn()} vocabulary={null} />,
+    );
+    expect(screen.queryByRole("button", { name: "Excluir" }) !== null).toBe(ve);
   });
 });

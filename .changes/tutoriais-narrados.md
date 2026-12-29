@@ -20,7 +20,7 @@ as dele, o dono vê as dele e as do atendente, e o administrador vê todas.
 O guia do atendente tem nove aulas: assumir e responder, achar uma conversa,
 usar a ficha do cliente, deixar recado para a equipe, passar adiante e
 encerrar, achar e cadastrar cliente, marcar horário, remarcar ou cancelar, e
-organizar tarefas. O guia do dono tem vinte e nove, do WhatsApp conectado à meta
+organizar tarefas. O guia do dono tem vinte e oito, do WhatsApp conectado à meta
 do mês: equipe, agenda, contatos, disparo para uma lista, proteção do número,
 funil, IA, automações, números, marca e segurança. Uma aula aparece nos dois
 guias: instalar o sistema como aplicativo no celular ou no computador.

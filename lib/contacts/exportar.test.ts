@@ -20,9 +20,11 @@ import {
   queryDaExportacao,
   vcardDoContato,
   vcardsDosContatos,
+  xlsxDosContatos,
   type ContatoParaExportar,
 } from "@/lib/contacts/exportar";
 import { parseVcard } from "@/lib/messaging/contact-card";
+import { parseImportFile } from "@/lib/planilha/ler-arquivo";
 
 /** CPF de teste: módulo 11 conferido, é o que o validador do país aceita. */
 const CPF_VALIDO = "52998224725";
@@ -73,7 +75,7 @@ function reimporta(csv: string): {
 describe("o CSV espelha as colunas que o importer aceita", () => {
   it("⭐ o cabeçalho espelha os campos aceitos na importação, incluindo nascimento e endereço", () => {
     expect(CABECALHO_DO_CSV).toBe(
-      "name,display_name,email,phone_number,cpf,birthdate,tags,zip_code,street,number,complement,district,city,state",
+      "name;display_name;email;phone_number;cpf;birthdate;tags;zip_code;street;number;complement;district;city;state",
     );
     expect(COLUNAS_DO_CSV).toEqual([
       "name",
@@ -92,7 +94,7 @@ describe("o CSV espelha as colunas que o importer aceita", () => {
       "state",
     ]);
 
-    const mapeado = mapHeader(CABECALHO_DO_CSV.split(","));
+    const mapeado = mapHeader(CABECALHO_DO_CSV.split(";"));
     expect(mapeado.motivo).toBeNull();
     expect(Object.keys(mapeado.indices).sort()).toEqual([...COLUNAS_DO_CSV].sort());
   });
@@ -164,14 +166,14 @@ describe("o CSV espelha as colunas que o importer aceita", () => {
 
   it("célula que começa com caractere de fórmula sai como texto; telefone E.164 não", () => {
     const linha = linhaDoCsv({ name: "=SOMA(1;2)", display_name: "@x", phone_number: "+5511999998888" });
-    expect(linha.startsWith("'=SOMA(1;2),'@x,,+5511999998888,")).toBe(true);
+    expect(linha.startsWith("\"'=SOMA(1;2)\";'@x;;+5511999998888;")).toBe(true);
   });
 
   it("trecho depois de `;` que começa com fórmula também sai como texto (Excel pt-BR divide por `;`)", () => {
     const linha = linhaDoCsv({ name: "Ana;=1+1", phone_number: "+5511999998888", tags: ["vip", "=HYPERLINK(\"x\")", "+5511"] });
     expect(linha).toContain("Ana;'=1+1");
     // Depois das etiquetas vêm as sete colunas de endereço (#3494), vazias.
-    expect(linha.endsWith(`"vip;'=HYPERLINK(""x"");+5511",,,,,,,`)).toBe(true);
+    expect(linha.endsWith(`"vip;'=HYPERLINK(""x"");+5511";;;;;;;`)).toBe(true);
     for (const trecho of linha.split(/[;,]/)) expect(trecho.replace(/^"/, "")).not.toMatch(/^[=@]/);
   });
 
@@ -194,6 +196,34 @@ describe("o CSV espelha as colunas que o importer aceita", () => {
     const mapeado = mapHeader(rows[0]!);
     const { motivo } = mapLinha(rows[1]!, mapeado.indices);
     expect(motivo).toContain("telefone");
+  });
+});
+
+describe("a planilha do Excel", () => {
+  async function abrir(contatos: ContatoParaExportar[]): Promise<string[][]> {
+    const lido = await parseImportFile(xlsxDosContatos(contatos).buffer, "contatos.xlsx");
+    if (!lido.ok) throw new Error(lido.error);
+    return [lido.sheet.headers, ...lido.sheet.rows];
+  }
+
+  it("⭐ cada título numa coluna, e o importador do próprio produto a lê de volta", async () => {
+    const [titulos, ...linhas] = await abrir(BASE);
+    expect(titulos).toEqual(["Nome", "Apelido", "E-mail", "Telefone", "CPF", "Nascimento", "Etiquetas",
+      "CEP", "Rua", "Número", "Complemento", "Bairro", "Cidade", "UF"]);
+    const mapa = mapHeader(titulos!);
+    expect(Object.keys(mapa.indices).sort()).toEqual([...COLUNAS_DO_CSV].sort());
+    expect(mapLinha(linhas[0]!, mapa.indices).contato).toMatchObject({
+      name: "Maria da Silva", phone_number: "+5511999998888", cpf: CPF_VALIDO, tags: ["vip", "orçamento"],
+    });
+    expect(linhas).toHaveLength(3);
+  });
+
+  it("telefone, zero à frente, símbolo e fórmula chegam como foram escritos", async () => {
+    const [, linha] = await abrir([
+      { name: '=1+1 <b> & "x"', phone_number: "+5511999998888", cpf: "01234567890", complement: "a\u0000b" },
+    ]);
+    expect(linha!.slice(0, 5)).toEqual(['=1+1 <b> & "x"', "", "", "+5511999998888", "01234567890"]);
+    expect(linha![10]).toBe("ab");
   });
 });
 
