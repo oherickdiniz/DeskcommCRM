@@ -9,7 +9,13 @@ import {
   requiresMfa,
   resolveActiveOrg,
 } from "@/lib/auth/server";
-import { DEFAULT_VISIBILITY_MODE, roleAtLeast, type VisibilityMode } from "@/lib/auth/types";
+import {
+  DEFAULT_VISIBILITY_MODE,
+  roleAtLeast,
+  type AuthUser,
+  type Role,
+  type VisibilityMode,
+} from "@/lib/auth/types";
 import { clientePelaAgendaLigado, clientePelaVendaLigado } from "@/lib/schemas/settings";
 import { AuthProvider } from "@/hooks/auth/AuthProvider";
 import { ProvedorDeCoresDasEtiquetas } from "@/components/tags/CoresDasEtiquetas";
@@ -39,6 +45,8 @@ import { ehOperante } from "@/lib/organizacao/operante";
 import {
   ImpersonateBanner,
 } from "@/components/app/ImpersonateBanner";
+import type { TutoriaisPorTela } from "@/lib/tutoriais/catalogo";
+import { TutoriaisPorTelaProvider } from "@/components/tutoriais/BotaoTutorial";
 import { ConexaoCaidaBanner } from "@/components/app/ConexaoCaidaBanner";
 import { AtualizacaoAgendadaBanner } from "@/components/app/AtualizacaoAgendadaBanner";
 import { AtualizacaoAgendadaModal } from "@/components/app/AtualizacaoAgendadaModal";
@@ -443,12 +451,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     </ProvedorDaOcupacaoDoRodape>
   );
 
+  const tutoriais = await lerTutoriais(user, activeOrg?.role ?? null);
+
   return (
     // O idioma envolve a árvore inteira e recebe o código PRONTO — ele não
     // pergunta quem está logado. Ver `lib/i18n/IdiomaProvider`: foi o
     // acoplamento com a autenticação que derrubou 32 casos.
     <IdiomaProvider locale={user.idioma}>
     <AuthProvider user={user} activeOrg={activeOrg}>
+    <TutoriaisPorTelaProvider tutoriais={tutoriais}>
       {/*
         A COR DA ETIQUETA, uma leitura por tela.
 
@@ -513,9 +524,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         )}
       </div>
       </ProvedorDeCoresDasEtiquetas>
+    </TutoriaisPorTelaProvider>
     </AuthProvider>
     </IdiomaProvider>
   );
+}
+
+/** As aulas de cada tela. Nunca rejeita: aula quebrada some com o botão, não com o sistema. */
+async function lerTutoriais(user: AuthUser, papel: Role | null): Promise<TutoriaisPorTela> {
+  try {
+    const { trilhasDe, tutoriaisPorTela } = await import("@/lib/tutoriais/catalogo");
+    return tutoriaisPorTela(trilhasDe(user, papel));
+  } catch (error) {
+    logger.error("tutoriais.catalogo_quebrado", { error: String(error) });
+    return {};
+  }
 }
 
 /** O CSS do tema de extensão escolhido pela organização, ou `null`. Nunca rejeita. */

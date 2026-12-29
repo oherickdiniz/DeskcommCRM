@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -44,7 +45,10 @@ export default async function FollowupFlowsPage() {
     <div className="flex h-full flex-col gap-6 p-6">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("Follow-ups")}</h1>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("Follow-ups")}</h1>
+            <BotaoTutorial />
+          </div>
           <p className="text-sm text-text-muted">
             {t("Fluxos automáticos de reengajamento — silêncio, etapa, webhook ou resposta do contato, sem intervenção em cada mensagem.")}
           </p>

@@ -42,6 +42,9 @@ const URL_BASE = exigirHttpLocal(process.env.CURSO_URL ?? "http://127.0.0.1:3460
 const SEM_FERRAMENTAS =
   ".tsqd-parent-container,[data-testid='google-nao-configurado']{display:none!important}";
 // o mesmo tamanho em que `medir` recorta as caixas (curso/capturar.ts)
+/** O sistema lê as medidas para mostrar o botão Tutorial: trocá-las com ele aberto muda a tela no
+ *  meio da foto. Fotografando várias aulas, junte-as numa pasta à parte e copie no fim. */
+const MEDIDAS = process.env.CURSO_PASTA_DAS_MEDIDAS || AULAS;
 const FOTO = { width: 1440, height: 900 };
 /** A conta de demonstração de cada trilha (curso/saida/contas.json). */
 const CONTA = { administrador: "admin", dono: "manager", atendente: "agent" } as const;
@@ -106,7 +109,7 @@ async function main() {
         passos,
       };
       writeFileSync(
-        path.join(AULAS, `${aula.id}.medidas.json`),
+        path.join(MEDIDAS, `${aula.id}.medidas.json`),
         JSON.stringify(medidas, null, 2) + "\n",
       );
     } catch (e) {

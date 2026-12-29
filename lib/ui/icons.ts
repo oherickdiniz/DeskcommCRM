@@ -109,6 +109,7 @@ export {
   Sun,
   Moon,
   MonitorPlay,
+  GraduationCap,
   // conversation
   ChatCircle,
   WhatsappLogo,

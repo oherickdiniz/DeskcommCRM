@@ -20576,9 +20576,6 @@ export const DICIONARIO: Traducoes = {
   "Enviar só a partir das (hora)": { es: "Enviar solo a partir de las (hora)" },
   "Enviar teste": { es: "Enviar prueba" },
   "Erro ao carregar as campanhas.": { es: "Error al cargar las campañas." },
-  "Escolha o público, escreva a mensagem e acompanhe quem recebeu.": {
-    es: "Elige el público, escribe el mensaje y revisa quién lo recibió.",
-  },
   "Escolha pelo menos um critério — uma lista sem recorte ninguém confere antes de apertar.": {
     es: "Elige al menos un criterio: nadie revisa una lista sin filtros antes de enviarla.",
   },
@@ -20971,8 +20968,8 @@ export const DICIONARIO: Traducoes = {
   "Uma mensagem que chega depois desse prazo é conversa nova, não resposta à campanha. Isso muda o número de respostas que a tela mostra, inclusive das campanhas já enviadas.": {
     es: "Un mensaje que llega después de ese plazo es una conversación nueva, no una respuesta a la campaña. Eso cambia la cantidad de respuestas que muestra la pantalla, incluso de las campañas ya enviadas.",
   },
-  "Fale com uma lista de contatos que você escolhe, no ritmo do número.": {
-    es: "Envía mensajes a una lista de contactos que elijas, al ritmo del número.",
+  "Disparo em massa para uma lista de contatos, no ritmo que protege o número de bloqueio.": {
+    es: "Envío masivo a una lista de contactos, a un ritmo que protege el número de bloqueos.",
   },
 
   // ── Entrada com Google (issue #1388) ──────────────────────────────────────
@@ -24251,6 +24248,9 @@ export const DICIONARIO: Traducoes = {
   },
   // Tutoriais narrados (`lib/tutoriais`).
   "Tutoriais": { es: "Tutoriales" },
+  "Tutorial": { es: "Tutorial" },
+  "O que você quer aprender?": { es: "¿Qué quieres aprender?" },
+  "Voltar para a tela": { es: "Volver a la pantalla" },
   "Aulas curtas e narradas, tela por tela, sobre o que o seu acesso pode fazer.": { es: "Clases cortas y narradas, pantalla por pantalla, sobre lo que puede hacer tu acceso." },
   "Aulas curtas e narradas: a tela mostra o caminho e você clica junto.": { es: "Clases cortas y narradas: la pantalla muestra el camino y tú haces clic también." },
   "Aprenda {nome} tela por tela": { es: "Aprende {nome} pantalla por pantalla" },

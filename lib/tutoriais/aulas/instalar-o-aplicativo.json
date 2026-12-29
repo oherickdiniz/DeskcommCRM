@@ -1,0 +1,86 @@
+{
+  "id": "instalar-o-aplicativo",
+  "trilha": "atendente",
+  "paraTodos": true,
+  "titulo": "Instalar como aplicativo no celular",
+  "resumo": "Coloque o sistema na tela do celular ou do computador, com ícone próprio, sem baixar nada em loja.",
+  "fim": "Muito bem! Agora o sistema abre pelo ícone, como qualquer aplicativo.",
+  "abrir": {
+    "href": "/app/settings/aplicativo",
+    "rotulo": "Abrir Instalar o aplicativo"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/settings",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "link",
+            "nome": "^Instalar o aplicativo",
+            "regex": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O sistema também funciona como aplicativo, no celular e no computador. Não precisa baixar em loja."
+        },
+        {
+          "texto": "Entre em Configurações e procure este cartão.",
+          "foco": {
+            "role": "link",
+            "nome": "^Instalar o aplicativo",
+            "regex": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "link",
+        "nome": "^Instalar o aplicativo",
+        "regex": true
+      },
+      "pedido": "Clique em Instalar o aplicativo."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "link",
+            "nome": "^Instalar o aplicativo",
+            "regex": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "app-outro"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Esta tela muda conforme o aparelho. Aberta no celular, ela mostra o passo a passo dele.",
+          "foco": {
+            "testid": "app-outro"
+          }
+        },
+        {
+          "texto": "No Android, abra o endereço do sistema no Chrome, entre com a sua senha e venha até esta tela."
+        },
+        {
+          "texto": "No iPhone, use o Safari. Toque em Compartilhar e depois em Adicionar à Tela de Início."
+        },
+        {
+          "texto": "No computador, o Chrome e o Edge mostram o ícone de instalar na barra de endereço."
+        },
+        {
+          "texto": "Cada pessoa da equipe instala no próprio aparelho, com o próprio acesso."
+        }
+      ]
+    }
+  ]
+}

@@ -78,6 +78,14 @@
       "sublabel": "Porta no rodapé do menu, ao lado de Ajuda"
     },
     {
+      "id": "botao",
+      "lane": "tela",
+      "col": 1,
+      "type": "ui",
+      "label": "Botão Tutorial da tela",
+      "sublabel": "components/tutoriais/BotaoTutorial.tsx, ao lado do título e nos cartões de Ver tudo; some se não há aula"
+    },
+    {
       "id": "tocador",
       "lane": "tela",
       "col": 2,
@@ -168,6 +176,18 @@
       "from": "tocador",
       "to": "lista",
       "label": "aula concluída neste navegador"
+    },
+    {
+      "id": "e12",
+      "from": "catalogo",
+      "to": "botao",
+      "label": "aulas de cada tela, pelo app/app/layout.tsx"
+    },
+    {
+      "id": "e13",
+      "from": "botao",
+      "to": "tocador",
+      "label": "abre a aula; ela devolve à tela de origem"
     }
   ],
   "cards": []

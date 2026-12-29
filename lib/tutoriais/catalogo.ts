@@ -58,6 +58,46 @@ import campanha from "./aulas/campanha-de-mensagens.json";
 import medidasDeCampanha from "./aulas/campanha-de-mensagens.medidas.json";
 import numeros from "./aulas/numeros-da-empresa.json";
 import medidasDeNumeros from "./aulas/numeros-da-empresa.medidas.json";
+import instalar from "./aulas/instalar-o-aplicativo.json";
+import medidasDeInstalar from "./aulas/instalar-o-aplicativo.medidas.json";
+import importar from "./aulas/importar-contatos.json";
+import medidasDeImportar from "./aulas/importar-contatos.medidas.json";
+import etiquetas from "./aulas/separar-por-etiquetas.json";
+import medidasDeEtiquetas from "./aulas/separar-por-etiquetas.medidas.json";
+import disparo from "./aulas/disparo-para-uma-lista.json";
+import medidasDeDisparo from "./aulas/disparo-para-uma-lista.medidas.json";
+import proteger from "./aulas/proteger-o-numero.json";
+import medidasDeProteger from "./aulas/proteger-o-numero.medidas.json";
+import acompanhar from "./aulas/acompanhar-o-disparo.json";
+import medidasDeAcompanhar from "./aulas/acompanhar-o-disparo.medidas.json";
+import agente from "./aulas/ajustar-o-agente.json";
+import medidasDeAgente from "./aulas/ajustar-o-agente.medidas.json";
+import retomar from "./aulas/retomar-quem-sumiu.json";
+import medidasDeRetomar from "./aulas/retomar-quem-sumiu.medidas.json";
+import casos from "./aulas/responder-a-ia.json";
+import medidasDeCasos from "./aulas/responder-a-ia.medidas.json";
+import gasto from "./aulas/gasto-da-ia.json";
+import medidasDeGasto from "./aulas/gasto-da-ia.medidas.json";
+import etapas from "./aulas/etapas-do-funil.json";
+import medidasDeEtapas from "./aulas/etapas-do-funil.medidas.json";
+import produtos from "./aulas/produtos-e-precos.json";
+import medidasDeProdutos from "./aulas/produtos-e-precos.medidas.json";
+import automacao from "./aulas/criar-automacao.json";
+import medidasDeAutomacao from "./aulas/criar-automacao.medidas.json";
+import esquecidos from "./aulas/clientes-esquecidos.json";
+import medidasDeEsquecidos from "./aulas/clientes-esquecidos.medidas.json";
+import dia from "./aulas/o-dia-da-empresa.json";
+import medidasDeDia from "./aulas/o-dia-da-empresa.medidas.json";
+import vendas from "./aulas/vendas-e-meta.json";
+import medidasDeVendas from "./aulas/vendas-e-meta.medidas.json";
+import avisos from "./aulas/avisos-da-agenda.json";
+import medidasDeAvisos from "./aulas/avisos-da-agenda.medidas.json";
+import marca from "./aulas/marca-da-empresa.json";
+import medidasDeMarca from "./aulas/marca-da-empresa.medidas.json";
+import seguranca from "./aulas/seguranca-da-conta.json";
+import medidasDeSeguranca from "./aulas/seguranca-da-conta.medidas.json";
+import apagar from "./aulas/apagar-dados-do-cliente.json";
+import medidasDeApagar from "./aulas/apagar-dados-do-cliente.medidas.json";
 import type { Caixa, Tamanho } from "./camera";
 import { Medidas, Roteiro, Vozes } from "./roteiro";
 import { tempoDeLeitura } from "./narracao";
@@ -68,12 +108,16 @@ export type Trilha = Roteiro["trilha"];
 export type Aula = {
   id: string;
   trilha: Trilha;
+  /** Aparece em todo guia. Quem fotografa é o login da `trilha`. */
+  paraTodos?: true | undefined;
   titulo: string;
   resumo: string;
   fim: string;
   /** `audio` é a gravação daquele texto; ausente, lê a voz do navegador. */
   audioDoFim?: string | undefined;
   abrir: { href: string; rotulo: string };
+  /** As telas em que a aula é oferecida: a que ela abre e as que ela percorre. */
+  telas: string[];
   foto: Tamanho;
   minutos: number;
   passos: Array<{
@@ -83,6 +127,8 @@ export type Aula = {
     clique: { caixa: Caixa; pedido: string; audio?: string | undefined } | null;
   }>;
 };
+
+const caminho = (rota: string) => rota.split("?")[0]!;
 
 export function montarAula(roteiroCru: unknown, medidasCruas: unknown, vozesCruas?: unknown): Aula {
   const r = Roteiro.parse(roteiroCru);
@@ -116,11 +162,13 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown, vozesCrua
   return {
     id: r.id,
     trilha: r.trilha,
+    paraTodos: r.paraTodos,
     titulo: r.titulo,
     resumo: r.resumo,
     fim: r.fim,
     audioDoFim: gravado(r.fim),
     abrir: r.abrir,
+    telas: [...new Set([r.abrir.href, ...r.passos.flatMap((p) => p.rota ?? [])].map(caminho))],
     foto: { w: m.largura, h: m.altura },
     minutos: Math.max(
       1,
@@ -131,16 +179,36 @@ export function montarAula(roteiroCru: unknown, medidasCruas: unknown, vozesCrua
 }
 
 export const AULAS: readonly Aula[] = [
+  montarAula(instalar, medidasDeInstalar),
   montarAula(conectar, medidasDeConectar),
+  montarAula(proteger, medidasDeProteger),
   montarAula(cadastrar, medidasDeCadastrar),
   montarAula(horario, medidasDeHorario),
   montarAula(receber, medidasDeReceber),
   montarAula(servicos, medidasDeServicos),
+  montarAula(avisos, medidasDeAvisos),
   montarAula(respostas, medidasDeRespostas),
-  montarAula(negocios, medidasDeNegocios),
-  montarAula(ensinar, medidasDeEnsinar),
+  montarAula(importar, medidasDeImportar),
+  montarAula(etiquetas, medidasDeEtiquetas),
+  montarAula(disparo, medidasDeDisparo),
   montarAula(campanha, medidasDeCampanha),
+  montarAula(acompanhar, medidasDeAcompanhar),
+  montarAula(negocios, medidasDeNegocios),
+  montarAula(etapas, medidasDeEtapas),
+  montarAula(esquecidos, medidasDeEsquecidos),
+  montarAula(produtos, medidasDeProdutos),
+  montarAula(ensinar, medidasDeEnsinar),
+  montarAula(agente, medidasDeAgente),
+  montarAula(casos, medidasDeCasos),
+  montarAula(retomar, medidasDeRetomar),
+  montarAula(gasto, medidasDeGasto),
+  montarAula(automacao, medidasDeAutomacao),
   montarAula(numeros, medidasDeNumeros),
+  montarAula(vendas, medidasDeVendas),
+  montarAula(dia, medidasDeDia),
+  montarAula(marca, medidasDeMarca),
+  montarAula(seguranca, medidasDeSeguranca),
+  montarAula(apagar, medidasDeApagar),
   montarAula(assumir, medidasDeAssumir, vozesDeAssumir),
   montarAula(achar, medidasDeAchar, vozesDeAchar),
   montarAula(ficha, medidasDeFicha, vozesDeFicha),
@@ -170,10 +238,28 @@ export function guiasDe(
   aulas: readonly Aula[] = AULAS,
 ): Array<{ trilha: Trilha; aulas: Aula[] }> {
   return trilhas
-    .map((trilha) => ({ trilha, aulas: aulas.filter((a) => a.trilha === trilha) }))
-    .filter((g) => g.aulas.length > 0);
+    .filter((trilha) => aulas.some((a) => a.trilha === trilha))
+    .map((trilha) => ({ trilha, aulas: aulas.filter((a) => a.paraTodos || a.trilha === trilha) }));
 }
 
 export function aulaPara(trilhas: readonly Trilha[], id: string): Aula | null {
-  return AULAS.find((a) => a.id === id && trilhas.includes(a.trilha)) ?? null;
+  return AULAS.find((a) => a.id === id && (a.paraTodos || trilhas.includes(a.trilha))) ?? null;
+}
+
+export type TutoriaisPorTela = Readonly<Record<string, ReadonlyArray<{ id: string; titulo: string }>>>;
+
+/** O que o botão Tutorial de cada tela oferece a esta pessoa. */
+export function tutoriaisPorTela(
+  trilhas: readonly Trilha[],
+  aulas: readonly Aula[] = AULAS,
+): TutoriaisPorTela {
+  const telas: Record<string, Array<{ id: string; titulo: string }>> = {};
+  const incluir = (tela: string, a: Aula) =>
+    (telas[tela] ??= []).push({ id: a.id, titulo: a.titulo });
+  const minhas = aulas.filter((a) => a.paraTodos || trilhas.includes(a.trilha));
+  // Primeiro as aulas sobre a própria tela; depois as que só passam por ela.
+  for (const a of minhas) incluir(caminho(a.abrir.href), a);
+  for (const a of minhas)
+    for (const tela of a.telas) if (tela !== caminho(a.abrir.href)) incluir(tela, a);
+  return telas;
 }

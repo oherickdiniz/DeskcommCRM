@@ -1,0 +1,71 @@
+{
+  "id": "gasto-da-ia",
+  "trilha": "dono",
+  "titulo": "Acompanhar o gasto da IA",
+  "resumo": "Veja quanto a IA gastou no mês e se ela está dando conta do atendimento.",
+  "fim": "Muito bem! Uma olhada por semana já basta para não ter surpresa.",
+  "abrir": {
+    "href": "/app/ai/usage",
+    "rotulo": "Abrir Uso e orçamento"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/ai/usage",
+      "antes": [
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "texto": "Custo no período",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A inteligência artificial é cobrada pelo uso, em dólar. Nesta tela você acompanha o gasto."
+        },
+        {
+          "texto": "Esta barra mostra quanto já foi gasto no mês e quanto falta para o limite.",
+          "foco": {
+            "role": "progressbar",
+            "n": 0
+          }
+        },
+        {
+          "texto": "Este número mostra quantas conversas ela passou para uma pessoa. Se subir muito, ensine mais.",
+          "foco": {
+            "texto": "Passaram para uma pessoa",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "css": "div.rounded-lg:has(> *:text-is('Quanto gastou por dia (US$)'))"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Embaixo, o gasto aparece dia a dia. Um dia muito acima dos outros merece uma olhada.",
+          "foco": {
+            "css": "div.rounded-lg:has(> *:text-is('Quanto gastou por dia (US$)'))"
+          }
+        },
+        {
+          "texto": "Quer mudar o limite do mês? Peça para quem administra o seu sistema."
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "id": "campanha-de-mensagens",
   "trilha": "dono",
-  "titulo": "Fazer uma campanha no WhatsApp",
+  "titulo": "Fazer uma campanha (disparo) no WhatsApp",
   "resumo": "Mande a mesma mensagem para um grupo de clientes, com cuidado para não ter o número bloqueado.",
   "fim": "Muito bem! Mande pouco, para quem quer receber. É isso que protege o seu número.",
   "abrir": {

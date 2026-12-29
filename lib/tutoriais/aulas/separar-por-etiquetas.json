@@ -1,0 +1,161 @@
+{
+  "id": "separar-por-etiquetas",
+  "trilha": "dono",
+  "titulo": "Separar os clientes por etiqueta",
+  "resumo": "Marque grupos de clientes, para achar rápido e disparar só para quem interessa.",
+  "fim": "Muito bem! Cliente bem separado recebe a mensagem certa.",
+  "abrir": {
+    "href": "/app/contacts",
+    "rotulo": "Abrir os Contatos"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/contacts",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "selecionar-contato-be200000-0000-4000-8000-000000000001"
+          }
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "selecionar-contato-be2c0000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Etiqueta é uma marca no cliente, como convênio ou particular. É ela que separa os grupos."
+        },
+        {
+          "texto": "Marque a caixinha dos clientes. Aqui marcamos duas, e apareceu esta barra.",
+          "foco": {
+            "testid": "barra-de-contatos-em-lote"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "lote-mais-acoes"
+      },
+      "pedido": "Clique em Mais ações."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "lote-mais-acoes"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "lote-adicionar-etiqueta"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Dá para mudar muita gente de uma vez. Vamos pôr uma etiqueta.",
+          "foco": {
+            "role": "menu"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "lote-adicionar-etiqueta"
+      },
+      "pedido": "Clique em Adicionar etiqueta."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "lote-adicionar-etiqueta"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "lote-tag-input"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "lote-tag-input"
+          },
+          "valor": "nutricao"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva a etiqueta. Se ela já existe, use exatamente o mesmo nome.",
+          "foco": {
+            "testid": "lote-tag-input"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "lote-tag-confirmar"
+      },
+      "pedido": "Clique em Adicionar."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "lote-tag-confirmar"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto, a etiqueta entrou nas duas.",
+          "foco": {
+            "texto": "nutricao",
+            "exato": true,
+            "dentro": {
+              "css": "tr:has(a[href='/app/contacts/be200000-0000-4000-8000-000000000001'])"
+            }
+          }
+        },
+        {
+          "texto": "Para ver só um grupo, use este filtro.",
+          "foco": {
+            "role": "button",
+            "nome": "Tag: todas",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "rota": "/app/settings/tags",
+      "falas": [
+        {
+          "texto": "Em Configurações, Tags, ficam todas as etiquetas, com quantos clientes cada uma tem.",
+          "foco": {
+            "css": "table"
+          }
+        },
+        {
+          "texto": "Ali você muda a cor, corrige o nome e junta duas etiquetas que são a mesma coisa."
+        }
+      ]
+    }
+  ]
+}

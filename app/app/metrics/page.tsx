@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -118,7 +119,10 @@ export default async function MetricsPage({
     <div className="flex h-full flex-col gap-6 md:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("Desempenho")}</h1>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("Desempenho")}</h1>
+            <BotaoTutorial />
+          </div>
           <p className="text-sm text-muted-foreground">
             {canCompare
               ? t("Atrito, funil e desempenho por atendente.")

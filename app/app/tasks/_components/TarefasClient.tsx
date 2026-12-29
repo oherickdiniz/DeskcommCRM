@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { definirFiltroDasTarefas } from "@/app/actions/settings/definirFiltroDasTarefas";
 import { Button } from "@/components/ui/button";
 import {
@@ -192,7 +193,10 @@ export function TarefasClient({
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("Tarefas")}</h1>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("Tarefas")}</h1>
+            <BotaoTutorial />
+          </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "O que ficou combinado, com prazo. Tarefa presa a um negócio aparece na linha do tempo dele.",

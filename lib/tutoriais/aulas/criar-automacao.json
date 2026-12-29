@@ -1,0 +1,232 @@
+{
+  "id": "criar-automacao",
+  "trilha": "dono",
+  "titulo": "Criar uma automação",
+  "resumo": "Faça o sistema trabalhar sozinho: quando uma coisa acontece, ele faz outra.",
+  "fim": "Muito bem! Comece com uma automação simples e veja se ela ajuda de verdade.",
+  "abrir": {
+    "href": "/app/webhooks?aba=automacoes",
+    "rotulo": "Abrir as Automações"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/webhooks?aba=automacoes",
+      "falas": [
+        {
+          "texto": "Automação é uma tarefa que o sistema faz sozinho. Quando uma coisa acontece, ele faz outra."
+        },
+        {
+          "texto": "Elas ficam no menu, em Webhooks.",
+          "foco": {
+            "role": "link",
+            "nome": "Webhooks",
+            "exato": true,
+            "n": 0
+          }
+        },
+        {
+          "texto": "Vamos criar uma que põe uma etiqueta em quem fechou negócio.",
+          "foco": {
+            "role": "button",
+            "nome": "Nova automação",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Nova automação",
+        "exato": true
+      },
+      "pedido": "Clique em Nova automação."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Nova automação",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "dialog"
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Nome da automação",
+            "exato": true
+          },
+          "valor": "Etiquetar quem fechou"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Dê um nome que diga o que ela faz.",
+          "foco": {
+            "rotulo": "Nome da automação",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Em Quando, você escolhe o que faz a automação começar.",
+          "foco": {
+            "css": "section:has(> h3:text-is('QUANDO')) > button[role=combobox]"
+          }
+        }
+      ],
+      "clicar": {
+        "css": "section:has(> h3:text-is('QUANDO')) > button[role=combobox]"
+      },
+      "pedido": "Clique em Escolha o gatilho."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "css": "section:has(> h3:text-is('QUANDO')) > button[role=combobox]"
+          }
+        },
+        {
+          "acao": "hover",
+          "alvo": {
+            "role": "option",
+            "nome": "Quando um negócio for ganho",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Tem muita opção. Horário marcado, cliente em silêncio, aniversário, venda ganha.",
+          "foco": {
+            "role": "listbox"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "option",
+        "nome": "Quando um negócio for ganho",
+        "exato": true
+      },
+      "pedido": "Escolha Quando um negócio for ganho."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "option",
+            "nome": "Quando um negócio for ganho",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Em Se, dá para pôr uma condição. Sem nenhuma, ela vale sempre.",
+          "foco": {
+            "role": "button",
+            "nome": "Adicionar condição",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Em Então, você escolhe o que o sistema vai fazer.",
+          "foco": {
+            "css": "section:has(> h3:text-is('ENTÃO')) > button[role=combobox]"
+          }
+        }
+      ],
+      "clicar": {
+        "css": "section:has(> h3:text-is('ENTÃO')) > button[role=combobox]"
+      },
+      "pedido": "Clique em Adicionar ação."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "css": "section:has(> h3:text-is('ENTÃO')) > button[role=combobox]"
+          }
+        },
+        {
+          "acao": "hover",
+          "alvo": {
+            "role": "option",
+            "nome": "Adicionar tag",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Ele pode mandar mensagem, enviar e-mail, criar tarefa e muito mais.",
+          "foco": {
+            "role": "listbox"
+          }
+        }
+      ],
+      "clicar": {
+        "role": "option",
+        "nome": "Adicionar tag",
+        "exato": true
+      },
+      "pedido": "Escolha Adicionar tag."
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "option",
+            "nome": "Adicionar tag",
+            "exato": true
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "placeholder": "boas-vindas, novo-lead"
+          },
+          "valor": "cliente-fechado"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Escreva a etiqueta aqui.",
+          "foco": {
+            "placeholder": "boas-vindas, novo-lead"
+          }
+        },
+        {
+          "texto": "E crie a automação.",
+          "foco": {
+            "role": "button",
+            "nome": "Criar automação",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Ela nasce pausada. Confira tudo e só depois ligue a chave dela na lista."
+        },
+        {
+          "texto": "Cuidado com automação que manda mensagem. Ela também conta para o limite do seu número."
+        }
+      ]
+    }
+  ]
+}

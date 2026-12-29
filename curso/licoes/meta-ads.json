@@ -22,7 +22,7 @@
         {
           "id": "p1",
           "titulo": "Onde fica a tela",
-          "texto": "Meta Ads fica no menu da esquerda, no grupo \"Análise\", logo abaixo de \"Desempenho\". É a tela dos anúncios pagos do Facebook e do Instagram: quanto você gastou em cada campanha e quanto custou cada resultado. Só administradores e gerentes veem este item no menu.",
+          "texto": "Meta Ads não aparece direto no menu lateral. No grupo \"Análise\" do menu, clique em \"Ver tudo em Análise\" e abra o cartão \"Meta Ads\". É a tela dos anúncios pagos do Facebook e do Instagram: quanto você gastou em cada campanha e quanto custou cada resultado. Só administradores e gerentes veem este cartão.",
           "dica": "Leia junto com \"Desempenho\": lá você vê o que aconteceu depois que o cliente chegou; aqui, quanto custou trazê-lo.",
           "rota": "/app/ads/meta",
           "antes": [],
@@ -30,7 +30,7 @@
             {
               "alvo": {
                 "role": "link",
-                "nome": "Meta Ads",
+                "nome": "Ver tudo em Análise",
                 "exato": true,
                 "dentro": {
                   "role": "navigation",
@@ -38,7 +38,7 @@
                   "exato": true
                 }
               },
-              "rotulo": "Meta Ads no menu",
+              "rotulo": "Ver tudo em Análise",
               "tipo": "seta"
             },
             {

@@ -1,15 +1,15 @@
 {
   "largura": 1440,
   "altura": 900,
-  "capturado_em": "2026-12-28T23:57:44.836Z",
-  "commit_fonte": "2d4b56292e6d1fe3ef4422e1f9ecc002a5e66c90",
+  "capturado_em": "2026-12-29T01:06:40.446Z",
+  "commit_fonte": "37f3a18d60df4374a2675bfe47c594c614ab7cfb",
   "passos": {
     "p1": {
       "falas": [
         null,
         {
           "x": 288,
-          "y": 324,
+          "y": 232,
           "w": 1104,
           "h": 84
         }

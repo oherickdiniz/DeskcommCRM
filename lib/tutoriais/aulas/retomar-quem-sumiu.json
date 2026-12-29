@@ -1,0 +1,227 @@
+{
+  "id": "retomar-quem-sumiu",
+  "trilha": "dono",
+  "titulo": "Retomar quem parou de responder",
+  "resumo": "Deixe o sistema mandar uma mensagem sozinho para o cliente que sumiu.",
+  "fim": "Muito bem! Uma mensagem na hora certa recupera cliente que você já dava como perdido.",
+  "abrir": {
+    "href": "/app/ai/followups",
+    "rotulo": "Abrir os Follow-ups"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/ai/followups",
+      "falas": [
+        {
+          "texto": "Muito cliente some no meio da conversa. O follow-up manda uma mensagem sozinho para retomar."
+        },
+        {
+          "texto": "Cada cartão é uma sequência de mensagens. O selo Ativo diz que ela está funcionando.",
+          "foco": {
+            "css": "li:has(h3[title='Consulta · retomar quem sumiu na marcação'])"
+          }
+        },
+        {
+          "texto": "Para começar, use um modelo pronto.",
+          "foco": {
+            "role": "button",
+            "nome": "Começar de um modelo",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Começar de um modelo",
+        "exato": true
+      },
+      "pedido": "Clique em Começar de um modelo."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Começar de um modelo",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "modelo-clinica-exame-marcar"
+          }
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "modelo-clinica-exame-marcar"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Os modelos já vêm com os textos escritos. Escolha o que combina com o seu caso.",
+          "foco": {
+            "testid": "modelo-clinica-exame-marcar"
+          }
+        },
+        {
+          "texto": "Instalar não envia nada. Você lê, ajusta para o seu jeito e só depois publica."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "rota": "/app/ai/followups/be300000-0000-4000-8000-000000000001",
+      "antes": [
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "node-card-inicio"
+          }
+        },
+        {
+          "acao": "click",
+          "alvo": {
+            "css": ".react-flow__controls-fitview"
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este é um fluxo por dentro. Ele anda da esquerda para a direita.",
+          "foco": {
+            "testid": "flow-canvas"
+          }
+        },
+        {
+          "texto": "Cada cartão é um passo, como esperar um dia ou mandar uma mensagem."
+        }
+      ],
+      "clicar": {
+        "testid": "node-card-msg-2"
+      },
+      "pedido": "Clique neste cartão de mensagem."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "node-card-msg-2"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "node-config-panel"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este é o texto que o cliente recebe. Escreva como a sua equipe falaria.",
+          "foco": {
+            "rotulo": "Texto enviado ao contato",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "trigger-config-button"
+      },
+      "pedido": "Agora clique no gatilho, no alto da tela."
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "trigger-config-button"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "trigger-config-panel"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O gatilho diz quando começa. Este espera um dia inteiro sem resposta do cliente.",
+          "foco": {
+            "rotulo": "Minutos de silêncio",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "trigger-config-save"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Deixe esta chave ligada. Se o cliente responder, as mensagens automáticas param.",
+          "foco": {
+            "role": "switch",
+            "nome": "Cancelar se o lead responder",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "rota": "/app/ai/followups",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "tab",
+            "nome": "^Fila$",
+            "regex": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "queue-row",
+            "n": 0
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Na aba Fila, você vê quem está recebendo e quando sai a próxima mensagem.",
+          "foco": {
+            "role": "row",
+            "nome": "Antônio Ferreira",
+            "regex": true
+          }
+        }
+      ]
+    }
+  ]
+}

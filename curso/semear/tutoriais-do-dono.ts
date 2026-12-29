@@ -45,6 +45,14 @@ export async function semear(c: Contexto) {
   await semearRespostas(c);
   await semearTipos(c);
   await semearCampanhas(c);
+  semErro(
+    await c.db
+      .from("campaigns")
+      .delete()
+      .eq("organization_id", c.org)
+      .in("name", ["Lembrete de retorno", "Novidades para a minha lista"]),
+    "rascunhos que as aulas de campanha criaram",
+  );
   await semearConhecimento(c);
   await semearEquipe(c);
   semErro(

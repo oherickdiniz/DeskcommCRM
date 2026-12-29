@@ -41,6 +41,8 @@ export const Roteiro = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     trilha: z.enum(TRILHAS),
+    /** Aparece em todo guia, não só no da própria trilha (ex.: instalar o aplicativo). */
+    paraTodos: z.literal(true).optional(),
     titulo: z.string().min(1),
     resumo: z.string().min(1),
     fim: z.string().min(1).max(160),

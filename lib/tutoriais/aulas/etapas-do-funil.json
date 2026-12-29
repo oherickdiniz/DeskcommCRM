@@ -1,0 +1,230 @@
+{
+  "id": "etapas-do-funil",
+  "trilha": "dono",
+  "titulo": "Montar as etapas do funil",
+  "resumo": "Deixe as colunas do funil com a cara do caminho que o seu cliente faz.",
+  "fim": "Muito bem! Poucas etapas, com nomes claros, funcionam melhor.",
+  "abrir": {
+    "href": "/app/settings/tenant/pipelines",
+    "rotulo": "Abrir as Etapas do funil"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/settings/tenant/pipelines",
+      "falas": [
+        {
+          "texto": "As etapas são as colunas do funil. Elas devem contar o caminho que o seu cliente faz até comprar."
+        },
+        {
+          "texto": "Cada quadro é um funil da empresa. Vamos abrir o Pilates.",
+          "foco": {
+            "role": "button",
+            "nome": "Pilates",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Pilates",
+        "exato": true
+      },
+      "pedido": "Clique em Pilates."
+    },
+    {
+      "id": "abrir",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Pilates",
+            "exato": true
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "testid": "nova-etapa",
+            "dentro": {
+              "testid": "etapas-d1110000-0000-4000-8000-000000000001"
+            }
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 800
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "papel-d1110100-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Estas são as colunas do Pilates, na ordem em que o cliente avança. Aqui você muda o nome de cada uma."
+        }
+      ]
+    },
+    {
+      "id": "nova",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "nova-etapa",
+            "dentro": {
+              "testid": "etapas-d1110000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "No fim da lista, dá para criar uma. Vamos fazer a de quem ainda não pagou.",
+          "foco": {
+            "testid": "nova-etapa",
+            "dentro": {
+              "testid": "etapas-d1110000-0000-4000-8000-000000000001"
+            }
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "nova-etapa",
+        "dentro": {
+          "testid": "etapas-d1110000-0000-4000-8000-000000000001"
+        }
+      },
+      "pedido": "Clique em Acrescentar etapa ao fim."
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "nova-etapa",
+            "dentro": {
+              "testid": "etapas-d1110000-0000-4000-8000-000000000001"
+            }
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "testid": "nova-etapa-nome"
+          },
+          "valor": "Aguardando pagamento"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Dê um nome curto, que a equipe entenda na hora.",
+          "foco": {
+            "testid": "nova-etapa-nome"
+          }
+        }
+      ],
+      "clicar": {
+        "testid": "nova-etapa-criar"
+      },
+      "pedido": "Clique em Criar."
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "testid": "nova-etapa-criar"
+          }
+        },
+        {
+          "acao": "aguardar",
+          "alvo": {
+            "role": "textbox",
+            "nome": "Aguardando pagamento",
+            "dentro": {
+              "testid": "etapas-d1110000-0000-4000-8000-000000000001"
+            }
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 1200
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "css": "li[data-testid^='etapa-']:has(input[aria-label*='Aguardando pagamento']) button[data-testid^='subir-']"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "A etapa nova entra no fim da lista. Com esta seta, você leva ela para o lugar certo.",
+          "foco": {
+            "css": "li[data-testid^='etapa-']:has(input[aria-label*='Aguardando pagamento']) button[data-testid^='subir-']"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "papel-d1110100-0000-4000-8000-000000000006"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Duas colunas são especiais. Nesta aqui, o negócio vira venda.",
+          "foco": {
+            "testid": "papel-d1110100-0000-4000-8000-000000000005"
+          }
+        },
+        {
+          "texto": "E nesta, ele conta como perdido.",
+          "foco": {
+            "testid": "papel-d1110100-0000-4000-8000-000000000006"
+          }
+        },
+        {
+          "texto": "Os números de venda saem dessas duas. Só mude se tiver certeza."
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "janela-dias-d1110100-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este é o tempo parado, em dias, até o negócio aparecer como esfriando.",
+          "foco": {
+            "testid": "janela-dias-d1110100-0000-4000-8000-000000000002"
+          }
+        },
+        {
+          "texto": "Para tirar uma coluna, use Arquivar. O sistema pergunta para onde vão os clientes que estão nela.",
+          "foco": {
+            "testid": "arquivar-d1110100-0000-4000-8000-000000000002"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -34,6 +34,7 @@ import { InboxFilters, type InboxFiltersValue, type InboxTab } from "./InboxFilt
 import { ChatThread } from "./ChatThread";
 import { Composer, type ComposerHandle, type RascunhoDoComposer } from "./Composer";
 import { ConversationHeader } from "./ConversationHeader";
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { BotaoIniciarConversa } from "./PainelIniciarConversa";
 import { RetentionNotice } from "./RetentionNotice";
 import { AvisoDeRitmo } from "./AvisoDeRitmo";
@@ -1296,7 +1297,13 @@ function InboxNoEscopo({
             Com ponteiro fino (notebook de janela baixa) nada muda. */}
         <div className="shrink-0 [@media(max-height:600px)_and_(pointer:coarse)]:max-h-[45%] [@media(max-height:600px)_and_(pointer:coarse)]:overflow-y-auto">
         <InboxFilters
-          acaoDaBusca={<BotaoIniciarConversa />}
+          acaoDaBusca={
+            <>
+              <BotaoIniciarConversa />
+              {/* O Inbox não tem título: o tutorial entra como ícone ao lado da busca. */}
+              <BotaoTutorial soIcone className="ds-alvo-44 h-9 w-9" />
+            </>
+          }
           value={filterValue}
           onChange={setFilterValue}
           filas={filasDaOrganizacao?.data ?? []}

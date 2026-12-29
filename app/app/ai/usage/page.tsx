@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
+import { podeMexerNoTecnico } from "@/lib/auth/niveis";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
@@ -99,7 +101,8 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
   };
 
   const budget = await getBudgetStatus(activeOrg.orgId);
-  const isAdmin = ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin;
+  // A mesma regra do PATCH: o limite é técnico, então o dono só acompanha.
+  const isAdmin = ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin && podeMexerNoTecnico(user);
   const idioma = user.idioma;
 
   // Aviso de contexto caro (#4123): a fatia das chamadas de turno acima de 100
@@ -129,7 +132,10 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
   return (
     <div className="flex h-full flex-col gap-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Uso de IA", idioma)}</h1>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Uso de IA", idioma)}</h1>
+          <BotaoTutorial />
+        </div>
         <p className="text-sm text-muted-foreground">
           {traduzir(
             "Quanto a inteligência artificial custou, quantas vezes foi chamada, quantos turnos o agente fez, quanto demora uma chamada e quantas vezes precisou chamar uma pessoa — nos últimos 30 dias.",

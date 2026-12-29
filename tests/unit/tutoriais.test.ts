@@ -9,7 +9,14 @@ import vozes from "@/lib/tutoriais/aulas/assumir-e-responder.vozes.json";
 import type { AuthUser } from "@/lib/auth/types";
 import { NAV_CATALOG } from "@/lib/navigation/catalogo";
 import { enquadrar, noPalco } from "@/lib/tutoriais/camera";
-import { AULAS, aulaPara, guiasDe, montarAula, trilhasDe } from "@/lib/tutoriais/catalogo";
+import {
+  AULAS,
+  aulaPara,
+  guiasDe,
+  montarAula,
+  trilhasDe,
+  tutoriaisPorTela,
+} from "@/lib/tutoriais/catalogo";
 import { escolherVoz, falar, tempoDeLeitura, tocar } from "@/lib/tutoriais/narracao";
 
 const pessoa = (plataforma: boolean) =>
@@ -43,10 +50,33 @@ describe("quem vê cada tutorial", () => {
   });
 });
 
+describe("o botão Tutorial de cada tela", () => {
+  const ids = (tela: string, trilhas: Parameters<typeof tutoriaisPorTela>[0]) =>
+    (tutoriaisPorTela(trilhas)[tela] ?? []).map((a) => a.id);
+
+  it("oferece só o que o login pode ver, e nada onde não há aula", () => {
+    expect(ids("/app/contacts", ["atendente"])).toEqual(["achar-e-cadastrar-contato"]);
+    expect(ids("/app/contacts", ["dono", "atendente"])).toContain("importar-contatos");
+    expect(ids("/app/campaigns", ["atendente"])).toEqual([]);
+    expect(ids("/app/audit", ["dono", "atendente"])).toEqual([]);
+  });
+
+  it("mostra primeiro a aula da própria tela, depois a que só passa por ela", () => {
+    expect(ids("/app/inbox", ["dono", "atendente"])[0]).toBe("assumir-e-responder");
+    expect(ids("/app/inbox", ["dono", "atendente"]).at(-1)).toBe("respostas-prontas");
+  });
+
+  it("a aula para todos aparece em qualquer guia e abre para qualquer login", () => {
+    for (const guia of guiasDe(["dono", "atendente"]))
+      expect(guia.aulas.map((a) => a.id)).toContain("instalar-o-aplicativo");
+    expect(aulaPara(["dono"], "instalar-o-aplicativo")?.paraTodos).toBe(true);
+  });
+});
+
 describe("as aulas publicadas", () => {
   it.each(AULAS)("$id: toda foto existe e a saída leva a uma tela do menu", (aula) => {
     for (const p of aula.passos) expect(existsSync(path.join("public", p.foto)), p.foto).toBe(true);
-    expect(NAV_CATALOG.map((d) => d.href as string)).toContain(aula.abrir.href);
+    expect(NAV_CATALOG.map((d) => d.href as string)).toContain(aula.telas[0]);
   });
 
   it.each(AULAS)("$id: toda gravação existe, e nenhuma sobra", (aula) => {

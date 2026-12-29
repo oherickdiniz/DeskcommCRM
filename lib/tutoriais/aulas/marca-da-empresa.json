@@ -1,0 +1,117 @@
+{
+  "id": "marca-da-empresa",
+  "trilha": "dono",
+  "titulo": "Colocar a cor e o logo da empresa",
+  "resumo": "Deixe o sistema com a cara do seu negócio para toda a equipe.",
+  "fim": "Muito bem! O sistema agora tem a cara da sua empresa.",
+  "abrir": {
+    "href": "/app/settings/marca",
+    "rotulo": "Abrir a Marca"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/settings/marca",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "css": "#org_app_name"
+          },
+          "valor": "Clínica Bem Viver"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "css": "#org_accent_hex"
+          },
+          "valor": "#1d5fa8"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Aqui você deixa o sistema com a cara da sua empresa. Este é o nome que aparece no menu.",
+          "foco": {
+            "css": "div.space-y-2:has(> #org_app_name)"
+          }
+        },
+        {
+          "texto": "Esta é a cor dos botões. Clique no quadradinho para escolher a sua.",
+          "foco": {
+            "css": "div.space-y-2:has(> label[for='org_accent_hex'])"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "css": "div.space-y-2:has(> label[for='logo-escuro-organizacao'])"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "E aqui entra o logo, em PNG ou JPG. O de fundo transparente fica melhor.",
+          "foco": {
+            "css": "div.space-y-2:has(> label[for='logo-organizacao'])"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "No fim da página, salve.",
+          "foco": {
+            "role": "button",
+            "nome": "Salvar",
+            "exato": true
+          }
+        }
+      ],
+      "clicar": {
+        "role": "button",
+        "nome": "Salvar",
+        "exato": true
+      },
+      "pedido": "Clique em Salvar."
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar",
+            "exato": true
+          }
+        },
+        {
+          "acao": "esperar",
+          "ms": 2500
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Pronto. A cor nova já vale para toda a sua equipe."
+        }
+      ]
+    }
+  ]
+}

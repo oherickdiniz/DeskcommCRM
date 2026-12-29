@@ -11,8 +11,17 @@ import { CaretLeft } from "@/lib/ui/icons";
 export const metadata: Metadata = { title: "Tutoriais" };
 export const dynamic = "force-dynamic";
 
-export default async function AulaPage({ params }: { params: Promise<{ aula: string }> }) {
+export default async function AulaPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ aula: string }>;
+  searchParams: Promise<{ de?: string | string[] }>;
+}) {
   const { aula: id } = await params;
+  const { de } = await searchParams;
+  // Só volta para dentro do sistema: o endereço vem da barra do navegador.
+  const volta = typeof de === "string" && de.startsWith("/app/") ? de : null;
   const user = await requireAuth();
   const org = await resolveActiveOrg(user);
   // Aula de um login acima do seu não existe para esta pessoa.
@@ -22,10 +31,11 @@ export default async function AulaPage({ params }: { params: Promise<{ aula: str
     // A largura segue a altura da janela: foto, legenda e botões cabem sem rolar.
     <div className="mx-auto flex w-full max-w-[max(36rem,min(72rem,calc((100dvh-22rem)*1.6)))] flex-col gap-3">
       <Link
-        href="/app/tutoriais"
+        href={volta ?? "/app/tutoriais"}
         className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <CaretLeft size={14} aria-hidden /> {traduzir("Todos os tutoriais", user.idioma)}
+        <CaretLeft size={14} aria-hidden /> {" "}
+        {traduzir(volta ? "Voltar para a tela" : "Todos os tutoriais", user.idioma)}
       </Link>
       <h1 lang="pt-BR" className="text-xl font-semibold sm:text-2xl tracking-tight">
         {aula.titulo}

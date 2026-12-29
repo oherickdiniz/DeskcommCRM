@@ -1,0 +1,40 @@
+{
+  "largura": 1440,
+  "altura": 900,
+  "capturado_em": "2026-12-29T00:58:06.532Z",
+  "commit_fonte": "37f3a18d60df4374a2675bfe47c594c614ab7cfb",
+  "passos": {
+    "p1": {
+      "falas": [
+        null,
+        {
+          "x": 288,
+          "y": 468,
+          "w": 360,
+          "h": 90
+        }
+      ],
+      "clicar": {
+        "x": 288,
+        "y": 468,
+        "w": 360,
+        "h": 90
+      }
+    },
+    "p2": {
+      "falas": [
+        {
+          "x": 288,
+          "y": 208,
+          "w": 1104,
+          "h": 54
+        },
+        null,
+        null,
+        null,
+        null
+      ],
+      "clicar": null
+    }
+  }
+}

@@ -11,6 +11,7 @@ const aula: Aula = {
   titulo: "Aula",
   resumo: "Resumo da aula.",
   fim: "Fim da aula.",
+  telas: ["/app/inbox"],
   abrir: { href: "/app/inbox", rotulo: "Abrir o Inbox" },
   foto: { w: 1440, h: 900 },
   minutos: 1,

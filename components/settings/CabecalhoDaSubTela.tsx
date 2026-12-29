@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BotaoTutorial } from "@/components/tutoriais/BotaoTutorial";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
@@ -52,7 +53,12 @@ export function CabecalhoDaSubTela({
         <span aria-hidden="true">←</span>
         {traduzir("Voltar para Configurações", idioma)}
       </Link>
-      {titulo != null ? <h1 className={tituloClassName}>{titulo}</h1> : null}
+      {titulo != null ? (
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h1 className={tituloClassName}>{titulo}</h1>
+          <BotaoTutorial />
+        </div>
+      ) : null}
       {children}
     </header>
   );

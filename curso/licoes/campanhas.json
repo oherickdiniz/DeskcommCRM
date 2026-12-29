@@ -23,7 +23,7 @@
           "id": "p1",
           "titulo": "Onde fica a tela",
           "rota": "/app/crm",
-          "texto": "Campanhas não aparece direto no menu lateral. No grupo \"CRM\" do menu, clique em \"Ver tudo em CRM\". Na parte \"O dia a dia da venda\" está o cartão \"Campanhas\". O caminho completo é: CRM › Ver tudo em CRM › Campanhas.",
+          "texto": "Campanhas fica no menu lateral, no grupo \"CRM\". Ela também aparece em \"Ver tudo em CRM\": na parte \"O dia a dia da venda\" está o cartão \"Campanhas\".",
           "dica": "Só gerente ou administrador consegue usar as campanhas. Se o cartão não aparecer, a empresa pode estar usando o \"Perfil de interface\" \"Simplificada\", que mostra menos áreas: quem administra muda isso em Configurações › Organização.",
           "destaques": [
             {
