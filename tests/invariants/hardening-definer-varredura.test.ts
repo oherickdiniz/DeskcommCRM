@@ -126,7 +126,7 @@ const AUTHENTICATED_PERMITIDO: readonly Excecao[] = [
       "(app/api/v1/contacts/_handler.ts) usa createClient da sessão. Definer porque " +
       "mensagem e conversa são apagadas só pelo servidor (9792) e o histórico sai com a " +
       "ficha numa transação só. Para uma pessoa, a função exige " +
-      "`fn_role_at_least(p_organization_id, 'agent')` ou plataforma full, " +
+      "`fn_pode_excluir_contato_ou_negocio` (o dono ou a plataforma full, 9952), " +
       "`fn_support_write_allowed`, `fn_session_mfa_proven`, a ficha visível para ela e só " +
       "as conversas de `fn_can_view_conversation`; todo comando é fechado por " +
       "organization_id. tests/invariants/mensagem-na-propria-conversa.test.ts prova cada recusa.",

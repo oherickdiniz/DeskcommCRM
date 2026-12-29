@@ -83505,9 +83505,8 @@ declare
   v_pessoa boolean := auth.uid() is not null;
 begin
   if v_pessoa then
-    -- Papel da rota, na organização pedida, e suporte com escrita.
-    if not (public.fn_role_at_least(p_organization_id, 'agent')
-            or public.fn_is_platform_admin_full())
+    -- Quem pode excluir na organização pedida (9952), e suporte com escrita.
+    if not public.fn_pode_excluir_contato_ou_negocio(p_organization_id)
        or not public.fn_support_write_allowed(p_organization_id) then
       return false;
     end if;
@@ -101242,6 +101241,43 @@ end $$;
 
 revoke all on function public.fn_accept_team_invite(uuid, uuid, text, uuid, timestamptz, timestamptz, jsonb) from public, anon, authenticated;
 grant execute on function public.fn_accept_team_invite(uuid, uuid, text, uuid, timestamptz, timestamptz, jsonb) to service_role;
+
+-- ---- só o dono exclui contato e negócio (migration 9952) ----
+-- Espelho de supabase/migrations/20261229130000_9952_so_o_dono_exclui_contato_e_negocio.sql
+-- (o porquê está no cabeçalho dela). `fn_apagar_contato_com_historico` é definida uma vez,
+-- no lugar dela acima. Em plpgsql porque `platform_config` só nasce mais abaixo.
+create or replace function public.fn_pode_excluir_contato_ou_negocio(p_org uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  return public.fn_is_platform_admin_full()
+    or public.fn_role_at_least(p_org, case
+      when exists (select 1 from public.platform_config
+                    where chave = 'NIVEIS_DE_ACESSO' and valor = 'original') then 'agent'
+      else 'admin'
+    end);
+end;
+$$;
+
+revoke execute on function public.fn_pode_excluir_contato_ou_negocio(uuid) from public, anon;
+grant  execute on function public.fn_pode_excluir_contato_ou_negocio(uuid) to authenticated, service_role;
+
+do $so_o_dono_exclui$
+declare
+  v_tabela text;
+begin
+  foreach v_tabela in array array['contacts', 'crm_leads'] loop
+    execute format('drop policy if exists exclusao_so_do_dono on public.%I', v_tabela);
+    execute format('create policy exclusao_so_do_dono on public.%I as restrictive for delete to authenticated using (public.fn_pode_excluir_contato_ou_negocio(organization_id))', v_tabela);
+  end loop;
+end
+$so_o_dono_exclui$;
+
+notify pgrst, 'reload schema';
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --
