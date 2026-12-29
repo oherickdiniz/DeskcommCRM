@@ -35,6 +35,7 @@ import { conversaoDeNascimentoMetaHandler } from "@/lib/conversoes/nascimento-me
 import { conversaoDeCliqueMetaHandler } from "@/lib/conversoes/clique-meta.handler";
 import { conversaoDeVendaHandler } from "@/lib/conversoes/envio.handler";
 import { avisoDeEtapaHandler } from "@/lib/leads/aviso-de-etapa.handler";
+import { respostaAvancaOCartaoHandler } from "@/lib/leads/resposta-avanca-o-cartao.handler";
 import { agenteDaEtapaHandler } from "@/lib/leads/agente-da-etapa.handler";
 import { clienteQueVoltaHandler } from "@/lib/leads/cliente-que-volta.handler";
 import { avisoAoDonoDaCarteira } from "@/lib/carteira/aviso-ao-dono";
@@ -85,6 +86,10 @@ export function ensureHandlersRegistered(): void {
   // Escrita curta no banco (um item na Central), vizinha do gatilho de etapa
   // que consome o mesmo evento.
   registerHandler(avisoDeEtapaHandler);
+  // Respondeu o cliente, o cartão sai de "Novo" (`message.sent`): escrita curta
+  // no banco. O `lead.stage_changed` que ela emite é drenado depois, como o de
+  // qualquer outro movimento.
+  registerHandler(respostaAvancaOCartaoHandler);
   // A15: a etapa escolhe QUEM fala — passa a conversa para o agente da etapa quando o
   // turno que moveu o card já terminou (ver o cabeçalho do handler).
   registerHandler(agenteDaEtapaHandler);
