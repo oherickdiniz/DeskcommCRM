@@ -48,7 +48,17 @@ export type EscolhaDeModelo =
  * régua que o seletor de modelo do agente aplica.
  */
 function serve(m: ModeloDoCatalogo): boolean {
-  return m.supports_tools === true && !ehVarianteEmLote(m.model_id);
+  return m.supports_tools === true && !ehVarianteEmLote(m.model_id) && !soEscolheFerramenta(m);
+}
+
+/**
+ * Cobra pela entrada e nada pela saída: o provedor não vende texto escrito. É o
+ * modelo que só aponta qual ferramenta usar, e sem ferramentas no pedido devolve
+ * 400. MEDIDO: o onboarding escolheu `scaledown/toolcall-fast` como padrão da
+ * empresa, por ser o mais barato, e o chat da Ajuda nunca respondeu.
+ */
+function soEscolheFerramenta(m: ModeloDoCatalogo): boolean {
+  return (m.input_price_per_million_cents ?? 0) > 0 && m.output_price_per_million_cents === 0;
 }
 
 /** Soma dos preços conhecidos; ausente conta como caro para ir ao fim da fila. */

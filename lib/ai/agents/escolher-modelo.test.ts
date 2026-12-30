@@ -102,6 +102,16 @@ describe("escolherModeloDoProvedor", () => {
     expect(escolha).toMatchObject({ modelId: "pago/barato" });
   });
 
+  it("NÃO escolhe o modelo que cobra a entrada e nada pela saída: ele não escreve texto", () => {
+    const soFerramenta = comTools("scaledown/toolcall-fast", 4, 0);
+    expect(escolherModeloDoProvedor([soFerramenta, comTools("conversa/barato", 10, 50)])).toEqual({
+      escolhido: true,
+      modelId: "conversa/barato",
+      origem: "automatico",
+    });
+    expect(escolherModeloDoProvedor([soFerramenta])).toMatchObject({ escolhido: false });
+  });
+
   it("mas usa o gratuito se for tudo o que existe — melhor que ficar sem funcionário", () => {
     const escolha = escolherModeloDoProvedor([
       comTools("gratis/a", 0, 0),

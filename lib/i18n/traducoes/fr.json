@@ -18098,5 +18098,6 @@
   "Classes da janela: {classes}. Aceita só estas propriedades: {propriedades}. Tamanho de letra, espaçamento, posição, sombra, contorno, URL, @regras e !important ficam de fora. Se trocar uma cor aqui, confira a leitura pelo link direto. Em branco, remove.": "Classes de la fenêtre : {classes}. Seules ces propriétés sont acceptées : {propriedades}. Taille de police, espacement, positionnement, ombres, contours, URL, @règles et !important ne le sont pas. Si vous changez une couleur ici, vérifiez la lisibilité avec le lien direct. Vide, le CSS est retiré.",
   "Salvar fundo e CSS": "Enregistrer le fond et le CSS",
   "Olá! Como posso ajudar?": "Bonjour ! Comment puis-je aider ?",
-  "Quero saber o preço": "Je voudrais connaître le prix"
+  "Quero saber o preço": "Je voudrais connaître le prix",
+  "O modelo de IA configurado não serve para esta tarefa. Quem administra escolhe outro em Provedores de IA.": "Le modèle d'IA configuré ne convient pas à cette tâche. Un administrateur peut en choisir un autre dans Fournisseurs d'IA."
 }

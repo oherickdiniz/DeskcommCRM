@@ -90,6 +90,9 @@ export const TEXTOS_ASSISTENTES_CANVAS = {
   "O provedor não encontrou o modelo solicitado.": {
     es: "El proveedor no encontró el modelo solicitado.",
   },
+  "O modelo de IA configurado não serve para esta tarefa. Quem administra escolhe outro em Provedores de IA.": {
+    es: "El modelo de IA configurado no sirve para esta tarea. Un administrador puede elegir otro en Proveedores de IA.",
+  },
   "Não foi possível concluir a chamada. Consulte os logs do servidor com esta referência.": {
     es: "No se pudo completar la llamada. Consulta los registros del servidor con esta referencia.",
   },

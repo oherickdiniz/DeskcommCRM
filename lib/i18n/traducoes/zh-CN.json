@@ -6377,5 +6377,6 @@
   "Já dei / não mostrar de novo": "已点过 / 不再显示",
   "Tokens no período": "该期间 token 数",
   "de entrada (com o cache)": "输入（含缓存）",
-  "de saída": "输出"
+  "de saída": "输出",
+  "O modelo de IA configurado não serve para esta tarefa. Quem administra escolhe outro em Provedores de IA.": "当前配置的 AI 模型不适合此任务。管理员可在“AI 提供商”中选择其他模型。"
 }
