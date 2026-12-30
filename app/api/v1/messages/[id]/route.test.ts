@@ -15,17 +15,21 @@ const state = vi.hoisted(() => ({
   conversa: {} as Record<string, unknown>,
   /** `organizations.settings` (assinatura das mensagens). */
   settings: {} as Record<string, unknown>,
+  /** Papel de quem chama. */
+  role: "agent" as string,
+  /** O que a rota gravou pelo servidor, com os filtros usados. */
+  servidor: [] as Array<{ table: string; update: Record<string, unknown>; filtros: Record<string, unknown> }>,
   /** O que a rota pediu ao canal para resolver o endereço. */
   enderecos: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: async () => null }));
 vi.mock("@/lib/auth/require-role", () => ({
-  requireRole: async () => ({ ok: true, user: { id: "usuario-1", idioma: "pt-BR" }, org: { orgId: "org-1" } }),
+  requireRole: async () => ({ ok: true, user: { id: "usuario-1", idioma: "pt-BR" }, org: { orgId: "org-1", role: state.role } }),
 }));
 vi.mock("@/lib/audit", () => ({ audit: state.audit }));
 vi.mock("@/lib/users/nome-do-atendente", () => ({
-  nomesDosAtendentes: async () => new Map([["usuario-1", "nadine souza"]]),
+  nomesDosAtendentes: async () => new Map([["usuario-1", "nadine souza"], ["usuario-2", "caio lima"]]),
 }));
 vi.mock("@/lib/channels/endereco-da-ultima-recebida", () => ({
   enderecoDaUltimaRecebida: async () => state.chat,
@@ -73,6 +77,21 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({
+    from: (table: string) => {
+      const filtros: Record<string, unknown> = {};
+      const q = {
+        update: (update: Record<string, unknown>) => { state.servidor.push({ table, update, filtros }); return q; },
+        eq: (coluna: string, valor: unknown) => { filtros[coluna] = valor; return q; },
+        select: () => q,
+        maybeSingle: async () => ({ data: { id: state.message?.id, edited_at: "agora" }, error: null }),
+      };
+      return q;
+    },
+  }),
+}));
+
 import { DELETE, PATCH } from "./route";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -81,6 +100,8 @@ const url = `http://localhost/api/v1/messages/${id}`;
 
 beforeEach(() => {
   state.calls.length = 0;
+  state.servidor.length = 0;
+  state.role = "agent";
   state.edit.mockClear();
   state.remove.mockClear();
   state.audit.mockClear();
@@ -234,5 +255,81 @@ describe("alterar mensagem — a assinatura volta na edição", () => {
     state.message = { ...state.message, sent_via: "crm" };
     await PATCH(new NextRequest(url, { method: "PATCH", body: JSON.stringify({ text: "depois" }) }), ctx);
     expect(state.edit).toHaveBeenCalledWith(expect.objectContaining({ text: "depois" }));
+  });
+});
+
+describe("editar o que saiu pelo número da empresa sem ser digitado aqui por mim", () => {
+  const editar = (text = "depois") =>
+    PATCH(new NextRequest(url, { method: "PATCH", body: JSON.stringify({ text }) }), ctx);
+
+  it("[DISCRIMINA] a mensagem digitada no CELULAR é corrigida no canal e gravada pelo servidor", async () => {
+    state.message = { ...state.message, sent_via: "external_device", sent_by_user_id: null };
+    const res = await editar();
+    expect(res.status).toBe(200);
+    expect(state.edit).toHaveBeenCalledWith(expect.objectContaining({ externalId: "ABC", text: "depois" }));
+    // O gatilho do banco recusa esta escrita pela sessão: tem de sair pelo servidor, com a organização.
+    expect(state.servidor).toEqual([{
+      table: "messages",
+      update: expect.objectContaining({ body: "depois", edited_at: expect.any(String) }),
+      filtros: { id, organization_id: "org-1" },
+    }]);
+    expect(state.calls.filter((c) => c.table === "messages")).toEqual([]);
+    expect(state.audit).toHaveBeenCalledWith(expect.objectContaining({
+      action: "message.edited", actorUserId: "usuario-1",
+      metadata: expect.objectContaining({ sent_via: "external_device", autor_original: null }),
+    }));
+  });
+
+  it("a própria mensagem continua gravada pela sessão, sob a RLS", async () => {
+    await editar();
+    expect(state.servidor).toEqual([]);
+  });
+
+  it("não grava nada quando o WhatsApp recusa a do celular", async () => {
+    state.message = { ...state.message, sent_via: "external_device", sent_by_user_id: null };
+    state.edit.mockRejectedValueOnce(new Error("waha_500"));
+    expect((await editar()).status).toBe(502);
+    expect(state.servidor).toEqual([]);
+    expect(state.audit).not.toHaveBeenCalled();
+  });
+
+  it("a do colega é do gestor, e sai com o nome de quem escreveu", async () => {
+    state.settings = { assinatura_mensagens: { humanos: true } };
+    state.message = { ...state.message, sent_by_user_id: "usuario-2" };
+    expect((await editar()).status).toBe(403);
+    expect(state.edit).not.toHaveBeenCalled();
+
+    state.role = "manager";
+    expect((await editar()).status).toBe(200);
+    expect(state.edit).toHaveBeenCalledWith(expect.objectContaining({ text: "*Caio Lima*\ndepois" }));
+    expect(state.servidor).toHaveLength(1);
+  });
+
+  it("a da IA volta com a assinatura da IA; a do celular, sem nenhuma", async () => {
+    state.settings = { assinatura_mensagens: { humanos: true, ia: true, nome_ia: "Assistente", por_agente: true } };
+    state.message = { ...state.message, sent_via: "ai", sent_by_user_id: null, metadata: { ai_actor_name: "Bia" } };
+    await editar();
+    expect(state.edit).toHaveBeenLastCalledWith(expect.objectContaining({ text: "*Bia*\ndepois" }));
+
+    state.message = { ...state.message, sent_via: "external_device", metadata: {} };
+    await editar();
+    expect(state.edit).toHaveBeenLastCalledWith(expect.objectContaining({ text: "depois" }));
+  });
+
+  it("recusa a do celular fora dos 15 minutos", async () => {
+    state.message = {
+      ...state.message, sent_via: "external_device", sent_by_user_id: null,
+      sent_at: new Date(Date.now() - 16 * 60_000).toISOString(),
+    };
+    expect((await editar()).status).toBe(409);
+    expect(state.edit).not.toHaveBeenCalled();
+  });
+
+  it("apagar para todos continua só para a própria, até para o gestor", async () => {
+    state.role = "admin";
+    state.message = { ...state.message, sent_via: "external_device", sent_by_user_id: null };
+    const res = await DELETE(new NextRequest(url, { method: "DELETE" }), ctx);
+    expect(res.status).toBe(403);
+    expect(state.remove).not.toHaveBeenCalled();
   });
 });

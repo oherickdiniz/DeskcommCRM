@@ -28,6 +28,7 @@ import { useActiveOrg, useUser } from "@/hooks/auth/AuthProvider";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { capabilitiesOf, transportaMensagem, type ChannelProvider } from "@/lib/channels/capabilities";
 import { montarCartoesDaPassagem, type CartaoDaPassagem } from "@/lib/escalacao/cartao-da-passagem";
+import { podeEditarTextoDe } from "@/lib/messaging/edicao";
 import type { Message, Note } from "@/lib/types/messaging";
 
 interface Props {
@@ -484,7 +485,8 @@ export function ChatThread({
                   // CRM — inclusive nas do colega, porque `sent_via='user'` só
                   // registra que um humano digitou, nunca qual.
                   viewerUserId={currentUser.id}
-                  onEditar={canalAlteraEnviada && item.data.sent_by_user_id === currentUser.id
+                  onEditar={canalAlteraEnviada && podeEnviar
+                    && podeEditarTextoDe(item.data, { userId: currentUser.id, gestor: canManage })
                     ? (text) => editar.mutateAsync({ id: item.data.id, text }).then(() => undefined)
                     : undefined}
                   onApagar={canalAlteraEnviada && item.data.sent_by_user_id === currentUser.id

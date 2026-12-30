@@ -39,6 +39,7 @@ import { LocationCard } from "@/components/inbox/media/LocationCard";
 import { localizacaoDaMensagem } from "@/lib/messaging/localizacao";
 import { estadoDaMidiaAusente } from "@/lib/inbox/midia-ausente";
 import { lerBotoesDoModelo } from "@/lib/messaging/botoes-do-modelo";
+import { dentroDaJanelaDeEdicao, textoEnviadoEditavel } from "@/lib/messaging/edicao";
 import { reenvioDaMensagem } from "@/lib/messaging/reenvio";
 import { ApiError } from "@/lib/api/types";
 import { resolveSharedContact } from "@/lib/messaging/contact-card";
@@ -352,8 +353,8 @@ export function MessageBubble({
   const enviadaPeloAtendente = isOutbound && ["user", "crm"].includes(message.sent_via)
     && Boolean(message.external_id) && !apagada
     && ["sent", "delivered", "read"].includes(message.status);
-  const podeEditar = enviadaPeloAtendente && message.type === "text" && Boolean(message.body)
-    && agora - new Date(message.sent_at).getTime() <= 15 * 60 * 1000;
+  // Quem pode é decidido por quem passa `onEditar`; aqui, se a mensagem se presta.
+  const podeEditar = textoEnviadoEditavel(message) && dentroDaJanelaDeEdicao(message, agora);
   const podeApagar = enviadaPeloAtendente && Boolean(onApagar);
   const podeOcultar = !isOutbound && !apagada && Boolean(ocultaNoCrm ? onRestaurar : onOcultar);
   // Encaminhar vale para qualquer mensagem com conteúdo — recebida ou enviada.
