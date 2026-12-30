@@ -6,6 +6,7 @@ import {
   LlmModelNotEnabledError,
   LlmProviderUnknownError,
 } from "@/lib/agent-engine/edge/llm/run-model-call";
+import { normalizarErroDoProvedor } from "@/lib/agent-engine/edge/llm/erro-do-provedor";
 import { LlmNotConfiguredError } from "@/lib/agent-engine/edge/llm/credentials";
 import { ParProvedorModeloInvalidoError } from "@/lib/ai/par-provedor-modelo";
 
@@ -61,6 +62,14 @@ export function tratarErroDoModelo(
     return fail("ai_model_unavailable", "O provedor não encontrou o modelo solicitado.", 422, {
       requestId: ctx.requestId,
     });
+  // Repetir não resolve: o modelo configurado não faz este tipo de chamada.
+  if (normalizarErroDoProvedor(erro, (texto) => texto).error_code === "modelo_sem_ferramentas")
+    return fail(
+      "ai_invalid_model",
+      "O modelo de IA configurado não serve para esta tarefa. Quem administra escolhe outro em Provedores de IA.",
+      422,
+      { requestId: ctx.requestId },
+    );
   return fail(
     "ai_unavailable",
     "Não foi possível concluir a chamada. Consulte os logs do servidor com esta referência.",
