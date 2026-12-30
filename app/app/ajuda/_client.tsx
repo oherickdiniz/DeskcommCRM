@@ -1,13 +1,16 @@
 "use client";
 
-import { menuDePlataforma } from "@/lib/auth/niveis";
+import { ehAdministradorDaPlataforma, menuDePlataforma } from "@/lib/auth/niveis";
+import { roleAtLeast } from "@/lib/auth/types";
 import Link from "next/link";
 
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { blocosVisiveis, rotuloDaVersao } from "@/lib/ajuda/hub";
 import { destinosDaInterface } from "@/lib/navigation/interface";
+import { ChatDaAjuda } from "./_chat";
 import { BlocoDoPapel } from "./_papel";
+import { PerguntasSemResposta } from "./_perguntas";
 
 export function AjudaConteudo() {
   const t = useT();
@@ -24,6 +27,12 @@ export function AjudaConteudo() {
   // A leitura de Atualização aceita plataforma também em suporte; não é o
   // bypass de papel dos atalhos regulares (settings/atualizacao/page.tsx).
   const blocos = blocosVisiveis(user.is_platform_admin, destinos);
+  // A mesma régua de `trilhasDe`; importá-la traria as 38 aulas para o navegador.
+  const nivel = ehAdministradorDaPlataforma(user)
+    ? "administrador"
+    : activeOrg && roleAtLeast(activeOrg.role, "manager")
+      ? "dono"
+      : "atendente";
 
   return (
     <div className="flex h-full flex-col gap-6 p-6">
@@ -33,6 +42,9 @@ export function AjudaConteudo() {
           {t("O caminho para cada tarefa, e onde ir quando algo não sai como esperado.")}
         </p>
       </header>
+
+      {activeOrg && <ChatDaAjuda nivel={nivel} />}
+      {user.is_platform_admin && !user.support && <PerguntasSemResposta />}
 
       {/* O alcance do papel vem ANTES do índice: "posso" antes de "onde". */}
       <BlocoDoPapel papel={activeOrg?.role ?? null} destinos={destinos} />

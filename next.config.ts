@@ -113,6 +113,8 @@ const nextConfig: NextConfig = {
       // em `MODULE_NOT_FOUND …/pdfkit/js/standard-fonts/Helvetica.cjs`. A
       // linha deixa os dois builds iguais (192 KB, já presentes no Turbopack).
       "./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**",
+      // O chat da Ajuda lê os guias do disco (lib/ajuda/chat/base.ts).
+      "./curso/licoes/*.json",
     ],
   },
   reactStrictMode: true,

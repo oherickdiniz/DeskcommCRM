@@ -91,7 +91,7 @@ vi.mock("@/lib/supabase/admin", () => ({
       from: (t: string) =>
         // A poda do histórico dos editores (`canvas_ai_histories`) é outra
         // poda irmã: mesma superfície vazia, pela mesma razão.
-        t === "conversation_drafts" || t === "canvas_ai_histories"
+        t === "conversation_drafts" || t === "canvas_ai_histories" || t === "ajuda_perguntas_sem_resposta"
           ? rascunhosVazios()
           : t === "organizations" || t === "prospecting_campaigns"
             ? listaVazia()

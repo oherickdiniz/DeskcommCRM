@@ -929,6 +929,39 @@ export type Database = {
           },
         ];
       };
+      ajuda_perguntas_sem_resposta: {
+        Row: {
+          created_at: string;
+          id: string;
+          nivel: string;
+          organization_id: string;
+          pergunta: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          nivel: string;
+          organization_id: string;
+          pergunta: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          nivel?: string;
+          organization_id?: string;
+          pergunta?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ajuda_perguntas_sem_resposta_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ai_agent_runs: {
         Row: {
           abort_reason: string | null;

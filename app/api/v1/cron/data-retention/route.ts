@@ -50,6 +50,7 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
+import { podarSemResposta } from "@/lib/ajuda/chat/perguntas";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { autorizaCron } from "@/lib/auth/cron-auth";
@@ -136,6 +137,8 @@ export const TAMANHO_DO_LOTE_DO_CONTEUDO_DE_EVENTOS = 10000;
 
 export interface ResultadoDaRetencao {
   historicos_canvas_apagados?: number;
+  /** Perguntas que o chat da Ajuda não soube responder, vencidas (migration 9953). */
+  perguntas_da_ajuda_apagadas?: number;
   jobs_apagados: number;
   auditoria_apagada: number;
   lotes_fila: number;
@@ -1002,6 +1005,7 @@ export async function podarHistorico(
 export function houveEfeito(resultado: ResultadoDaRetencao): boolean {
   return (
     (resultado.historicos_canvas_apagados ?? 0) > 0 ||
+    (resultado.perguntas_da_ajuda_apagadas ?? 0) > 0 ||
     resultado.jobs_apagados > 0 ||
     resultado.auditoria_apagada > 0 ||
     // A terceira conta: sem ela, uma rodada que só podou o espelho apagaria
@@ -1358,6 +1362,16 @@ async function handle(req: NextRequest): Promise<Response> {
     resultado.historicos_canvas_apagados = podaCanvas.count ?? 0;
   } catch (err) {
     resultado.falhas.push(`canvas_ai_histories: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300));
+  }
+
+  try {
+    const podaAjuda = await podarSemResposta(admin);
+    if (podaAjuda.error) {
+      resultado.falhas.push(`ajuda_perguntas_sem_resposta: ${podaAjuda.error.message}`.slice(0, 300));
+    }
+    resultado.perguntas_da_ajuda_apagadas = podaAjuda.count ?? 0;
+  } catch (err) {
+    resultado.falhas.push(`ajuda_perguntas_sem_resposta: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300));
   }
 
   // ── A cascata de anonimização que ficou pela metade ──────────────────

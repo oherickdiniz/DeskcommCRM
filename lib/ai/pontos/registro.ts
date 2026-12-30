@@ -334,6 +334,18 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     registraEm: "llm_calls",
   },
   {
+    id: "ajuda_chat",
+    rotulo: "Tirar dúvidas na Ajuda",
+    oQueFaz:
+      "Responde, na tela Ajuda, como fazer cada coisa no sistema, usando só os guias e as aulas do próprio CRM. Não vê dados de clientes.",
+    papel: "melhorar",
+    exige: {},
+    emissor: "lib/ajuda/chat/responder.ts",
+    sintomaDeFalha:
+      "O chat da Ajuda avisa que não conseguiu responder; os tutoriais e os atalhos da tela continuam funcionando.",
+    registraEm: "llm_calls",
+  },
+  {
     id: "gerencial_followup",
     rotulo: "Sugerir fluxo de follow-up com IA",
     oQueFaz: "Transforma uma descrição em rascunho de follow-up para revisão humana.",

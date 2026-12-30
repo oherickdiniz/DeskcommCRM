@@ -109729,3 +109729,25 @@ end
 $proposta_do_negocio$;
 
 notify pgrst, 'reload schema';
+
+-- ---- as perguntas que a Ajuda não soube responder (migration 9953) ----
+-- Espelho de supabase/migrations/20261230150000_9953_ajuda_perguntas_sem_resposta.sql.
+create table if not exists public.ajuda_perguntas_sem_resposta (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  nivel text not null check (nivel in ('administrador', 'dono', 'atendente')),
+  pergunta text not null check (char_length(pergunta) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists ajuda_perguntas_sem_resposta_por_data
+  on public.ajuda_perguntas_sem_resposta (created_at desc);
+
+comment on table public.ajuda_perguntas_sem_resposta is
+  'O que perguntaram no chat da Ajuda e os guias do CRM não respondiam. Não guarda quem perguntou. Expira em 90 dias (cron data-retention). Só o service_role lê e grava: RLS ligada sem policy, sem privilégio para anon/authenticated.';
+
+alter table public.ajuda_perguntas_sem_resposta enable row level security;
+revoke all on public.ajuda_perguntas_sem_resposta from public, anon, authenticated;
+grant all on public.ajuda_perguntas_sem_resposta to service_role;
+
+notify pgrst, 'reload schema';

@@ -72,7 +72,7 @@ describe("conteúdo da Ajuda acompanha o contexto do menu", () => {
     // seções vazias do ÍNDICE, e o papel (aqui `manager`) sempre tem a sua.
     const secoesDoIndice = screen
       .queryAllByRole("heading", { level: 2 })
-      .filter((h) => h.id !== "ajuda-do-papel-titulo");
+      .filter((h) => h.id !== "ajuda-do-papel-titulo" && h.id !== "ajuda-chat-titulo");
     expect(secoesDoIndice).toEqual([]);
     expect(urls()).toEqual([]);
   });
