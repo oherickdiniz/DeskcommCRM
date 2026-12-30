@@ -313,6 +313,8 @@ describe("#4371 — o card só troca de dono pela transferência", () => {
     ).toBe(
       [
         "DELETE:crm_leads_delete",
+        // Restritiva (9952): só tira alcance, nunca dá. Excluir é do dono e da plataforma.
+        "DELETE:exclusao_so_do_dono",
         "DELETE:support_write_delete",
         "INSERT:crm_leads_insert",
         "INSERT:support_write_insert",

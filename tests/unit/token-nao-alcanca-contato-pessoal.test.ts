@@ -79,6 +79,9 @@ const NAO_PRECISA_DO_AUXILIAR: Record<string, readonly string[]> = {
     "prospecting/adicionar",
     "prospecting/importar",
   ],
+  "O servidor só desfaz os contatos que esta mesma importação criou: nenhum volta na resposta.": [
+    "leads/import",
+  ],
   "Configuração, catálogo ou equipe da empresa: não lê contato.": [
     "ads/meta/accounts",
     "ads/meta/campaigns",
