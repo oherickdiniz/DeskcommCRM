@@ -20,6 +20,7 @@ import {
   useTenantMembers,
   type MembroDoTenant,
 } from "@/hooks/useTenantMembers";
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { ROTULO_DO_PAPEL, type Role } from "@/lib/auth/types";
 
@@ -38,6 +39,7 @@ interface TenantMembersProps {
  */
 export function TenantMembers({ organizationId, readOnly = false }: TenantMembersProps) {
   const t = useT();
+  const tag = useTagDeIdioma();
   const { data, isLoading, isError } = useTenantMembers(organizationId);
   const [editando, setEditando] = useState<MembroDoTenant | null>(null);
 
@@ -61,7 +63,11 @@ export function TenantMembers({ organizationId, readOnly = false }: TenantMember
         {membros.map((m) => (
           <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="min-w-0 space-y-1">
-              <p className="truncate text-sm font-medium" data-testid="membro-email">
+              {m.full_name && <p className="truncate text-sm font-medium">{m.full_name}</p>}
+              <p
+                className={m.full_name ? "truncate text-sm text-muted-foreground" : "truncate text-sm font-medium"}
+                data-testid="membro-email"
+              >
                 {m.email ?? t("(sem e-mail)")}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -70,6 +76,12 @@ export function TenantMembers({ organizationId, readOnly = false }: TenantMember
                 {m.is_platform_admin && <Badge variant="default">{t("Admin da plataforma")}</Badge>}
                 {m.revoked_at && <Badge variant="warning">{t("Acesso revogado")}</Badge>}
               </div>
+              <p className="text-xs text-muted-foreground">
+                {t("Último acesso")}:{" "}
+                {m.last_sign_in_at
+                  ? new Date(m.last_sign_in_at).toLocaleString(tag, { dateStyle: "short", timeStyle: "short" })
+                  : t("Nunca entrou")}
+              </p>
             </div>
             {!readOnly && (
               <Button

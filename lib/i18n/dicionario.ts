@@ -10669,6 +10669,12 @@ export const DICIONARIO: Traducoes = {
   // ─── Gaps reais achados na varredura completa do codebase (áreas ai/admin já fechadas) ───
   Incidentes: { es: "Incidentes" },
   "Último acesso": { es: "Último acceso" },
+  "Nunca entrou": { es: "Nunca ha entrado" },
+  "Custo de IA (US$)": { es: "Costo de IA (US$)" },
+  "Quem entra nesta empresa, com qual nível de acesso e quando entrou pela última vez.": { es: "Quién entra en esta empresa, con qué nivel de acceso y cuándo entró por última vez." },
+  "Você não faz parte desta empresa: quem cria as pessoas dela é o administrador dela.": { es: "No formas parte de esta empresa: quien crea a sus personas es su administrador." },
+  "Mensagens, conversas e gasto de IA desta empresa no período.": { es: "Mensajes, conversaciones y gasto de IA de esta empresa en el período." },
+  "Não foi possível abrir a empresa. Tente de novo em instantes.": { es: "No se pudo abrir la empresa. Inténtalo de nuevo en unos instantes." },
   "Este follow-up ainda não deu nenhum passo.": {
     es: "Este seguimiento todavía no dio ningún paso.",
   },

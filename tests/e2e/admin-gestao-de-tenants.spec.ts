@@ -117,13 +117,15 @@ test("corrigir o e-mail, ver o aviso na Central, editar, recusar a exclusão por
   // ── 0. O tenant ativo, visto pelo admin ─────────────────────────────────
   await admin.goto(`/admin/tenants/${orgId}`);
   await expect(admin.getByRole("heading", { level: 1, name: NOME })).toBeVisible();
-  await expect(admin.getByTestId("membro-email")).toHaveText(EMAIL_ERRADO);
   // Excluir não existe para tenant ativo — só a instrução.
   await expect(admin.getByRole("button", { name: "Excluir tenant" })).toHaveCount(0);
   await expect(admin.getByText("Para excluir um tenant, suspenda-o primeiro.")).toBeVisible();
   await foto(admin, "01-ativo");
 
-  // ── 1. Corrigir o e-mail de acesso ──────────────────────────────────────
+  // ── 1. Corrigir o e-mail de acesso, na aba Equipe ───────────────────────
+  await admin.getByRole("link", { name: "Equipe", exact: true }).click();
+  await admin.waitForURL(/\/team$/);
+  await expect(admin.getByTestId("membro-email")).toHaveText(EMAIL_ERRADO);
   await admin.getByRole("button", { name: "Alterar e-mail" }).click();
   await admin.locator("#novo-email").fill(EMAIL_CERTO);
   await admin.getByRole("button", { name: "Salvar e-mail" }).click();
@@ -154,6 +156,7 @@ test("corrigir o e-mail, ver o aviso na Central, editar, recusar a exclusão por
 
   // ── 3. Editar dados cadastrais ──────────────────────────────────────────
   const nomeNovo = `${NOME} Renomeada`;
+  await admin.getByRole("link", { name: "Visão Geral", exact: true }).click();
   await admin.getByRole("button", { name: "Editar dados" }).click();
   await admin.locator("#display_name").fill(nomeNovo);
   await admin.getByRole("button", { name: "Salvar", exact: true }).click();

@@ -9,6 +9,12 @@ interface UsageResponse {
 
 export type UsageRange = "7d" | "30d" | "90d";
 
+export const PERIODOS_DE_USO: readonly { value: UsageRange; label: string }[] = [
+  { value: "7d", label: "Últimos 7 dias" },
+  { value: "30d", label: "Últimos 30 dias" },
+  { value: "90d", label: "Últimos 90 dias" },
+];
+
 export function useAdminUsage(range: UsageRange = "30d", tenantId?: string) {
   const params = new URLSearchParams({ range });
   if (tenantId) params.set("tenant_id", tenantId);

@@ -34,15 +34,14 @@ const STATUS_LABELS: Record<string, string> = {
 interface TabItem {
   label: string;
   href: string;
-  disabled: boolean;
 }
 
 const TABS: TabItem[] = [
-  { label: "Visão Geral", href: "", disabled: false },
-  { label: "Saúde", href: "/health", disabled: false },
-  { label: "Agente", href: "/agent", disabled: false },
-  { label: "Equipe", href: "/team", disabled: true },
-  { label: "Uso", href: "/usage", disabled: true },
+  { label: "Visão Geral", href: "" },
+  { label: "Saúde", href: "/health" },
+  { label: "Agente", href: "/agent" },
+  { label: "Equipe", href: "/team" },
+  { label: "Uso", href: "/usage" },
 ];
 
 // ---------------------------------------------------------------------------

@@ -8,16 +8,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAdminUsage, type UsageRange } from "@/hooks/useAdminUsage";
+import { PERIODOS_DE_USO, useAdminUsage, type UsageRange } from "@/hooks/useAdminUsage";
 import { UsageCharts } from "@/components/admin/usage/UsageCharts";
 import { UsageTable } from "@/components/admin/usage/UsageTable";
 import { useT } from "@/hooks/i18n/useT";
-
-const RANGE_OPTIONS: { value: UsageRange; label: string }[] = [
-  { value: "7d", label: "Últimos 7 dias" },
-  { value: "30d", label: "Últimos 30 dias" },
-  { value: "90d", label: "Últimos 90 dias" },
-];
 
 export function UsageClient() {
   const t = useT();
@@ -44,7 +38,7 @@ export function UsageClient() {
             <SelectValue placeholder={t("Período")} />
           </SelectTrigger>
           <SelectContent>
-            {RANGE_OPTIONS.map((opt) => (
+            {PERIODOS_DE_USO.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
                 {t(opt.label)}
               </SelectItem>
