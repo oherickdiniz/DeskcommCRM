@@ -1,0 +1,164 @@
+name: Publicar versão ao mesclar
+
+# SÓ PARA FORK QUE OPERA A PRÓPRIA VPS. No repositório original nada aqui roda:
+# lá a versão sai de `release.yml` + `publish-image.yml`.
+#
+# Todo merge na `main` vira uma versão instalável, sem etapa manual:
+# constrói as quatro imagens, confere que o app liga e, por último, cria a
+# release. A ordem é a trava: o `agent.sh` da VPS oferece a release mais recente,
+# então a versão só aparece em "Atualizar agora" quando já dá para instalar.
+#
+# Só amd64, que é a arquitetura da VPS deste fork. Uma release criada à mão pela
+# tela do GitHub continua passando por `publish-image.yml`, com as duas.
+#
+# A tag criada com o GITHUB_TOKEN não dispara outros workflows (regra do GitHub):
+# é por isso que `publish-image.yml` não constrói tudo de novo.
+#
+# Os testes completos (`ci` e `e2e`) rodam por pedido: Actions › Run workflow.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# O merge mais novo contém o anterior: a rodada superada só ocuparia a fila.
+concurrency:
+  group: versao-do-fork
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  numero:
+    if: github.repository_owner != 'melgarafael'
+    runs-on: ubuntu-latest
+    outputs:
+      versao: ${{ steps.n.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Calcular a próxima versão
+        id: n
+        run: |
+          set -euo pipefail
+          changelog=$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | sed -n 1p)
+          versao=$(git tag -l 'v*' | bash scripts/proxima-versao-do-fork.sh "$changelog")
+          echo "versao=${versao}" | tee -a "$GITHUB_OUTPUT"
+
+  imagem:
+    needs: [numero]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: deskcommcrm
+            dockerfile: Dockerfile
+            title: DeskcommCRM
+          - name: deskcomm-worker
+            dockerfile: Dockerfile.worker
+            title: DeskcommCRM worker
+          - name: deskcomm-scheduler
+            dockerfile: Dockerfile.scheduler
+            title: DeskcommCRM scheduler
+          - name: deskcomm-voice-agent
+            dockerfile: Dockerfile.voice-agent
+            title: DeskcommCRM voice agent
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Os rótulos (inclusive `revision`, que a VPS lê para saber o que está rodando).
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.name }}
+          flavor: latest=false
+          tags: type=raw,value=${{ needs.numero.outputs.versao }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.title }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Construir e publicar a imagem
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            APP_VERSION=${{ needs.numero.outputs.versao }}
+            NODE_HEAP_MB=6144
+          cache-from: type=gha,scope=${{ matrix.name }}-amd64
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}-amd64
+
+      # As mesmas duas conferências de `publish-image.yml`. São segundos, e sem
+      # elas um app que não liga só seria descoberto na VPS.
+      - name: O app liga?
+        if: matrix.name == 'deskcommcrm'
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+          IMAGEM: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.name }}@${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          bash scripts/verifica-build-id.sh "$IMAGEM"
+          docker run -d --name smoke \
+            -e NEXT_PUBLIC_SUPABASE_URL=https://exemplo.supabase.co \
+            -e NEXT_PUBLIC_SUPABASE_ANON_KEY=chave-de-mentira \
+            -e SUPABASE_SERVICE_ROLE_KEY=chave-de-mentira \
+            -e SUPABASE_DB_URL=postgres://127.0.0.1:5432/postgres \
+            -e SENTRY_DSN=off \
+            "$IMAGEM"
+          for _ in $(seq 1 40); do
+            docker logs smoke > /tmp/smoke.log 2>&1
+            if grep -q MODULE_NOT_FOUND /tmp/smoke.log; then break; fi
+            if grep -qE "Ready in|started server on" /tmp/smoke.log; then echo "o app ligou"; exit 0; fi
+            if [ -z "$(docker ps -q --filter name=smoke --filter status=running)" ]; then break; fi
+            sleep 3
+          done
+          echo "::error::o app não ligou — a versão não será oferecida"
+          tail -40 /tmp/smoke.log
+          exit 1
+
+  publicar:
+    needs: [numero, imagem]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Mover o canal stable e oferecer a versão
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSAO: ${{ needs.numero.outputs.versao }}
+        run: |
+          set -euo pipefail
+          dono=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          for img in deskcommcrm deskcomm-worker deskcomm-scheduler deskcomm-voice-agent; do
+            docker buildx imagetools create \
+              --tag "${REGISTRY}/${dono}/${img}:stable" "${REGISTRY}/${dono}/${img}:${VERSAO}"
+          done
+          gh release create "v${VERSAO}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v${VERSAO}" --generate-notes --latest

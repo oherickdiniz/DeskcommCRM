@@ -247,6 +247,22 @@ const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string
     condicao: null,
     efeito: "Este é o check obrigatório `build-and-size` (`pnpm build` em Node 22).",
   },
+  "versao-do-fork.yml::numero": {
+    condicao: "github.repository_owner != 'melgarafael'",
+    efeito:
+      "Calcula a versão que o merge vai publicar NESTE FORK. No repositório original pula de " +
+      "propósito, e com ele os dois abaixo: lá a versão sai de `release.yml`.",
+  },
+  "versao-do-fork.yml::imagem": {
+    condicao: null,
+    efeito: "Constrói as quatro imagens e confere que o app liga. Se não rodar, não há versão nova.",
+  },
+  "versao-do-fork.yml::publicar": {
+    condicao: null,
+    efeito:
+      "Move `stable` e cria a release. Sem `always()`: só roda com as quatro imagens prontas, " +
+      "e é a release que faz a VPS oferecer a versão.",
+  },
   "mysql-integracao.yml::integracao-mysql": {
     condicao: null,
     efeito:

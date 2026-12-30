@@ -1,9 +1,9 @@
 name: ci
 
+# NESTE FORK os testes completos rodam por pedido (Actions › Run workflow), para não
+# segurar a fila da versão. Quem publica a cada merge é `versao-do-fork.yml`.
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch: {}
 
 # O GITHUB_TOKEN destes jobs serve a `actions/checkout` (clone) e a
 # `actions/setup-node` (manifest de `actions/node-versions`, repo público) —
