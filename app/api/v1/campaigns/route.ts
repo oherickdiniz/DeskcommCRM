@@ -26,7 +26,7 @@ import {
 } from "@/lib/campanhas/conteudo-do-canal";
 import { colunasDaMidia } from "@/lib/campanhas/midia";
 import { gravarPool } from "@/lib/campanhas/pool-de-numeros";
-import { conferirIntervalo } from "@/lib/campanhas/ritmo";
+import { conferirIntervalo, conferirPausa } from "@/lib/campanhas/ritmo";
 import {
   codificarCursor,
   criarCampanhaSchema,
@@ -141,6 +141,17 @@ export async function POST(req: NextRequest): Promise<Response> {
       { requestId },
     );
   }
+  const erroDaPausa = conferirPausa(entrada);
+  if (erroDaPausa) {
+    return fail(
+      "validation_failed",
+      erroDaPausa === "incompleta"
+        ? t("Para pausar em lotes, preencha a quantidade de mensagens e a pausa mínima.")
+        : t("A pausa máxima não pode ser menor que a mínima."),
+      422,
+      { requestId },
+    );
+  }
 
   // Client ADMIN na escrita, e não o da sessão: a migration 0375 concede ao
   // papel `authenticated` apenas SELECT (a tela lê; só o servidor escreve), e o
@@ -206,6 +217,9 @@ export async function POST(req: NextRequest): Promise<Response> {
       audience_filter: entrada.audience_filter ?? FILTRO_VAZIO,
       intervalo_segundos: entrada.intervalo_segundos ?? null,
       intervalo_max_segundos: entrada.intervalo_max_segundos ?? null,
+      pausa_cada_envios: entrada.pausa_cada_envios ?? null,
+      pausa_min_minutos: entrada.pausa_min_minutos ?? null,
+      pausa_max_minutos: entrada.pausa_max_minutos ?? null,
       janela_inicio_hora: entrada.janela_inicio_hora ?? null,
       janela_fim_hora: entrada.janela_fim_hora ?? null,
       teto_diario: entrada.teto_diario ?? null,

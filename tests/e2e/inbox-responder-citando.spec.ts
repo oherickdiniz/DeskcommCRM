@@ -227,6 +227,9 @@ test.describe("responder citando", () => {
       });
       expect(upload.status()).toBe(200);
       await page.reload();
+      // O texto que estava no campo volta com a página; a barra só reabre sem ele.
+      await expect(campo).toHaveValue(corpo);
+      await campo.fill("");
       // A imagem altera o rótulo, mas continua sendo a mesma resposta rápida.
       const botaoComImagem = barra.getByRole("button", { name: `🖼 ${titulo}`, exact: true });
       await expect(botaoComImagem).toHaveAttribute("data-recurso-id", recurso.id);

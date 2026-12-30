@@ -65,6 +65,9 @@ import vozesDeEnsinar from "./aulas/ensinar-a-ia.vozes.json";
 import campanha from "./aulas/campanha-de-mensagens.json";
 import medidasDeCampanha from "./aulas/campanha-de-mensagens.medidas.json";
 import vozesDeCampanha from "./aulas/campanha-de-mensagens.vozes.json";
+import campos from "./aulas/campanha-campo-por-campo.json";
+import medidasDeCampos from "./aulas/campanha-campo-por-campo.medidas.json";
+import vozesDeCampos from "./aulas/campanha-campo-por-campo.vozes.json";
 import numeros from "./aulas/numeros-da-empresa.json";
 import medidasDeNumeros from "./aulas/numeros-da-empresa.medidas.json";
 import vozesDeNumeros from "./aulas/numeros-da-empresa.vozes.json";
@@ -219,6 +222,7 @@ export const AULAS: readonly Aula[] = [
   montarAula(etiquetas, medidasDeEtiquetas, vozesDeEtiquetas),
   montarAula(disparo, medidasDeDisparo, vozesDeDisparo),
   montarAula(campanha, medidasDeCampanha, vozesDeCampanha),
+  montarAula(campos, medidasDeCampos, vozesDeCampos),
   montarAula(acompanhar, medidasDeAcompanhar, vozesDeAcompanhar),
   montarAula(negocios, medidasDeNegocios, vozesDeNegocios),
   montarAula(etapas, medidasDeEtapas, vozesDeEtapas),

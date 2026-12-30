@@ -26,8 +26,12 @@ import {
 } from "@/lib/prospecting/midia-da-abordagem";
 import { ArrowsClockwise, FileText, ImageIcon, Trash, UploadSimple, VideoCamera } from "@/lib/ui/icons";
 
-const ACCEPT_DA_MIDIA =
-  "image/jpeg,image/png,image/webp,video/mp4,video/3gpp,video/quicktime,application/pdf";
+const ACCEPT_POR_TIPO: Record<TipoDeMidiaDaAbordagem, string> = {
+  image: "image/jpeg,image/png,image/webp",
+  video: "video/mp4,video/3gpp,video/quicktime",
+  document: "application/pdf",
+};
+const ACCEPT_DA_MIDIA = Object.values(ACCEPT_POR_TIPO).join(",");
 
 function IconeDoTipo({ tipo }: { tipo: TipoDeMidiaDaAbordagem | null }) {
   if (tipo === "video") return <VideoCamera className="size-6" aria-hidden />;
@@ -39,11 +43,17 @@ export function ArquivoDaCampanha({
   valor,
   onChange,
   urlInicial,
+  tipoPedido,
+  onPrevia,
 }: {
   valor: MidiaDaAbordagem | undefined;
   onChange: (midia: MidiaDaAbordagem | undefined) => void;
   /** URL assinada da mídia já salva no servidor (ex.: tela de edição). */
   urlInicial?: string | null;
+  /** A tela já perguntou o tipo: o seletor de arquivos mostra só o que serve. */
+  tipoPedido?: TipoDeMidiaDaAbordagem;
+  /** O arquivo recém-escolhido, para a tela desenhar a mensagem com ele. */
+  onPrevia?: (previa: { url: string | null; nome: string } | null) => void;
 }) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -101,7 +111,7 @@ export function ArquivoDaCampanha({
         return;
       }
       const previa =
-        conferida.tipo === "image" &&
+        (conferida.tipo === "image" || (onPrevia && conferida.tipo === "video")) &&
         typeof URL !== "undefined" &&
         typeof URL.createObjectURL === "function"
           ? URL.createObjectURL(file)
@@ -109,6 +119,7 @@ export function ArquivoDaCampanha({
       atualizarUrlLocal(previa);
       setSubstituido(true);
       setNome(json.data.nome);
+      onPrevia?.({ url: previa, nome: json.data.nome });
       onChange(json.data.midia);
     } catch {
       setErro(t("Não foi possível enviar o arquivo."));
@@ -122,6 +133,7 @@ export function ArquivoDaCampanha({
     setSubstituido(true);
     setNome(null);
     setErro(null);
+    onPrevia?.(null);
     onChange(undefined);
   }
 
@@ -144,14 +156,16 @@ export function ArquivoDaCampanha({
 
   return (
     <div className="space-y-2">
-      <Label id="campanha-arquivo-rotulo" htmlFor="campanha-arquivo">{t("Imagem, vídeo ou PDF (opcional)")}</Label>
+      <Label id="campanha-arquivo-rotulo" htmlFor="campanha-arquivo">
+        {tipoPedido ? t("Arquivo") : t("Imagem, vídeo ou PDF (opcional)")}
+      </Label>
 
       <input
         ref={inputRef}
         id="campanha-arquivo"
         type="file"
         aria-label={t("Enviar um arquivo do computador")}
-        accept={ACCEPT_DA_MIDIA}
+        accept={tipoPedido ? ACCEPT_POR_TIPO[tipoPedido] : ACCEPT_DA_MIDIA}
         disabled={enviando}
         onChange={(e) => {
           void enviarArquivo(e.target.files?.[0]);
@@ -257,9 +271,11 @@ export function ArquivoDaCampanha({
                   : t("Arraste o arquivo aqui ou clique para escolher")}
             </p>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Opcional. A mesma imagem (até 5 MB), vídeo (até 16 MB) ou PDF (até 50 MB) vai para toda a lista, com o texto acima como legenda.",
-              )}
+              {tipoPedido
+                ? t("Vai para toda a lista, com o texto da mensagem como legenda. Imagem até 5 MB, vídeo até 16 MB, PDF até 50 MB.")
+                : t(
+                    "Opcional. A mesma imagem (até 5 MB), vídeo (até 16 MB) ou PDF (até 50 MB) vai para toda a lista, com o texto acima como legenda.",
+                  )}
             </p>
           </div>
           {!enviando && (

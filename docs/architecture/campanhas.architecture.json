@@ -109,7 +109,14 @@
       "lane": "motor",
       "col": 2,
       "type": "logic",
-      "label": "ritmo.ts — intervalo, janela e tetos DA CAMPANHA (o mais restritivo vence)"
+      "label": "ritmo.ts — intervalo, pausa em lotes, janela e tetos DA CAMPANHA (o mais restritivo vence)"
+    },
+    {
+      "id": "estimativa",
+      "lane": "motor",
+      "col": 6,
+      "type": "logic",
+      "label": "estimativa.ts — duração mínima e máxima e previsão de término (só mostra, não envia)"
     },
     {
       "id": "elegibilidade",
@@ -260,6 +267,9 @@
     { "id": "rodada-le-fila", "from": "rodada", "to": "campaign-recipients", "label": "próximo pendente, claim em compare-and-set" },
     { "id": "rodada-pergunta-ritmo", "from": "rodada", "to": "ritmo", "label": "pode mandar agora?" },
     { "id": "rodada-revalida", "from": "rodada", "to": "elegibilidade", "label": "revalida o veto por pessoa antes de enviar" },
+    { "id": "nova-estima", "from": "nova", "to": "estimativa", "label": "quanto tempo vai levar?" },
+    { "id": "estimativa-le-ritmo", "from": "estimativa", "to": "ritmo", "label": "as mesmas esperas que o motor cumpre" },
+    { "id": "estimativa-le-numero", "from": "estimativa", "to": "channel-knobs", "label": "janela, warm-up e teto do número" },
     { "id": "ritmo-herda", "from": "ritmo", "to": "channel-knobs", "label": "null = herda o número" },
     { "id": "rodada-pergunta-canal", "from": "rodada", "to": "pacing", "label": "e o número, aguenta?" },
     { "id": "pacing-le-knobs", "from": "pacing", "to": "channel-knobs", "label": "janela, throttle, warm-up, teto" },

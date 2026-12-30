@@ -65,6 +65,13 @@
       ],
       "falas": [
         {
+          "texto": "Tem só os números? Cole aqui, um em cada linha, com ou sem o cinquenta e cinco.",
+          "foco": {
+            "rotulo": "Cole os números",
+            "exato": true
+          }
+        },
+        {
           "texto": "Sua lista está numa planilha? Este quadro traz os contatos e já monta a lista do disparo.",
           "foco": {
             "testid": "planilha-na-campanha"
@@ -185,7 +192,7 @@
         {
           "texto": "Se quiser, mande junto uma imagem, um vídeo ou um PDF.",
           "foco": {
-            "texto": "Imagem, vídeo ou PDF (opcional)",
+            "rotulo": "Tipo de mensagem",
             "exato": true
           }
         }
@@ -227,26 +234,25 @@
           "valor": "15"
         },
         {
-          "acao": "fill",
+          "acao": "selecionar",
           "alvo": {
             "rotulo": "Enviar só a partir das (hora)",
             "exato": true
           },
-          "valor": "9"
+          "opcao": "09:00"
         },
         {
-          "acao": "fill",
+          "acao": "selecionar",
           "alvo": {
             "rotulo": "Parar de enviar às (hora)",
             "exato": true
           },
-          "valor": "18"
+          "opcao": "18:00"
         },
         {
           "acao": "rolar",
           "alvo": {
-            "role": "button",
-            "nome": "Salvar rascunho",
+            "rotulo": "Máximo por dia",
             "exato": true
           }
         }
@@ -274,6 +280,27 @@
           "foco": {
             "rotulo": "Enviar só a partir das (hora)",
             "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "previsao",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar rascunho",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "O sistema mostra quanto tempo vai levar e quando deve terminar.",
+          "foco": {
+            "testid": "estimativa-do-envio"
           }
         }
       ],

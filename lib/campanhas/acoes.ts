@@ -64,6 +64,9 @@ export interface CampanhaCarregada {
   scheduled_at: string | null;
   intervalo_segundos: number | null;
   intervalo_max_segundos: number | null;
+  pausa_cada_envios: number | null;
+  pausa_min_minutos: number | null;
+  pausa_max_minutos: number | null;
   janela_inicio_hora: number | null;
   janela_fim_hora: number | null;
   teto_diario: number | null;
@@ -113,7 +116,8 @@ const COLUNAS =
   "id, organization_id, name, status, channel_session_id, message_body, base_legal, lia_ref, " +
   "audience_filter, audience_version, content_version, scheduled_at, description, " +
   "pipeline_id, stage_id, agent_id, " +
-  "intervalo_segundos, intervalo_max_segundos, janela_inicio_hora, janela_fim_hora, teto_diario, teto_horario, " +
+  "intervalo_segundos, intervalo_max_segundos, pausa_cada_envios, pausa_min_minutos, pausa_max_minutos, " +
+  "janela_inicio_hora, janela_fim_hora, teto_diario, teto_horario, " +
   "message_mode, email_subject, provider_template_name, provider_template_language, " +
   "provider_template_variables, velocidade, provider_broadcast_id, split_messages, " +
   "midia_storage_path, midia_media_mime, midia_media_size_bytes";
@@ -568,6 +572,9 @@ export async function duplicarAcao(
       audience_filter: c.audience_filter,
       intervalo_segundos: c.intervalo_segundos,
       intervalo_max_segundos: c.intervalo_max_segundos,
+      pausa_cada_envios: c.pausa_cada_envios,
+      pausa_min_minutos: c.pausa_min_minutos,
+      pausa_max_minutos: c.pausa_max_minutos,
       janela_inicio_hora: c.janela_inicio_hora,
       janela_fim_hora: c.janela_fim_hora,
       teto_diario: c.teto_diario,

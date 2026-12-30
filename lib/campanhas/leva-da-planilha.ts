@@ -26,6 +26,7 @@
  * formato cabe nele com folga: `planilha-` (9) + data (8) + hífen (1) + sufixo
  * (6) = 24.
  */
+import { normalizePhoneBR } from "@/lib/channels/phone-variants";
 import { normalizarTag } from "@/lib/contacts/tag-normalizada";
 import { randomId } from "@/lib/random-id";
 
@@ -78,4 +79,23 @@ export function acrescentarEtiqueta(atuais: string, etiqueta: string): string {
   if (itens.includes(etiqueta)) return itens.join(",");
   const comEspaco = [...itens.slice(0, MAXIMO_DE_ETIQUETAS_NO_FILTRO - 1), etiqueta];
   return comEspaco.join(",");
+}
+
+/**
+ * Os números colados na tela, um por linha (vírgula, ponto e vírgula e tabulação
+ * também separam), já no formato de envio e sem repetição. Com ou sem o 55: a
+ * regra é a mesma da planilha (`normalizePhoneBR`). O que não é telefone volta
+ * em `invalidos`, como foi digitado, para a pessoa corrigir.
+ */
+export function lerNumerosColados(bruto: string): { validos: string[]; invalidos: string[] } {
+  const validos = new Set<string>();
+  const invalidos: string[] = [];
+  for (const pedaco of bruto.split(/[\n\r,;\t]+/)) {
+    const item = pedaco.trim();
+    if (item === "") continue;
+    const numero = normalizePhoneBR(item);
+    if (numero) validos.add(numero);
+    else invalidos.push(item);
+  }
+  return { validos: [...validos], invalidos };
 }

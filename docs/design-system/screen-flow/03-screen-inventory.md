@@ -222,11 +222,11 @@ por `scripts/inventario-de-telas.ts` e vigiados por `tests/unit/inventario-de-te
 ignorado na comparação, porque o plano escreve `[conversationId]` onde o disco tem `[id]`).
 
 O plano tem **95** linhas; o disco tem **92** páginas; e a interseção é menor que os dois:
-**42 linhas do plano nunca foram construídas** e **42 páginas existem sem linha no plano**.
+**40 linhas do plano nunca foram construídas** e **42 páginas existem sem linha no plano**.
 Isso não é defeito do produto — é o que acontece com um plano de 2026-04-28 depois de quatro
 meses de construção. É defeito quando ninguém escreve, e era esse o estado até esta passada.
 
-### Planejado e ainda não construído (42 rotas)
+### Planejado e ainda não construído (40 rotas)
 
 Catraca: esta lista **só encolhe**. Rota daqui que passar a existir no disco reprova
 `tests/unit/inventario-de-telas.test.ts` até ser apagada — é assim que a lista não vira
@@ -272,8 +272,6 @@ não.
 - `/app/settings/security/mfa` (#66)
 - `/app/settings/security/sessions` (#67)
 - `/app/settings/tenant/vocabulary` (#69)
-- `/admin/tenants/[id]/team` (#80)
-- `/admin/tenants/[id]/usage` (#81)
 - `/admin/lgpd/requests` (#83) — só o detalhe existe (`/admin/lgpd/requests/[id]`), alcançado de `/admin/lgpd`
 - `/maintenance` (#95)
 <!-- inventario:nao-construido:fim -->

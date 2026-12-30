@@ -159,6 +159,10 @@ interface CampanhaRow {
   content_version: number;
   intervalo_segundos: number | null;
   intervalo_max_segundos: number | null;
+  /** Migration 9954: a cada N envios, a campanha descansa entre o mínimo e o máximo. */
+  pausa_cada_envios: number | null;
+  pausa_min_minutos: number | null;
+  pausa_max_minutos: number | null;
   janela_inicio_hora: number | null;
   janela_fim_hora: number | null;
   teto_diario: number | null;
@@ -184,7 +188,8 @@ interface CampanhaRow {
 
 const COLUNAS_DA_CAMPANHA =
   "id, organization_id, channel_session_id, name, message_body, content_version, " +
-  "intervalo_segundos, intervalo_max_segundos, janela_inicio_hora, janela_fim_hora, teto_diario, teto_horario, " +
+  "intervalo_segundos, intervalo_max_segundos, pausa_cada_envios, pausa_min_minutos, pausa_max_minutos, " +
+  "janela_inicio_hora, janela_fim_hora, teto_diario, teto_horario, " +
   "message_mode, provider_template_name, provider_template_language, velocidade, started_at, paused_at, " +
   "provider_template_variables, provider_broadcast_id, split_messages, " +
   "midia_storage_path, midia_media_mime, midia_media_size_bytes";
@@ -648,6 +653,10 @@ async function rodarUmaCampanha(
     // intervalo de campanha a reduziria a uma mensagem por rodada.
     intervaloSegundos: emRajada(campanha) ? null : campanha.intervalo_segundos,
     intervaloMaxSegundos: emRajada(campanha) ? null : campanha.intervalo_max_segundos,
+    // A pausa em lotes também é do envio gradual: na rajada ela partiria a lista ao meio.
+    pausaCadaEnvios: emRajada(campanha) ? null : campanha.pausa_cada_envios,
+    pausaMinMinutos: campanha.pausa_min_minutos,
+    pausaMaxMinutos: campanha.pausa_max_minutos,
     semente: campanha.id,
     janelaInicioHora: campanha.janela_inicio_hora,
     janelaFimHora: campanha.janela_fim_hora,
@@ -665,9 +674,11 @@ async function rodarUmaCampanha(
   // o teto diário voltava a enviar com uma hora de janela pela frente.
   // Sem intervalo nem teto, o estado não decide nada — e na rajada lê-lo seria
   // reler todos os enviados do dia a cada mensagem.
-  const usaEstado = ritmo.intervaloSegundos !== null || ritmo.tetoDiario !== null || ritmo.tetoHorario !== null;
+  const pausaEmLotes = (ritmo.pausaCadaEnvios ?? null) !== null;
+  const usaEstado =
+    pausaEmLotes || ritmo.intervaloSegundos !== null || ritmo.tetoDiario !== null || ritmo.tetoHorario !== null;
   const estado = usaEstado
-    ? await estadoDeEnvio(admin, campanha.id, agora, knobsDoPrincipal.knobs.timezone)
+    ? await estadoDeEnvio(admin, campanha.id, agora, knobsDoPrincipal.knobs.timezone, pausaEmLotes)
     : { ultimoEnvio: null, enviadasHoje: 0, enviadasNaUltimaHora: 0 };
   const doRitmo = podeMandarAgora(ritmo, estado, agora, knobsDoPrincipal.knobs.timezone);
   if (!doRitmo.pode) {

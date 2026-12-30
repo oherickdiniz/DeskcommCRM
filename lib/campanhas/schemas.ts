@@ -35,6 +35,10 @@ export const ritmoSchema = z.object({
   intervalo_segundos: z.number().int().min(1).max(86_400).nullable().optional(),
   /** A27: com o mínimo, a espera de cada envio fica entre os dois. `null` = intervalo fixo. */
   intervalo_max_segundos: z.number().int().min(1).max(86_400).nullable().optional(),
+  /** Migration 9954: a pausa em lotes. Os três são um valor só — ver `conferirPausa`. */
+  pausa_cada_envios: z.number().int().min(1).max(10_000).nullable().optional(),
+  pausa_min_minutos: z.number().int().min(1).max(1_440).nullable().optional(),
+  pausa_max_minutos: z.number().int().min(1).max(1_440).nullable().optional(),
   janela_inicio_hora: z.number().int().min(0).max(23).nullable().optional(),
   janela_fim_hora: z.number().int().min(1).max(24).nullable().optional(),
   teto_diario: z.number().int().min(1).max(10_000).nullable().optional(),

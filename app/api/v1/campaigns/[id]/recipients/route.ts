@@ -4,7 +4,9 @@
  * Paginação keyset server-side: uma campanha de 5.000 não vira 5.000 linhas no
  * browser. O telefone NÃO volta nesta lista — quem opera reconhece a pessoa pelo
  * nome, e devolver o número de todo mundo numa tela de acompanhamento espalha
- * PII sem finalidade. O detalhe do contato tem tela própria.
+ * PII sem finalidade. O detalhe do contato tem tela própria. A exceção é quem não
+ * tem nome (número colado na campanha): vão só os 4 últimos dígitos, em
+ * `telefone_final`, porque uma lista inteira de "Sem nome" não distingue ninguém.
  */
 import { randomUUID } from "node:crypto";
 
@@ -30,6 +32,7 @@ import {
   TEXTO_DA_EXCLUSAO,
   type CampanhaQuePrende,
 } from "@/lib/campanhas/tipos";
+import { nomeDoContato, type ContatoNomeavel } from "@/lib/contacts/rotulo-do-contato";
 import { semLinhasPessoais } from "@/lib/inbox/contato-e-pessoal";
 import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -41,7 +44,7 @@ export const dynamic = "force-dynamic";
 const COLUNAS_SEM_CONTATO =
   "id, contact_id, channel_session_id, status, eligibility_status, exclusion_reason, sent_at, delivered_at, " +
   "read_at, replied_at, opted_out_at, last_error_code, last_error_detail, created_at";
-const COLUNAS = `${COLUNAS_SEM_CONTATO}, contacts(name, display_name)`;
+const COLUNAS = `${COLUNAS_SEM_CONTATO}, contacts(name, display_name, phone_number)`;
 
 export async function GET(
   req: NextRequest,
@@ -118,6 +121,7 @@ export async function GET(
   return ok(
     pagina.map((l) => ({
       ...l,
+      ...semTelefone(l.contacts),
       legenda_da_exclusao: legenda(l.exclusion_reason, l.contact_id, presos, t),
       // A falha em frase, quando a plataforma disse por quê (131050, 131049…):
       // "falhou" sozinho não diz se tentar de novo adianta.
@@ -178,6 +182,16 @@ async function juntarContatos(
   return {
     ok: true,
     linhas: linhas.map((l) => ({ ...l, contacts: porId.get(String(l.contact_id)) ?? null })),
+  };
+}
+
+/** O telefone fica no servidor; a tela recebe o final dele só quando não há nome. */
+function semTelefone(contato: unknown) {
+  if (!contato || typeof contato !== "object") return { contacts: null, telefone_final: null };
+  const { phone_number, ...resto } = contato as ContatoNomeavel;
+  return {
+    contacts: resto,
+    telefone_final: phone_number && !nomeDoContato(resto) ? phone_number.slice(-4) : null,
   };
 }
 

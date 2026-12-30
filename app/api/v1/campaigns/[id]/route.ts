@@ -16,7 +16,7 @@ import { fail, ok } from "@/lib/api/wrappers";
 import { carregarCampanha } from "@/lib/campanhas/acoes";
 import { ehEditavel, ehTerminal } from "@/lib/campanhas/maquina-de-estados";
 import { gravarPool, lerPoolExtra } from "@/lib/campanhas/pool-de-numeros";
-import { conferirIntervalo } from "@/lib/campanhas/ritmo";
+import { conferirIntervalo, conferirPausa } from "@/lib/campanhas/ritmo";
 import {
   decidirConteudo,
   decidirVelocidade,
@@ -39,7 +39,7 @@ const COLUNAS =
   "id, name, description, status, channel_session_id, message_body, email_subject, base_legal, lia_ref, " +
   "audience_filter, audience_version, content_version, snapshot_total, snapshot_eligible, " +
   "snapshot_excluded, scheduled_at, prepared_at, started_at, paused_at, completed_at, " +
-  "cancelled_at, failure_code, failure_detail, intervalo_segundos, intervalo_max_segundos, janela_inicio_hora, janela_fim_hora, " +
+  "cancelled_at, failure_code, failure_detail, intervalo_segundos, intervalo_max_segundos, pausa_cada_envios, pausa_min_minutos, pausa_max_minutos, janela_inicio_hora, janela_fim_hora, " +
   "teto_diario, teto_horario, pipeline_id, stage_id, agent_id, created_at, created_by, " +
   "message_mode, provider_template_name, provider_template_language, provider_template_variables, velocidade, " +
   "provider_broadcast_id, split_messages, midia_storage_path, midia_media_mime, midia_media_size_bytes";
@@ -172,6 +172,9 @@ export async function PATCH(
     "channel_session_ids",
     "intervalo_segundos",
     "intervalo_max_segundos",
+    "pausa_cada_envios",
+    "pausa_min_minutos",
+    "pausa_max_minutos",
     "janela_inicio_hora",
     "janela_fim_hora",
     "teto_diario",
@@ -252,6 +255,23 @@ export async function PATCH(
     );
   }
 
+  // A pausa em lotes é um valor só: mandou um campo, vale o trio inteiro (o que faltar é vazio).
+  const mexeNaPausa =
+    entrada.pausa_cada_envios !== undefined ||
+    entrada.pausa_min_minutos !== undefined ||
+    entrada.pausa_max_minutos !== undefined;
+  const erroDaPausa = conferirPausa(entrada);
+  if (erroDaPausa) {
+    return fail(
+      "campanha_estado_invalido",
+      erroDaPausa === "incompleta"
+        ? t("Para pausar em lotes, preencha a quantidade de mensagens e a pausa mínima.")
+        : t("A pausa máxima não pode ser menor que a mínima."),
+      422,
+      { requestId },
+    );
+  }
+
   // Funil e etapa são um par: uma etapa do funil antigo não pode ser gravada num
   // funil novo (o card de resposta nasceria com um destino impossível).
   if (entrada.pipeline_id !== undefined || entrada.stage_id !== undefined) {
@@ -300,6 +320,11 @@ export async function PATCH(
     if (entrada[campo] !== undefined) mudanca[campo] = entrada[campo];
   }
   if (limparMaximo) mudanca.intervalo_max_segundos = null;
+  if (mexeNaPausa) {
+    mudanca.pausa_cada_envios = entrada.pausa_cada_envios ?? null;
+    mudanca.pausa_min_minutos = entrada.pausa_min_minutos ?? null;
+    mudanca.pausa_max_minutos = entrada.pausa_max_minutos ?? null;
+  }
   if (entrada.base_legal !== undefined) mudanca.base_legal = entrada.base_legal;
   if (entrada.lia_ref !== undefined) mudanca.lia_ref = entrada.lia_ref;
   // Mexer no TEXTO sobe a versão do conteúdo: é ela que o destinatário carrega,
