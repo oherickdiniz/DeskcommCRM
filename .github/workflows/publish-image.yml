@@ -21,7 +21,8 @@ name: Publicar imagem Docker (GHCR)
 on:
   push:
     tags: ["v*"]
-    branches: ["main"]
+  # NESTE FORK o merge na `main` é publicado por `versao-do-fork.yml`; aqui fica
+  # só a release criada à mão pela tela do GitHub.
   # NÃO acrescente `release: types: [published]` aqui. Ele já esteve, e o efeito
   # foi medido na v1.3.0: `gh release create` empurra a tag E publica a release,
   # então o MESMO commit foi construído DUAS vezes, com 5 minutos de diferença.
@@ -50,7 +51,6 @@ on:
   # dentro da imagem não enxerga `tests/` (`.dockerignore`), e a partir do
   # next 16.3 ele typecheca os `*.test.ts` colocados. O artefato que o
   # self-hoster instala era o único sem gate.
-  pull_request:
   workflow_dispatch: {}
 
 env:

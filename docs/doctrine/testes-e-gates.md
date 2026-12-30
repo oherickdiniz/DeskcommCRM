@@ -119,6 +119,8 @@ No CI não há `UPSTASH` nenhum, então lá o caminho é o contador em memória 
 
 **Os invariantes não estão no `test:unit`.** `vitest.config.ts` exclui `tests/invariants/**` de propósito: essa suíte precisa de um Postgres real e roda via `vitest.db.config.ts`, orquestrada por `scripts/test-db.sh`. Rodar só `pnpm test:unit` e concluir "está tudo verde" é um falso verde — o isolamento RLS não foi exercitado.
 
+**Neste fork, `ci`, `e2e` e `perf` só rodam por pedido (decisão do dono deste fork, 30/12/2026).** Abrir ou mesclar um PR não os dispara: rode por Actions › Run workflow, na `main`, antes de uma entrega grande. O merge na `main` dispara só `versao-do-fork.yml`, que constrói as imagens, confere que o app liga e cria a versão. Logo, PR sem check vermelho aqui **não** quer dizer PR testado. O parágrafo abaixo volta a valer se os gatilhos de PR forem religados.
+
 **Mudança pequena roda menos no PR (decisão do dono deste fork, 28/12/2026).** Quando todos os arquivos do PR estão na lista de `scripts/pr-e-mudanca-pequena.sh` (até 10 telas do dia a dia, tradução, documentação, teste de unidade), só `verify` e `build-and-size` medem; `e2e`, `invariants` e `imagens-ok` fecham verdes **sem ter medido nada**. O push na `main` roda tudo, sempre: **versão só sai de commit da `main` com a bateria completa verde**.
 
 Checks **obrigatórios** na branch protection da `main` (verificado na configuração, não só no papel):
