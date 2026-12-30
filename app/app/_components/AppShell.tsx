@@ -124,9 +124,15 @@ export function AppShell({ sidebarCollapsed, podeAtender, recados = false, child
           `max(var(--space-6), env(safe-area-inset-bottom))`. Sem ela, no iOS em
           tela cheia o fim do conteúdo ficava atrás do indicador de home — e com
           peça fixa quem cobre isso é o terceiro termo do `max()` do contrato.
+
+          `has-[[data-acompanha-rolagem]]`: quem rola é a página, não este `<main>`,
+          mas o `overflow-auto` dele prende todo `position: sticky` do conteúdo a
+          uma caixa que nunca rola. A tela que precisa de uma peça que acompanha a
+          rolagem (o celular da campanha) se declara com o atributo; as demais
+          seguem iguais.
         */}
         <main
-          className={[CLASSE_DA_SECAO, secao, "flex-1 overflow-auto p-4 pb-area-segura sm:p-6"]
+          className={[CLASSE_DA_SECAO, secao, "flex-1 overflow-auto p-4 pb-area-segura sm:p-6 has-[[data-acompanha-rolagem]]:overflow-visible"]
             .filter(Boolean)
             .join(" ")}
           style={estiloDaReserva(ocupacaoDoRodape)}

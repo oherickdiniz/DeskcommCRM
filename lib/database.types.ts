@@ -4900,6 +4900,9 @@ export type Database = {
           midia_storage_path: string | null;
           name: string;
           organization_id: string;
+          pausa_cada_envios: number | null;
+          pausa_max_minutos: number | null;
+          pausa_min_minutos: number | null;
           paused_at: string | null;
           pipeline_id: string | null;
           prepared_at: string | null;
@@ -4950,6 +4953,9 @@ export type Database = {
           midia_storage_path?: string | null;
           name: string;
           organization_id: string;
+          pausa_cada_envios?: number | null;
+          pausa_max_minutos?: number | null;
+          pausa_min_minutos?: number | null;
           paused_at?: string | null;
           pipeline_id?: string | null;
           prepared_at?: string | null;
@@ -4999,6 +5005,9 @@ export type Database = {
           midia_storage_path?: string | null;
           name?: string;
           organization_id?: string;
+          pausa_cada_envios?: number | null;
+          pausa_max_minutos?: number | null;
+          pausa_min_minutos?: number | null;
           paused_at?: string | null;
           pipeline_id?: string | null;
           prepared_at?: string | null;

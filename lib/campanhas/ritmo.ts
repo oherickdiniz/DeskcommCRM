@@ -31,6 +31,13 @@ export interface RitmoDaCampanha {
    * intervalo fixo de sempre. Só vale com `intervaloSegundos` preenchido e maior ou igual.
    */
   intervaloMaxSegundos?: number | null;
+  /**
+   * Pausa em lotes: a cada `pausaCadaEnvios` mensagens a campanha para por um tempo entre
+   * `pausaMinMinutos` e `pausaMaxMinutos` (sem máximo, sempre o mínimo). Os três andam juntos.
+   */
+  pausaCadaEnvios?: number | null;
+  pausaMinMinutos?: number | null;
+  pausaMaxMinutos?: number | null;
   /** Fixa o sorteio da espera por campanha (o id dela): duas campanhas não andam no mesmo compasso. */
   semente?: string;
   janelaInicioHora: number | null;
@@ -46,9 +53,11 @@ export interface EstadoDoEnvio {
   enviadasHoje: number;
   /** Quantas desta campanha saíram na última hora corrida. */
   enviadasNaUltimaHora: number;
+  /** Quantas desta campanha já saíram desde o começo. Só a pausa em lotes usa. */
+  enviadasNoTotal?: number;
 }
 
-export type MotivoDeEspera = "intervalo" | "fora_da_janela" | "teto_diario" | "teto_horario";
+export type MotivoDeEspera = "intervalo" | "pausa_em_lote" | "fora_da_janela" | "teto_diario" | "teto_horario";
 
 export type VetoDeRitmo =
   | { pode: true }
@@ -89,6 +98,44 @@ export function conferirIntervalo(
 }
 
 /**
+ * A pausa em lotes está preenchida direito? Os três campos são um valor só: a quantidade e o
+ * mínimo andam juntos, e o máximo é opcional. Mesma regra do CHECK `campaigns_pausa_em_lotes_check`.
+ */
+export function conferirPausa(p: {
+  pausa_cada_envios?: number | null;
+  pausa_min_minutos?: number | null;
+  pausa_max_minutos?: number | null;
+}): "incompleta" | "abaixo_do_minimo" | null {
+  const cada = p.pausa_cada_envios ?? null;
+  const minimo = p.pausa_min_minutos ?? null;
+  const maximo = p.pausa_max_minutos ?? null;
+  if (cada === null && minimo === null && maximo === null) return null;
+  if (cada === null || minimo === null) return "incompleta";
+  return maximo !== null && maximo < minimo ? "abaixo_do_minimo" : null;
+}
+
+/** Um valor entre os dois, fixo para a mesma chave: repetir a pergunta não sorteia de novo. */
+function entre(minimo: number, maximo: number | null | undefined, chave: string): number {
+  if (maximo === null || maximo === undefined || maximo <= minimo) return minimo;
+  return minimo + (hash32(chave) % (maximo - minimo + 1));
+}
+
+/**
+ * Quanto a campanha descansa, em segundos, se o último envio FECHOU um lote; senão, 0.
+ * Fixa por lote pelo mesmo motivo de `esperaDestaVez`: a pergunta se repete a cada minuto.
+ */
+export function pausaDestaVez(ritmo: RitmoDaCampanha, enviadasNoTotal: number): number {
+  const cada = ritmo.pausaCadaEnvios ?? null;
+  const minimo = ritmo.pausaMinMinutos ?? null;
+  if (cada === null || minimo === null || enviadasNoTotal <= 0 || enviadasNoTotal % cada !== 0) return 0;
+  return entre(
+    minimo * 60,
+    ritmo.pausaMaxMinutos == null ? null : ritmo.pausaMaxMinutos * 60,
+    `pausa:${ritmo.semente ?? ""}:${enviadasNoTotal}`,
+  );
+}
+
+/**
  * A espera, em segundos, depois do envio que saiu em `ultimoEnvio` (A27).
  *
  * Sem máximo (ou máximo menor ou igual ao mínimo) é o mínimo, como sempre foi. Com máximo, a
@@ -101,10 +148,7 @@ export function conferirIntervalo(
 export function esperaDestaVez(ritmo: RitmoDaCampanha, ultimoEnvio: Date): number {
   const minimo = ritmo.intervaloSegundos;
   if (minimo === null) return 0;
-  const maximo = ritmo.intervaloMaxSegundos ?? null;
-  if (maximo === null || maximo <= minimo) return minimo;
-  const amplitude = maximo - minimo + 1;
-  return minimo + (hash32(`${ritmo.semente ?? ""}:${ultimoEnvio.getTime()}`) % amplitude);
+  return entre(minimo, ritmo.intervaloMaxSegundos, `${ritmo.semente ?? ""}:${ultimoEnvio.getTime()}`);
 }
 
 /**
@@ -151,6 +195,18 @@ export function podeMandarAgora(
     }
   }
 
+  const pausa = pausaDestaVez(ritmo, estado.enviadasNoTotal ?? 0);
+  if (pausa > 0 && estado.ultimoEnvio) {
+    const faltam = Math.ceil(pausa - (agora.getTime() - estado.ultimoEnvio.getTime()) / 1000);
+    if (faltam > 0) {
+      return {
+        pode: false,
+        motivo: "pausa_em_lote",
+        detalhe: `Pausa entre lotes: faltam ${Math.ceil(faltam / 60)} min.`,
+      };
+    }
+  }
+
   if (ritmo.intervaloSegundos !== null && estado.ultimoEnvio) {
     const decorrido = (agora.getTime() - estado.ultimoEnvio.getTime()) / 1000;
     const espera = esperaDestaVez(ritmo, estado.ultimoEnvio);
@@ -175,6 +231,7 @@ export function proximaTentativa(veto: VetoDeRitmo, agora: Date): Date | null {
   const ms = agora.getTime();
   switch (veto.motivo) {
     case "intervalo":
+    case "pausa_em_lote":
       // O detalhe carrega os segundos que faltam; reconstruí-los seria duplicar
       // a conta. Um minuto é o grão do cron — abaixo disso não há ganho.
       return new Date(ms + 60_000);

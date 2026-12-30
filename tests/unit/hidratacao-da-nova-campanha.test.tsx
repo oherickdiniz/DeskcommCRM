@@ -23,6 +23,9 @@ let canais: Array<{ id: string; display_name: string }> | undefined;
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
+vi.mock("@/hooks/channels/usePacingKnobs", () => ({
+  usePacingKnobs: () => ({ data: undefined, isError: false }),
+}));
 vi.mock("@/hooks/channels/useChannelSessions", () => ({
   useChannelSessions: () => ({ data: canais, isLoading: canais === undefined }),
   channelLabel: (c: { display_name: string }) => c.display_name,

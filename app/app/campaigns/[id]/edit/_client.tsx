@@ -36,17 +36,18 @@ import { channelLabel, useChannelSessions } from "@/hooks/channels/useChannelSes
 import { useT } from "@/hooks/i18n/useT";
 import { useAgentesPublicados, useEtapas, useFunis } from "@/hooks/campanhas/useDestinoDaCampanha";
 import { ArquivoDaCampanha } from "@/components/campaigns/ArquivoDaCampanha";
-import { PreviaComValores } from "@/components/variaveis/PreviaComValores";
 import { SeletorDeVariavel } from "@/components/variaveis/SeletorDeVariavel";
 import { temAlgumCriterio, type FiltroDeAudiencia } from "@/lib/campanhas/audiencia";
 import { lerMidiaDaCampanha } from "@/lib/campanhas/midia";
-import type { MidiaDaAbordagem } from "@/lib/prospecting/midia-da-abordagem";
+import { classificarMidiaDaAbordagem, type MidiaDaAbordagem } from "@/lib/prospecting/midia-da-abordagem";
 
 import { ConteudoDoEmail } from "../../_components/ConteudoDoEmail";
 import { AvisoDeEtiquetasDesconhecidas } from "../../_components/AvisoDeEtiquetasDesconhecidas";
 import { EtiquetasDoPublico, acrescentarPendente } from "../../_components/EtiquetasDoPublico";
+import { PreviaNoCelular } from "../../_components/PreviaNoCelular";
 import {
   ModeloDaCampanha,
+  previaDaEscolha,
   variaveisIncompletas,
   type EscolhaDoModelo,
 } from "../../_components/ModeloDaCampanha";
@@ -143,6 +144,8 @@ export function EditarCampanha({ id }: { id: string }) {
   const [modelo, setModelo] = useState<EscolhaDoModelo | null>(null);
   const [midia, setMidia] = useState<MidiaDaAbordagem | undefined>(undefined);
   const [midiaUrlInicial, setMidiaUrlInicial] = useState<string | null>(null);
+  /** `undefined` = a mídia salva; depois disso, o que a pessoa trocou nesta tela. */
+  const [arquivo, setArquivo] = useState<{ url: string | null; nome: string } | null | undefined>();
 
   const funis = useFunis();
   const etapas = useEtapas(funil || null);
@@ -288,6 +291,8 @@ export function EditarCampanha({ id }: { id: string }) {
     modeloEscolhido !== null &&
     variaveisIncompletas(modeloEscolhido, modelo.variables).length === 0;
 
+  const midiaConferida = midia ? classificarMidiaDaAbordagem(midia) : null;
+
   const podeSalvar =
     nome.trim() !== "" &&
     (ehEmail
@@ -350,7 +355,7 @@ export function EditarCampanha({ id }: { id: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-6">
+    <div className={`mx-auto space-y-4 p-6 ${ehEmail ? "max-w-3xl" : "max-w-6xl"}`}>
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t("Editar campanha")}</h1>
         <p className="text-sm text-muted-foreground">
@@ -358,6 +363,8 @@ export function EditarCampanha({ id }: { id: string }) {
         </p>
       </header>
 
+      <div className={ehEmail ? undefined : "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"}>
+      <div className="min-w-0 space-y-4">
       <Card className="space-y-4 p-4">
         <h2 className="font-medium">{t("Informações")}</h2>
         <div className="space-y-2">
@@ -593,6 +600,7 @@ export function EditarCampanha({ id }: { id: string }) {
             provider={providerDoCanal}
             valor={modelo}
             onChange={setModelo}
+            semPrevia
           />
         ) : (
           <>
@@ -602,7 +610,6 @@ export function EditarCampanha({ id }: { id: string }) {
               onChange={(e) => setTexto(e.target.value)}
               aria-label={t("Texto da mensagem")}
             />
-            <PreviaComValores texto={texto} fonte="campanha" />
             <SeletorDeVariavel
               fonte="campanha"
               onInserir={(token) => setTexto((atual) => `${atual}${token}`)}
@@ -612,6 +619,7 @@ export function EditarCampanha({ id }: { id: string }) {
               valor={midia}
               onChange={setMidia}
               urlInicial={midiaUrlInicial}
+              onPrevia={setArquivo}
             />
           </>
         )}
@@ -642,6 +650,29 @@ export function EditarCampanha({ id }: { id: string }) {
         >
           {salvar.isPending ? t("Salvando…") : t("Salvar alterações")}
         </Button>
+      </div>
+      </div>
+      {!ehEmail && (
+        <aside data-acompanha-rolagem className="lg:sticky lg:top-[calc(var(--faixas-de-cima,0px)+5rem)]">
+          <PreviaNoCelular
+            texto={texto}
+            arquivo={
+              midiaConferida?.ok
+                ? {
+                    tipo: midiaConferida.tipo,
+                    url: arquivo === undefined ? midiaUrlInicial : (arquivo?.url ?? null),
+                    nome: arquivo?.nome ?? null,
+                  }
+                : null
+            }
+            modelo={
+              ehOficial && modeloEscolhido && modelo
+                ? previaDaEscolha(modeloEscolhido, modelo.variables, t)
+                : null
+            }
+          />
+        </aside>
+      )}
       </div>
     </div>
   );

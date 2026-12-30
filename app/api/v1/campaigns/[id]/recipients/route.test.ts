@@ -139,3 +139,15 @@ describe("destinatários: o código da falha ao lado da frase", () => {
     expect(linha!.motivo_da_falha).toBeNull();
   });
 });
+
+describe("telefone na lista: só o final, e só de quem não tem nome", () => {
+  it("quem tem nome não leva nada do telefone; quem não tem leva os 4 últimos dígitos", async () => {
+    const [ana, semNome] = await listar([
+      destinatario({ contacts: { name: "Ana", display_name: null, phone_number: "+5511955550101" } }),
+      destinatario({ contacts: { name: null, display_name: null, phone_number: "+5511955550102" } }),
+    ]);
+    expect(ana!.telefone_final).toBeNull();
+    expect(semNome!.telefone_final).toBe("0102");
+    expect(JSON.stringify([ana, semNome])).not.toContain("5511955550");
+  });
+});

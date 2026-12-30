@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   conferirIntervalo,
+  conferirPausa,
   esperaDestaVez,
   horaLocal,
+  pausaDestaVez,
   podeMandarAgora,
   proximaTentativa,
   type RitmoDaCampanha,
@@ -171,5 +173,57 @@ describe("A27 — a espera varia entre o mínimo e o máximo", () => {
     expect(conferirIntervalo(60, 300)).toBeNull();
     expect(conferirIntervalo(null, 300)).toBe("sem_minimo");
     expect(conferirIntervalo(60, 30)).toBe("abaixo_do_minimo");
+  });
+});
+
+describe("pausa em lotes", () => {
+  const COM_PAUSA: RitmoDaCampanha = {
+    ...SEM_RITMO,
+    pausaCadaEnvios: 15,
+    pausaMinMinutos: 15,
+    pausaMaxMinutos: 20,
+    semente: "camp-1",
+  };
+  const ULTIMO = DEZ_DA_MANHA;
+  const depoisDe = (segundos: number) => new Date(ULTIMO.getTime() + segundos * 1000);
+  const estado = (enviadasNoTotal: number) => ({ ...PARADO, ultimoEnvio: ULTIMO, enviadasNoTotal });
+
+  it("só para quando o lote fecha", () => {
+    expect(podeMandarAgora(COM_PAUSA, estado(14), depoisDe(60), FUSO)).toEqual({ pode: true });
+    expect(podeMandarAgora(COM_PAUSA, estado(16), depoisDe(60), FUSO)).toEqual({ pode: true });
+    expect(podeMandarAgora(COM_PAUSA, estado(15), depoisDe(60), FUSO)).toMatchObject({
+      pode: false,
+      motivo: "pausa_em_lote",
+    });
+  });
+
+  it("antes da primeira mensagem não há pausa", () => {
+    expect(podeMandarAgora(COM_PAUSA, PARADO, DEZ_DA_MANHA, FUSO)).toEqual({ pode: true });
+  });
+
+  it("volta a enviar assim que a pausa sorteada termina, sempre entre o mínimo e o máximo", () => {
+    for (let lote = 1; lote <= 50; lote += 1) {
+      const pausa = pausaDestaVez(COM_PAUSA, lote * 15);
+      expect(pausa).toBeGreaterThanOrEqual(15 * 60);
+      expect(pausa).toBeLessThanOrEqual(20 * 60);
+      expect(pausaDestaVez(COM_PAUSA, lote * 15)).toBe(pausa);
+      expect(podeMandarAgora(COM_PAUSA, estado(lote * 15), depoisDe(pausa - 1), FUSO).pode).toBe(false);
+      expect(podeMandarAgora(COM_PAUSA, estado(lote * 15), depoisDe(pausa), FUSO)).toEqual({ pode: true });
+    }
+  });
+
+  it("sem máximo, a pausa é sempre o mínimo", () => {
+    expect(pausaDestaVez({ ...COM_PAUSA, pausaMaxMinutos: null }, 30)).toBe(15 * 60);
+  });
+
+  it("conferirPausa: quantidade e mínimo andam juntos, e o máximo não fica abaixo", () => {
+    const p = (cada: number | null, min: number | null, max: number | null) =>
+      conferirPausa({ pausa_cada_envios: cada, pausa_min_minutos: min, pausa_max_minutos: max });
+    expect(p(null, null, null)).toBeNull();
+    expect(p(15, 15, null)).toBeNull();
+    expect(p(15, 15, 20)).toBeNull();
+    expect(p(15, null, 20)).toBe("incompleta");
+    expect(p(null, 15, 20)).toBe("incompleta");
+    expect(p(15, 15, 10)).toBe("abaixo_do_minimo");
   });
 });

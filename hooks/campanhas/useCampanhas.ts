@@ -59,6 +59,10 @@ export interface CampanhaDetalhada extends CampanhaDaLista {
   intervalo_segundos: number | null;
   /** A27: com o mínimo, a espera de cada envio varia até este máximo. */
   intervalo_max_segundos?: number | null;
+  /** Migration 9954: a cada N envios, uma pausa entre o mínimo e o máximo. */
+  pausa_cada_envios?: number | null;
+  pausa_min_minutos?: number | null;
+  pausa_max_minutos?: number | null;
   janela_inicio_hora: number | null;
   janela_fim_hora: number | null;
   teto_diario: number | null;
@@ -106,6 +110,8 @@ export interface Destinatario {
   read_at: string | null;
   replied_at: string | null;
   contacts: { name: string | null; display_name: string | null } | null;
+  /** Os 4 últimos dígitos, só de quem não tem nome. */
+  telefone_final?: string | null;
 }
 
 export interface Metricas {
@@ -218,6 +224,21 @@ export function useAcaoDeCampanha(id: string) {
     },
     onError: (err) => showApiError(err),
   });
+}
+
+/**
+ * Agenda uma campanha recém-criada: monta a lista e marca a hora. São os mesmos
+ * dois passos da tela da campanha, em sequência — agendar sem lista é recusado.
+ */
+export async function prepararEAgendar(id: string, quando: string): Promise<boolean> {
+  try {
+    await apiClient.post(`/api/v1/campaigns/${id}/preparar`, {});
+    await apiClient.post(`/api/v1/campaigns/${id}/agendar`, { scheduled_at: quando });
+    return true;
+  } catch (err) {
+    showApiError(err);
+    return false;
+  }
 }
 
 export function usePreviaDaAudiencia() {

@@ -16,16 +16,20 @@ export async function estadoDeEnvio(
   campanhaId: string,
   agora: Date,
   fuso: string,
+  /** Só a pausa em lotes precisa do total: sem ela, a contagem a mais não é feita. */
+  comTotal = false,
 ): Promise<EstadoDoEnvio> {
   // O dia do teto diário é o dia DO CLIENTE, como o resto do ritmo. Ver a nota
   // no chamador: `setUTCHours` fazia o dia virar 21h em `America/Sao_Paulo`.
   const inicioDoDia = dayStartInTz(agora, fuso).toISOString();
-  const quantasDesde = async (corte: string): Promise<number> => {
-    const { count, error } = await admin
+  const quantasDesde = async (corte: string | null): Promise<number> => {
+    const daCampanha = admin
       .from("campaign_recipients")
       .select("id", { count: "exact", head: true })
-      .eq("campaign_id", campanhaId)
-      .gte("sent_at", corte);
+      .eq("campaign_id", campanhaId);
+    const { count, error } = await (corte === null
+      ? daCampanha.not("sent_at", "is", null)
+      : daCampanha.gte("sent_at", corte));
     // Sem a conta, zero seria "nada saiu", e o teto deixaria passar: a rodada cai.
     if (error) throw new Error(`envios da campanha: ${error.message}`);
     return count ?? 0;
@@ -43,5 +47,6 @@ export async function estadoDeEnvio(
     ultimoEnvio: ultimo ? new Date(ultimo.sent_at) : null,
     enviadasHoje: await quantasDesde(inicioDoDia),
     enviadasNaUltimaHora: await quantasDesde(new Date(agora.getTime() - 3_600_000).toISOString()),
+    ...(comTotal ? { enviadasNoTotal: await quantasDesde(null) } : {}),
   };
 }

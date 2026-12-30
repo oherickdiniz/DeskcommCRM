@@ -24,6 +24,9 @@ vi.mock("@/hooks/campanhas/useCampanhas", async (load) => ({
   useCriarCampanha: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useModelosDaCampanha: () => ({ data: { modo: "text", modelos: [] }, isLoading: false }),
 }));
+vi.mock("@/hooks/channels/usePacingKnobs", () => ({
+  usePacingKnobs: () => ({ data: undefined, isError: false }),
+}));
 vi.mock("@/hooks/channels/useChannelSessions", () => ({
   useChannelSessions: () => ({ data: [], isLoading: false }),
   channelLabel: (c: { display_name?: string | null }) => c.display_name ?? "Número",

@@ -118,12 +118,15 @@ export function ModeloDaCampanha({
   provider,
   valor,
   onChange,
+  semPrevia = false,
 }: {
   channelSessionId: string;
   /** Só para apontar a tela de modelos certa; a decisão de modo é do servidor. */
   provider: string | null | undefined;
   valor: EscolhaDoModelo | null;
   onChange: (valor: EscolhaDoModelo | null) => void;
+  /** A tela mostra a prévia no celular ao lado: aqui ela seria a segunda. */
+  semPrevia?: boolean;
 }) {
   const t = useT();
   const consulta = useModelosDaCampanha(channelSessionId);
@@ -320,7 +323,7 @@ export function ModeloDaCampanha({
         </p>
       )}
 
-      {previa && <PreviaDoModelo previa={previa} tom="neutro" />}
+      {previa && !semPrevia && <PreviaDoModelo previa={previa} tom="neutro" />}
     </div>
   );
 }

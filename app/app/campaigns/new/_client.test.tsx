@@ -10,6 +10,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PACING_DEFAULTS } from "@/lib/agent-engine/pacing/defaults";
+
 import { NovaCampanha } from "./_client";
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
@@ -18,6 +20,7 @@ const canais = vi.hoisted(() => ({ data: [] as Array<{ id: string; display_name?
 
 const previa = vi.hoisted(() => ({
   isPending: false,
+  reset: vi.fn(),
   mutate: vi.fn(),
   data: {
     total: 20_001,
@@ -32,16 +35,26 @@ const previa = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: router.push, replace: vi.fn() }) }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
+const prepararEAgendar = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/campanhas/useCampanhas", () => ({
+  prepararEAgendar,
   useCriarCampanha: () => ({ mutateAsync: criarCampanha.mutateAsync, isPending: false }),
   usePreviaDaAudiencia: () => previa,
   // Número por QR: o formulário mostra o campo de texto, que é o caso deste teste.
   useModelosDaCampanha: () => ({ data: { modo: "text", modelos: [] }, isLoading: false }),
 }));
+// Os padrões da organização e a importação dos números colados falam com o React Query.
+const padroes = vi.hoisted(() => ({ data: undefined as unknown }));
+vi.mock("@/hooks/campanhas/useConfiguracao", () => ({ useConfiguracaoDeCampanhas: () => padroes }));
+const importar = vi.hoisted(() => ({ enviarLote: vi.fn(), aoTerminar: vi.fn() }));
+vi.mock("@/hooks/contacts/useImportContacts", () => ({ useImportContacts: () => importar }));
 vi.mock("@/hooks/channels/useChannelSessions", () => ({
   useChannelSessions: () => ({ data: canais.data, isLoading: false }),
   channelLabel: (c: { display_name?: string | null }) => c.display_name ?? "Número sem nome",
 }));
+// As regras do número, que a previsão de duração lê.
+const regras = vi.hoisted(() => ({ data: undefined as unknown, isError: false }));
+vi.mock("@/hooks/channels/usePacingKnobs", () => ({ usePacingKnobs: () => regras }));
 vi.mock("@/hooks/campanhas/useDestinoDaCampanha", () => ({
   useFunis: () => ({ data: [], isLoading: false }),
   useEtapas: () => ({ data: [], isLoading: false }),
@@ -300,5 +313,132 @@ describe("público por etiquetas: seletor de chips nas duas pontas (#6404)", () 
 
     expect(screen.getByRole("button", { name: "Remover etiqueta antiga" })).toBeInTheDocument();
     expect(screen.queryByTestId("aviso-etiquetas-desconhecidas")).toBeNull();
+  });
+});
+
+describe("tipo, agenda, padrões e números colados", () => {
+  beforeEach(() => {
+    padroes.data = undefined;
+    canais.data = [{ id: "num-1", display_name: "Número 1" }];
+    router.push.mockClear();
+    prepararEAgendar.mockReset().mockResolvedValue(true);
+    importar.enviarLote.mockReset();
+    criarCampanha.mutateAsync.mockReset().mockResolvedValue({ id: "nova" });
+  });
+
+  function preencher() {
+    fireEvent.change(screen.getByLabelText("Nome da campanha"), { target: { value: "Onda" } });
+    fireEvent.change(screen.getByLabelText("Enviar pelo número"), { target: { value: "num-1" } });
+    fireEvent.change(screen.getByLabelText("Texto da mensagem"), {
+      target: { value: "Oi *{{primeiro_nome}}*" },
+    });
+    informarEtiqueta("Com alguma destas etiquetas", "vip");
+  }
+
+  it("o celular mostra a mensagem com os dados do contato de exemplo", () => {
+    render(<NovaCampanha />);
+    const celular = screen.getByTestId("previa-no-celular");
+    expect(within(celular).getByText("Escreva a mensagem para ver aqui como ela chega.")).toBeInTheDocument();
+    preencher();
+    expect(within(celular).getByText("Ana").tagName).toBe("STRONG");
+  });
+
+  it("escolher um tipo com arquivo pede o arquivo antes de salvar", () => {
+    render(<NovaCampanha />);
+    preencher();
+    const salvar = screen.getByRole("button", { name: "Salvar rascunho" });
+    expect(salvar).toBeEnabled();
+    fireEvent.change(screen.getByLabelText("Tipo de mensagem"), { target: { value: "image" } });
+    expect(salvar).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Tipo de mensagem"), { target: { value: "texto" } });
+    expect(salvar).toBeEnabled();
+  });
+
+  it("nasce com os padrões da organização e os envia ao salvar", async () => {
+    padroes.data = {
+      configuracao: { intervalo_segundos: 60, intervalo_max_segundos: 180, pausa_cada_envios: 15, pausa_min_minutos: 15, pausa_max_minutos: 20 },
+    };
+    render(<NovaCampanha />);
+    preencher();
+    expect(screen.getByLabelText("Pausar a cada quantas mensagens")).toHaveValue(15);
+    fireEvent.change(screen.getByLabelText("Pausa máxima (minutos, opcional)"), { target: { value: "30" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+    });
+    expect(criarCampanha.mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intervalo_segundos: 60,
+        intervalo_max_segundos: 180,
+        pausa_cada_envios: 15,
+        pausa_min_minutos: 15,
+        pausa_max_minutos: 30,
+      }),
+    );
+    expect(prepararEAgendar).not.toHaveBeenCalled();
+  });
+
+  it("com data, agenda; com data no passado, não deixa", async () => {
+    render(<NovaCampanha />);
+    preencher();
+    const campo = screen.getByLabelText("Agendar para (opcional)");
+    fireEvent.change(campo, { target: { value: "2020-01-01T10:00" } });
+    expect(screen.getByRole("button", { name: "Agendar campanha" })).toBeDisabled();
+    fireEvent.change(campo, { target: { value: "2099-01-01T10:00" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Agendar campanha" }));
+    });
+    expect(prepararEAgendar).toHaveBeenCalledWith("nova", new Date("2099-01-01T10:00").toISOString());
+    expect(router.push).toHaveBeenCalledWith("/app/campaigns/nova");
+  });
+
+  it("a previsão do fim da página acompanha o ritmo que está na tela", () => {
+    // Aberto o dia todo, para a conta não depender da hora em que o teste roda.
+    regras.data = {
+      items: [
+        {
+          channel_session: { id: "num-1", daily_message_limit: null },
+          effective: { ...PACING_DEFAULTS, windowStartHour: 0, windowEndHour: 24 },
+          warmup: { age_days: 60 },
+        },
+      ],
+    };
+    previa.data.elegiveis = 30;
+    render(<NovaCampanha />);
+    const quadro = screen.getByTestId("estimativa-do-envio");
+    expect(quadro).toHaveTextContent("Escolha o número que vai enviar para ver a previsão.");
+    preencher();
+    expect(quadro).toHaveTextContent("Para 30 pessoas, começando agora.");
+    expect(quadro).toHaveTextContent("cerca de30 minutos");
+    fireEvent.change(screen.getByLabelText("Intervalo mínimo entre mensagens (segundos)"), {
+      target: { value: "60" },
+    });
+    fireEvent.change(screen.getByLabelText("Intervalo máximo (segundos, opcional)"), {
+      target: { value: "180" },
+    });
+    expect(quadro).toHaveTextContent("no mínimo30 minutos");
+    expect(quadro).toHaveTextContent("no máximo1 h 57 min");
+    fireEvent.change(screen.getByLabelText("Intervalo máximo (segundos, opcional)"), {
+      target: { value: "10" },
+    });
+    expect(quadro).toHaveTextContent("Acerte os campos do ritmo para ver a previsão.");
+    previa.data.elegiveis = 500;
+    regras.data = undefined;
+  });
+
+  it("números colados entram pela importação e viram o público da campanha", async () => {
+    importar.enviarLote.mockResolvedValue({ imported: 2, skipped_duplicates: 0, entraram_na_lista: 2, errors: [] });
+    render(<NovaCampanha />);
+    fireEvent.change(screen.getByLabelText("Cole os números"), {
+      target: { value: "5511988887777\n21977776666\nMaria" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Adicionar à lista (2)" }));
+    });
+    const [csv, etiqueta, acrescentar] = importar.enviarLote.mock.calls[0]!;
+    expect(csv).toBe("telefone\n+5511988887777\n+5521977776666\n");
+    expect(acrescentar).toBe(true);
+    expect(screen.getByRole("button", { name: `Remover etiqueta ${etiqueta}` })).toBeInTheDocument();
+    // O que não é telefone fica no campo, para a pessoa corrigir.
+    expect(screen.getByLabelText("Cole os números")).toHaveValue("Maria");
   });
 });

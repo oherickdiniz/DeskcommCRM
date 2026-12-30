@@ -38,6 +38,7 @@ import {
 import { useAgentesPublicados, useFunis } from "@/hooks/campanhas/useDestinoDaCampanha";
 import { channelLabel, useChannelSessions } from "@/hooks/channels/useChannelSessions";
 import { useContactList } from "@/hooks/contacts/useContactList";
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { ArrowBendUpLeft, ArrowSquareOut, FileText, ImageIcon, VideoCamera } from "@/lib/ui/icons";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
@@ -49,7 +50,15 @@ import { classificarMidiaDaAbordagem } from "@/lib/prospecting/midia-da-abordage
 
 import { AvisoDeModoDeTeste } from "../_components/AvisoDeModoDeTeste";
 import { ModeloDaCampanhaNoDetalhe } from "../_components/ModeloDaCampanhaNoDetalhe";
-import { JanelaDeEnvio, janelaIncompleta, type HorasDeEnvio } from "../_components/JanelaDeEnvio";
+import { CampoDeAgenda, momentoFuturo } from "../_components/CampoDeAgenda";
+import {
+  CamposDoRitmo,
+  ritmoComDefeito,
+  ritmoParaApi,
+  ritmoParaTela,
+} from "../_components/CamposDoRitmo";
+import { EstimativaDoEnvio } from "../_components/EstimativaDoEnvio";
+import { janelaIncompleta, type HorasDeEnvio } from "../_components/JanelaDeEnvio";
 import {
   VelocidadeDaCampanha,
   minutosParaEnviar,
@@ -60,6 +69,7 @@ import {
 
 export function DetalheDaCampanha({ id }: { id: string }) {
   const t = useT();
+  const idioma = useTagDeIdioma();
   const campanha = useCampanha(id);
   const metricas = useMetricasDaCampanha(id, campanha.data?.status);
   const [filtroDeStatus, setFiltroDeStatus] = useState("");
@@ -152,6 +162,12 @@ export function DetalheDaCampanha({ id }: { id: string }) {
             <h1 className="text-2xl font-semibold tracking-tight">{c.name}</h1>
             <EstadoDaCampanha status={c.status} />
           </div>
+          {c.status === "scheduled" && c.scheduled_at && (
+            <p className="mt-1 text-sm text-muted-foreground" data-testid="hora-marcada">
+              {t("começa")}{" "}
+              {new Date(c.scheduled_at).toLocaleString(idioma, { dateStyle: "short", timeStyle: "short" })}
+            </p>
+          )}
           {c.failure_code && (
             <p className="mt-1 text-sm text-warning-fg" data-testid="motivo-da-pausa">
               {t("Último problema")}: {c.failure_detail ? t(c.failure_detail) : c.failure_code}
@@ -187,6 +203,13 @@ export function DetalheDaCampanha({ id }: { id: string }) {
           ))}
         </div>
       </header>
+
+      {c.status === "ready" && (
+        <AgendarCampanha
+          bloqueado={acao.isPending || envioBloqueado}
+          onAgendar={(quando) => acao.mutate({ acao: "agendar", corpo: { scheduled_at: quando } })}
+        />
+      )}
 
       {envioBloqueado && (c.status === "ready" || c.status === "paused") && (
         <p role="alert" className="text-sm text-warning-fg">
@@ -296,6 +319,7 @@ export function DetalheDaCampanha({ id }: { id: string }) {
         campanha={c}
         janela={janela}
         onJanelaChange={(horas) => setEdicao({ id, janela: horas })}
+        contagem={m?.contagem ?? null}
       />
 
       <Card className="space-y-2 p-4">
@@ -354,7 +378,10 @@ export function DetalheDaCampanha({ id }: { id: string }) {
                 key={d.id}
                 className="flex flex-col gap-1 py-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
-                <span className="min-w-0 truncate">{rotuloDoContato(d.contacts, t)}</span>
+                <span className="min-w-0 truncate">
+                  {rotuloDoContato(d.contacts, t)}
+                  {d.telefone_final ? ` (…${d.telefone_final})` : ""}
+                </span>
                 <span className="min-w-0 text-muted-foreground sm:shrink-0 sm:text-right">
                   {d.eligibility_status === "excluded"
                     ? t(d.legenda_da_exclusao ?? rotuloDoMotivo(d.exclusion_reason))
@@ -619,17 +646,19 @@ function RitmoDaCampanha({
   campanha,
   janela,
   onJanelaChange,
+  contagem,
 }: {
   campanha: CampanhaDetalhada;
   janela: HorasDeEnvio;
   onJanelaChange: (horas: HorasDeEnvio) => void;
+  /** `null` enquanto as métricas não chegaram. */
+  contagem: { pendentes: number; naFila: number; enviados: number } | null;
 }) {
   const t = useT();
   const editar = useEditarCampanha(campanha.id);
-  const [intervalo, setIntervalo] = useState(texto(campanha.intervalo_segundos));
-  const [intervaloMax, setIntervaloMax] = useState(texto(campanha.intervalo_max_segundos ?? null));
-  const [tetoDia, setTetoDia] = useState(texto(campanha.teto_diario));
-  const [tetoHora, setTetoHora] = useState(texto(campanha.teto_horario));
+  const [editado, setEditado] = useState(() => ritmoParaTela(campanha));
+  // As horas vivem na tela de cima: é lá que o "Iniciar envio" espera elas serem salvas.
+  const ritmo = { ...editado, janela };
   const [velocidade, setVelocidade] = useState<Velocidade>(campanha.velocidade ?? "gradual");
   const [emBaloes, setEmBaloes] = useState(campanha.split_messages === true);
   const ehOficial = campanha.message_mode === "template";
@@ -648,140 +677,138 @@ function RitmoDaCampanha({
       ? "rapida"
       : velocidade;
   const emBroadcast = velocidadeEfetiva === "transmissao";
+  const gradual = velocidadeEfetiva === "gradual";
   const broadcastTravado = emBroadcast && variaveisQueImpedemOBroadcast(variaveisDoBroadcast).length > 0;
   // A lista já está com o provedor: a velocidade não muda mais (a rota recusa).
   const listaEntregue = !!campanha.provider_broadcast_id;
 
   const encerrada = campanha.status === "completed" || campanha.status === "cancelled";
   if (encerrada) return null;
+  // Só com a lista montada: antes disso ninguém sabe quantas pessoas são.
+  const faltam = campanha.status === "draft" || !contagem ? 0 : contagem.pendentes + contagem.naFila;
 
   return (
-    <Card className="space-y-4 p-4">
-      <div>
-        <h2 className="font-medium">{t("Ritmo desta campanha")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            "Em branco, vale o ritmo do número (Conexões › Proteção de envio). O que você puser aqui só pode deixar mais devagar.",
-          )}
-        </p>
-      </div>
-      <VelocidadeDaCampanha
-        valor={velocidadeEfetiva}
-        onChange={setVelocidade}
-        ehOficial={ehOficial}
-        nome="r-velocidade"
-        desabilitado={listaEntregue}
-        transmissao={transmissaoNoNumero ? { variaveis: variaveisDoBroadcast } : null}
-      />
-      {listaEntregue && (
-        <p className="text-sm text-muted-foreground" data-testid="broadcast-entregue">
-          {t("A lista já foi entregue ao provedor por broadcast. Para parar o envio, cancele a campanha.")}
-        </p>
-      )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {velocidadeEfetiva === "gradual" && (
-          <CampoDeRitmo
-            id="r-intervalo"
-            rotulo={t("Intervalo mínimo entre mensagens (segundos)")}
-            valor={intervalo}
-            onChange={setIntervalo}
-          />
-        )}
-        {velocidadeEfetiva === "gradual" && (
-          <CampoDeRitmo
-            id="r-intervalo-max"
-            rotulo={t("Intervalo máximo (segundos, opcional)")}
-            valor={intervaloMax}
-            onChange={setIntervaloMax}
-          />
-        )}
-        {!emBroadcast && (
-          <CampoDeRitmo
-            id="r-dia"
-            rotulo={t("Máximo por dia")}
-            valor={tetoDia}
-            onChange={setTetoDia}
-          />
-        )}
-        {!emBroadcast && (
-          <CampoDeRitmo
-            id="r-hora"
-            rotulo={t("Máximo por hora")}
-            valor={tetoHora}
-            onChange={setTetoHora}
-          />
-        )}
-        {/* Na rápida, sem o intervalo, os tetos já ocupam a linha inteira. */}
-        {velocidadeEfetiva === "gradual" && <div />}
-        <JanelaDeEnvio prefixo="r" valor={janela} onChange={onJanelaChange} />
-      </div>
-      {/* Modelo aprovado sai como a plataforma aprovou: nunca se divide. */}
-      {!ehOficial && (
-        <div className="flex items-start gap-3">
-          <Switch id="r-baloes" checked={emBaloes} onCheckedChange={setEmBaloes} />
-          <div className="space-y-1">
-            <Label htmlFor="r-baloes">{t("Dividir a mensagem em balões, um por parágrafo")}</Label>
-            <p className="text-sm text-muted-foreground">
-              {t(
-                "Até 3 balões por pessoa; o que passar disso vai junto no último. Cada balão conta no limite diário do número.",
-              )}
-            </p>
-          </div>
+    <>
+      <Card className="space-y-4 p-4">
+        <div>
+          <h2 className="font-medium">{t("Ritmo desta campanha")}</h2>
+          <p className="text-sm text-muted-foreground">
+            {t(
+              "Em branco, vale o ritmo do número (Conexões › Proteção de envio). O que você puser aqui só pode deixar mais devagar.",
+            )}
+          </p>
         </div>
-      )}
-      <div className="flex items-center gap-3">
-        <Button
-          size="sm"
-          disabled={editar.isPending || broadcastTravado || janelaIncompleta(janela)}
-          onClick={() =>
-            editar.mutate({
-              // Na rápida o intervalo não vale: a rajada tem o próprio espaçamento.
-              // No broadcast a tela não oferece os máximos da campanha: a lista sai inteira,
-              // e quem freia é o teto diário do número (`tetoDaTransmissao`).
-              intervalo_segundos: velocidadeEfetiva === "gradual" ? numero(intervalo) : null,
-              intervalo_max_segundos:
-                velocidadeEfetiva === "gradual" && numero(intervalo) !== null ? numero(intervaloMax) : null,
-              ...(ehOficial && !listaEntregue ? { velocidade: velocidadeEfetiva } : {}),
-              teto_diario: emBroadcast ? null : numero(tetoDia),
-              teto_horario: emBroadcast ? null : numero(tetoHora),
-              janela_inicio_hora: numero(janela.inicio),
-              janela_fim_hora: numero(janela.fim),
-              ...(ehOficial ? {} : { split_messages: emBaloes }),
-            })
-          }
-        >
-          {editar.isPending ? t("Salvando…") : t("Salvar ritmo")}
-        </Button>
-        {editar.isSuccess && !editar.isPending && (
-          <span className="text-sm text-success-fg">{t("Ritmo salvo.")}</span>
+        <VelocidadeDaCampanha
+          valor={velocidadeEfetiva}
+          onChange={setVelocidade}
+          ehOficial={ehOficial}
+          nome="r-velocidade"
+          desabilitado={listaEntregue}
+          transmissao={transmissaoNoNumero ? { variaveis: variaveisDoBroadcast } : null}
+        />
+        {listaEntregue && (
+          <p className="text-sm text-muted-foreground" data-testid="broadcast-entregue">
+            {t("A lista já foi entregue ao provedor por broadcast. Para parar o envio, cancele a campanha.")}
+          </p>
         )}
-      </div>
-    </Card>
+        <CamposDoRitmo
+          prefixo="r"
+          valor={ritmo}
+          onChange={(novo) => {
+            setEditado(novo);
+            onJanelaChange(novo.janela);
+          }}
+          gradual={gradual}
+          tetos={!emBroadcast}
+        />
+        {/* Modelo aprovado sai como a plataforma aprovou: nunca se divide. */}
+        {!ehOficial && (
+          <div className="flex items-start gap-3">
+            <Switch id="r-baloes" checked={emBaloes} onCheckedChange={setEmBaloes} />
+            <div className="space-y-1">
+              <Label htmlFor="r-baloes">{t("Dividir a mensagem em balões, um por parágrafo")}</Label>
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  "Até 3 balões por pessoa; o que passar disso vai junto no último. Cada balão conta no limite diário do número.",
+                )}
+              </p>
+            </div>
+          </div>
+        )}
+        <div className="flex items-center gap-3">
+          <Button
+            size="sm"
+            disabled={editar.isPending || broadcastTravado || ritmoComDefeito(ritmo, { gradual })}
+            onClick={() =>
+              editar.mutate({
+                // Na rápida o intervalo não vale: a rajada tem o próprio espaçamento.
+                // No broadcast a tela não oferece os máximos da campanha: a lista sai inteira,
+                // e quem freia é o teto diário do número (`tetoDaTransmissao`).
+                ...ritmoParaApi(ritmo, { gradual, tetos: !emBroadcast }),
+                ...(ehOficial && !listaEntregue ? { velocidade: velocidadeEfetiva } : {}),
+                ...(ehOficial ? {} : { split_messages: emBaloes }),
+              })
+            }
+          >
+            {editar.isPending ? t("Salvando…") : t("Salvar ritmo")}
+          </Button>
+          {editar.isSuccess && !editar.isPending && (
+            <span className="text-sm text-success-fg">{t("Ritmo salvo.")}</span>
+          )}
+        </div>
+      </Card>
+      {faltam > 0 && campanha.channel_session_id && (
+        <EstimativaDoEnvio
+          numeros={[campanha.channel_session_id, ...(campanha.channel_session_ids ?? [])]}
+          pessoas={faltam}
+          exata
+          comecaEm={campanha.status === "scheduled" ? (campanha.scheduled_at ?? null) : null}
+          ritmo={ritmoParaApi(ritmo, { gradual, tetos: !emBroadcast })}
+          ritmoComDefeito={ritmoComDefeito(ritmo, { gradual })}
+          velocidade={velocidadeEfetiva}
+          jaEnviadas={contagem?.enviados ?? 0}
+        />
+      )}
+    </>
   );
 }
 
-function CampoDeRitmo({
-  id,
-  rotulo,
-  valor,
-  onChange,
+/**
+ * Marcar a hora de começar, com a lista já montada. Na hora marcada a campanha
+ * começa sozinha, no ritmo dela.
+ */
+function AgendarCampanha({
+  bloqueado,
+  onAgendar,
 }: {
-  id: string;
-  rotulo: string;
-  valor: string;
-  onChange: (v: string) => void;
+  bloqueado: boolean;
+  onAgendar: (quando: string) => void;
 }) {
+  const t = useT();
+  const [valor, setValor] = useState("");
+  const [valida, setValida] = useState(true);
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{rotulo}</Label>
-      <Input
-        id={id}
-        type="number"
-        min={0}
-        value={valor}
-        onChange={(e) => onChange(e.target.value)}
+    <Card className="flex flex-wrap items-start gap-4 p-4">
+      <CampoDeAgenda
+        id="agendar"
+        valor={valor}
+        onChange={(novo, ok) => {
+          setValor(novo);
+          setValida(ok);
+        }}
       />
-    </div>
+      <Button
+        className="sm:mt-6"
+        variant="outline"
+        disabled={bloqueado || valor === "" || !valida}
+        onClick={() => {
+          const quando = momentoFuturo(valor);
+          if (quando) onAgendar(quando);
+        }}
+      >
+        {t("Agendar campanha")}
+      </Button>
+    </Card>
   );
 }
 

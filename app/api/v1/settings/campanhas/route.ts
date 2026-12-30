@@ -20,6 +20,7 @@ import {
   configuracaoDeCampanhasSchema,
   lerConfiguracao,
 } from "@/lib/campanhas/configuracao";
+import { conferirPausa } from "@/lib/campanhas/ritmo";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -74,6 +75,17 @@ export async function PATCH(req: NextRequest): Promise<Response> {
     return fail("validation_failed", t("A janela precisa terminar depois de começar."), 422, {
       requestId,
     });
+  }
+  const erroDaPausa = conferirPausa(nova);
+  if (erroDaPausa) {
+    return fail(
+      "validation_failed",
+      erroDaPausa === "incompleta"
+        ? t("Para pausar em lotes, preencha a quantidade de mensagens e a pausa mínima.")
+        : t("A pausa máxima não pode ser menor que a mínima."),
+      422,
+      { requestId },
+    );
   }
 
   const admin = createAdminClient();

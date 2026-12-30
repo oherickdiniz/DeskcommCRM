@@ -41,7 +41,12 @@ import { useT } from "@/hooks/i18n/useT";
 import { useTelefoneExemplo } from "@/hooks/contacts/useTelefoneExemplo";
 import { ArrowBendUpLeft } from "@/lib/ui/icons";
 
-import { JanelaDeEnvio, janelaIncompleta } from "../_components/JanelaDeEnvio";
+import {
+  CamposDoRitmo,
+  ritmoComDefeito,
+  ritmoParaApi,
+  ritmoParaTela,
+} from "../_components/CamposDoRitmo";
 
 export function ConfiguracaoDeCampanhas() {
   const t = useT();
@@ -78,22 +83,14 @@ function Padroes() {
   const q = useConfiguracaoDeCampanhas();
   const salvar = useSalvarConfiguracao();
   const [atribuicao, setAtribuicao] = useState("");
-  const [intervalo, setIntervalo] = useState("");
-  const [intervaloMax, setIntervaloMax] = useState("");
-  const [tetoDia, setTetoDia] = useState("");
-  const [tetoHora, setTetoHora] = useState("");
-  const [janela, setJanela] = useState({ inicio: "", fim: "" });
+  const [ritmo, setRitmo] = useState(() => ritmoParaTela(null));
   const [carregado, setCarregado] = useState(false);
 
   useEffect(() => {
     const c = q.data?.configuracao;
     if (!c || carregado) return;
     setAtribuicao(String(c.atribuicao_horas));
-    setIntervalo(txt(c.intervalo_segundos));
-    setIntervaloMax(txt(c.intervalo_max_segundos));
-    setTetoDia(txt(c.teto_diario));
-    setTetoHora(txt(c.teto_horario));
-    setJanela({ inicio: txt(c.janela_inicio_hora), fim: txt(c.janela_fim_hora) });
+    setRitmo(ritmoParaTela(c));
     setCarregado(true);
   }, [q.data, carregado]);
 
@@ -123,14 +120,7 @@ function Padroes() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Campo id="p-intervalo" rotulo={t("Intervalo mínimo entre mensagens (segundos)")} valor={intervalo} onChange={setIntervalo} />
-        <Campo id="p-intervalo-max" rotulo={t("Intervalo máximo (segundos, opcional)")} valor={intervaloMax} onChange={setIntervaloMax} />
-        <Campo id="p-dia" rotulo={t("Máximo por dia")} valor={tetoDia} onChange={setTetoDia} />
-        <Campo id="p-hora" rotulo={t("Máximo por hora")} valor={tetoHora} onChange={setTetoHora} />
-        <div />
-        <JanelaDeEnvio prefixo="p" valor={janela} onChange={setJanela} />
-      </div>
+      <CamposDoRitmo prefixo="p" valor={ritmo} onChange={setRitmo} />
 
       <p className="text-sm text-muted-foreground">
         {t("A proteção do número — ritmo, janela e aquecimento que valem para tudo que sai por ele — fica em")}{" "}
@@ -143,16 +133,11 @@ function Padroes() {
       <div className="flex items-center gap-3">
         <Button
           size="sm"
-          disabled={salvar.isPending || janelaIncompleta(janela)}
+          disabled={salvar.isPending || ritmoComDefeito(ritmo)}
           onClick={() =>
             salvar.mutate({
               atribuicao_horas: Number(atribuicao) || 72,
-              intervalo_segundos: num(intervalo),
-              intervalo_max_segundos: num(intervalo) !== null ? num(intervaloMax) : null,
-              teto_diario: num(tetoDia),
-              teto_horario: num(tetoHora),
-              janela_inicio_hora: num(janela.inicio),
-              janela_fim_hora: num(janela.fim),
+              ...ritmoParaApi(ritmo),
             })
           }
         >
@@ -280,34 +265,4 @@ function ListaDeExclusao() {
       </div>
     </Card>
   );
-}
-
-function Campo({
-  id,
-  rotulo,
-  valor,
-  onChange,
-}: {
-  id: string;
-  rotulo: string;
-  valor: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{rotulo}</Label>
-      <Input id={id} type="number" min={0} value={valor} onChange={(e) => onChange(e.target.value)} />
-    </div>
-  );
-}
-
-function txt(valor: number | null): string {
-  return valor === null || valor === undefined ? "" : String(valor);
-}
-
-function num(valor: string): number | null {
-  const limpo = valor.trim();
-  if (limpo === "") return null;
-  const n = Number(limpo);
-  return Number.isFinite(n) ? n : null;
 }

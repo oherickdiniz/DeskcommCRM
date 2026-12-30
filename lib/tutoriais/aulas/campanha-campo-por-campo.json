@@ -1,0 +1,466 @@
+{
+  "id": "campanha-campo-por-campo",
+  "trilha": "dono",
+  "titulo": "Nova campanha, campo por campo",
+  "resumo": "Para que serve cada campo da tela Nova campanha, do nome até a previsão de término.",
+  "fim": "Muito bem! Agora você conhece cada campo. Comece com poucas pessoas e vá aumentando.",
+  "abrir": {
+    "href": "/app/campaigns",
+    "rotulo": "Abrir as Campanhas"
+  },
+  "passos": [
+    {
+      "id": "p1",
+      "rota": "/app/campaigns/new",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Nome da campanha",
+            "exato": true
+          },
+          "valor": "Horários de janeiro"
+        },
+        {
+          "acao": "selecionar",
+          "alvo": {
+            "rotulo": "Enviar pelo número",
+            "exato": true
+          },
+          "opcao": "Recepção Bem Viver"
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Nesta aula a gente passa por cada campo da Nova campanha, de cima para baixo."
+        },
+        {
+          "texto": "Nome da campanha. Serve para você achar ela depois. O cliente não vê esse nome.",
+          "foco": {
+            "rotulo": "Nome da campanha",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Enviar pelo número. É o WhatsApp que vai mandar as mensagens.",
+          "foco": {
+            "rotulo": "Enviar pelo número",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Agendar para. Escolha o dia e a hora, e a campanha começa sozinha.",
+          "foco": {
+            "rotulo": "Agendar para (opcional)",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Se deixar vazio, ela fica guardada, e você começa quando quiser.",
+          "foco": {
+            "rotulo": "Agendar para (opcional)",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Texto da mensagem",
+            "exato": true
+          },
+          "valor": "{{saudacao}}, {{primeiro_nome}}! Aqui é da Clínica Bem Viver.\n\nTemos horários novos em janeiro. Quer que eu veja um para você?"
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "rotulo": "Texto da mensagem",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Tipo de mensagem. Pode ser só texto, ou texto com imagem, vídeo ou PDF.",
+          "foco": {
+            "rotulo": "Tipo de mensagem",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Texto da mensagem. Escreva como se falasse com uma pessoa só, e termine com uma pergunta.",
+          "foco": {
+            "rotulo": "Texto da mensagem",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Em Inserir variável, você coloca o nome do cliente. Cada pessoa recebe com o próprio nome.",
+          "foco": {
+            "role": "button",
+            "nome": "Inserir variável",
+            "exato": true
+          }
+        },
+        {
+          "texto": "O celular mostra como a mensagem vai chegar. Leia aqui antes de mandar.",
+          "foco": {
+            "testid": "previa-no-celular"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Cole os números",
+            "exato": true
+          },
+          "valor": "(11) 98888-0101\n5511988880102\n11 98888-0103"
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "planilha-na-campanha"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Agora, quem vai receber. Cole os números, um em cada linha, com ou sem o cinquenta e cinco.",
+          "foco": {
+            "rotulo": "Cole os números",
+            "exato": true
+          }
+        },
+        {
+          "texto": "O botão Adicionar à lista coloca todos na campanha. Quem ainda não é contato é cadastrado.",
+          "foco": {
+            "role": "button",
+            "nome": "Adicionar à lista (3)",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Se a lista está numa planilha, use este outro quadro. Ela precisa ter nome e telefone.",
+          "foco": {
+            "testid": "planilha-na-campanha"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "antes": [
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Cole os números",
+            "exato": true
+          },
+          "valor": ""
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Ver quantas pessoas",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Dá para chamar também quem já está no sistema, usando estes filtros."
+        },
+        {
+          "texto": "Com alguma destas etiquetas. Entra na lista quem tem a etiqueta que você escolher.",
+          "foco": {
+            "role": "textbox",
+            "nome": "Com alguma destas etiquetas",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Sem nenhuma destas etiquetas faz o contrário. Quem tem a etiqueta fica de fora.",
+          "foco": {
+            "role": "textbox",
+            "nome": "Sem nenhuma destas etiquetas",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Sem falar com a gente há. Coloque trinta, e entra só quem está quieto há trinta dias.",
+          "foco": {
+            "rotulo": "Sem falar com a gente há (dias)",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Com negócio no funil. Pega os clientes de um quadro de vendas, ou só de uma etapa dele.",
+          "foco": {
+            "rotulo": "Com negócio no funil",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Se você usar mais de um filtro, a pessoa precisa passar em todos eles."
+        },
+        {
+          "texto": "Máximo de contatos é o tamanho da lista. O que passar disso não recebe.",
+          "foco": {
+            "rotulo": "Máximo de contatos nesta campanha",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Ver quantas pessoas conta a lista, e mostra quem fica de fora e por quê.",
+          "foco": {
+            "role": "button",
+            "nome": "Ver quantas pessoas",
+            "exato": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "antes": [
+        {
+          "acao": "click",
+          "alvo": {
+            "role": "button",
+            "nome": "Com alguma destas etiquetas: particular",
+            "exato": true
+          }
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Intervalo mínimo entre mensagens (segundos)",
+            "exato": true
+          },
+          "valor": "60"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Intervalo máximo (segundos, opcional)",
+            "exato": true
+          },
+          "valor": "180"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Pausar a cada quantas mensagens",
+            "exato": true
+          },
+          "valor": "15"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Pausa mínima (minutos)",
+            "exato": true
+          },
+          "valor": "15"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Pausa máxima (minutos, opcional)",
+            "exato": true
+          },
+          "valor": "20"
+        },
+        {
+          "acao": "selecionar",
+          "alvo": {
+            "rotulo": "Enviar só a partir das (hora)",
+            "exato": true
+          },
+          "opcao": "10:00"
+        },
+        {
+          "acao": "selecionar",
+          "alvo": {
+            "rotulo": "Parar de enviar às (hora)",
+            "exato": true
+          },
+          "opcao": "18:00"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Máximo por dia",
+            "exato": true
+          },
+          "valor": "50"
+        },
+        {
+          "acao": "fill",
+          "alvo": {
+            "rotulo": "Máximo por hora",
+            "exato": true
+          },
+          "valor": "15"
+        },
+        {
+          "acao": "rolar",
+          "alvo": {
+            "rotulo": "Máximo por dia",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Este quadro é o ritmo. Ele protege o seu número contra bloqueio.",
+          "foco": {
+            "css": "div:has(> h2:text-is('Ritmo desta campanha'))"
+          }
+        },
+        {
+          "texto": "O intervalo é a espera entre uma mensagem e outra, em segundos. Sessenta é um minuto.",
+          "foco": {
+            "css": "fieldset:has(> legend:text-is('Intervalo entre mensagens'))"
+          }
+        },
+        {
+          "texto": "O sistema sorteia um tempo entre o mínimo e o máximo. Assim parece uma pessoa mandando.",
+          "foco": {
+            "css": "fieldset:has(> legend:text-is('Intervalo entre mensagens'))"
+          }
+        },
+        {
+          "texto": "Pausa em lotes é um descanso. Aqui, a cada quinze mensagens, ela para de quinze a vinte minutos.",
+          "foco": {
+            "css": "fieldset:has(> legend:text-is('Pausa em lotes'))"
+          }
+        },
+        {
+          "texto": "Janela de envio é o horário permitido. Fora dele, a campanha espera e continua no outro dia.",
+          "foco": {
+            "css": "fieldset:has(> legend:text-is('Janela de envio (horário permitido)'))"
+          }
+        },
+        {
+          "texto": "Nos limites, você coloca o máximo de mensagens por dia e por hora.",
+          "foco": {
+            "css": "fieldset:has(> legend:text-is('Limites'))"
+          }
+        },
+        {
+          "texto": "Campo vazio não é problema. Vale a proteção que o número já tem."
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "rotulo": "Quem atende a resposta",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Quando a pessoa responde, ela vira um card. Escolha em qual funil ele entra.",
+          "foco": {
+            "rotulo": "Vira card no funil",
+            "exato": true
+          }
+        },
+        {
+          "texto": "E aqui você escolhe qual agente de IA vai conversar com quem responder.",
+          "foco": {
+            "rotulo": "Quem atende a resposta",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Se deixar no padrão, tudo segue como já funciona nesse número."
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "testid": "estimativa-do-envio"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Base legal é o motivo do envio. Consentimento é quando a pessoa pediu para receber.",
+          "foco": {
+            "css": "label:has(input[value='consent'])"
+          }
+        },
+        {
+          "texto": "Interesse legítimo pede uma avaliação por escrito. Na dúvida, mande só para quem pediu.",
+          "foco": {
+            "css": "label:has(input[value='legitimate_interest'])"
+          }
+        },
+        {
+          "texto": "E aqui está quanto tempo vai levar, no mínimo e no máximo, e quando deve terminar.",
+          "foco": {
+            "testid": "estimativa-do-envio"
+          }
+        },
+        {
+          "texto": "Mexeu no ritmo, a previsão muda na hora. O que passar do limite do dia sai nos dias seguintes.",
+          "foco": {
+            "testid": "estimativa-do-envio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "antes": [
+        {
+          "acao": "rolar",
+          "alvo": {
+            "role": "button",
+            "nome": "Salvar rascunho",
+            "exato": true
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Salvar rascunho guarda tudo e não envia nada.",
+          "foco": {
+            "role": "button",
+            "nome": "Salvar rascunho",
+            "exato": true
+          }
+        },
+        {
+          "texto": "Com data marcada, este botão vira Agendar campanha, e ela começa sozinha na hora.",
+          "foco": {
+            "role": "button",
+            "nome": "Salvar rascunho",
+            "exato": true
+          }
+        }
+      ]
+    }
+  ]
+}
