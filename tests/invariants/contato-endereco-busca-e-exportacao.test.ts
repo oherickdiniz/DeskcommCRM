@@ -207,8 +207,8 @@ describe("exportação", () => {
   it("exportação enxerga o endereço: o CSV da linha lida do banco leva os sete campos", () => {
     const csv = csvDosContatos([linhaParaExportar(CRIADO)]);
 
-    expect(csv).toContain("zip_code,street,number,complement,district,city,state");
-    expect(csv).toContain("80000-000,Rua São João,120,apto 42,Centro,Curitiba,PR");
+    expect(csv).toContain("zip_code;street;number;complement;district;city;state");
+    expect(csv).toContain("80000-000;Rua São João;120;apto 42;Centro;Curitiba;PR");
   });
 
   it("exportação enxerga o endereço no vCard (ADR)", () => {

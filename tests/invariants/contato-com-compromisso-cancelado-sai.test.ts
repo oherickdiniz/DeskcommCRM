@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { GOV_AGENT_A, GOV_ORG, GOV_SESSION, lastLine, seedGov, sql } from "./gov-helpers";
+import { GOV_ADMIN, GOV_AGENT_A, GOV_ORG, GOV_SESSION, lastLine, seedGov, sql } from "./gov-helpers";
 
 /**
  * Achado A9 (`curso/ACHADOS.md`), migration 9405 — compromisso CANCELADO não
@@ -115,7 +115,7 @@ describe("compromisso cancelado não impede excluir o contato (A9, migration 940
 
   it("contato só com compromisso cancelado sai inteiro, e o compromisso fica na agenda sem ele", () => {
     const fora = lastLine(
-      comoUsuario(GOV_AGENT_A, `select public.${FUNCAO}('${CONTATO_SO_CANCELADO}', '${GOV_ORG}');`),
+      comoUsuario(GOV_ADMIN, `select public.${FUNCAO}('${CONTATO_SO_CANCELADO}', '${GOV_ORG}');`),
     );
     expect(fora).toBe("t");
 
@@ -133,7 +133,7 @@ describe("compromisso cancelado não impede excluir o contato (A9, migration 940
   });
 
   it("compromisso vivo continua barrando, e a recusa desfaz o desvínculo do cancelado", () => {
-    const erro = stderrDe(GOV_AGENT_A, `select public.${FUNCAO}('${CONTATO_MISTO}', '${GOV_ORG}');`);
+    const erro = stderrDe(GOV_ADMIN, `select public.${FUNCAO}('${CONTATO_MISTO}', '${GOV_ORG}');`);
     expect(erro).toContain("calendar_appointments");
 
     expect(contar(`select count(*) from public.contacts where id = '${CONTATO_MISTO}'`)).toBe(1);

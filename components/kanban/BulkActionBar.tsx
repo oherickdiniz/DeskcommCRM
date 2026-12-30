@@ -26,6 +26,7 @@ import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useIdioma } from "@/lib/i18n/IdiomaProvider";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { apiClient } from "@/lib/api/client";
+import { minimoParaExcluir } from "@/lib/auth/niveis";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { useBulkAction } from "@/hooks/kanban/useBulkAction";
 import { resolveVocabulary } from "@/lib/kanban/vocabulary";
@@ -146,6 +147,9 @@ export function BulkActionBar({
   // ainda prometeria uma ação que o servidor recusa.
   const podeEscreverEmLote = Boolean(
     user.is_platform_admin || (activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent),
+  );
+  const podeExcluir = Boolean(
+    user.is_platform_admin || (activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK[minimoParaExcluir()]),
   );
 
   // Esc to clear selection
@@ -416,14 +420,16 @@ export function BulkActionBar({
               </Button>
             )}
 
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => setConfirmDelete(true)}
-              disabled={bulk.isPending}
-            >
-              {t("Excluir")}
-            </Button>
+            {podeExcluir && (
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => setConfirmDelete(true)}
+                disabled={bulk.isPending}
+              >
+                {t("Excluir")}
+              </Button>
+            )}
           </>
         )}
 

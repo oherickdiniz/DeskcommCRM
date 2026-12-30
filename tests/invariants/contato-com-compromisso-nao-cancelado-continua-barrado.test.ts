@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { GOV_AGENT_A, GOV_ORG, GOV_SESSION, lastLine, seedGov, sql } from "./gov-helpers";
+import { GOV_ADMIN, GOV_AGENT_A, GOV_ORG, GOV_SESSION, lastLine, seedGov, sql } from "./gov-helpers";
 
 /**
  * A OUTRA METADE DA DECISÃO DA 0177 (#4765, achado A9).
@@ -188,7 +188,7 @@ describe("compromisso não cancelado e reserva de serviço continuam barrando a 
       const agenda = agendaDe(caso.chave);
       const mensagem = mensagemDe(caso.chave);
 
-      const erro = erroDe(GOV_AGENT_A, `select public.${FUNCAO}('${contato}', '${GOV_ORG}');`);
+      const erro = erroDe(GOV_ADMIN, `select public.${FUNCAO}('${contato}', '${GOV_ORG}');`);
 
       // A recusa tem de vir da FK da 0177, nomeada: erro de outra origem (42501
       // de RLS, por exemplo) não prova que o VÍNCULO barrou. (O psql não ecoa o
@@ -208,7 +208,7 @@ describe("compromisso não cancelado e reserva de serviço continuam barrando a 
   }
 
   it("reserva de serviço cancelada continua barrando a exclusão", () => {
-    const erro = erroDe(GOV_AGENT_A, `select public.${FUNCAO}('${CONTATO_RESERVA}', '${GOV_ORG}');`);
+    const erro = erroDe(GOV_ADMIN, `select public.${FUNCAO}('${CONTATO_RESERVA}', '${GOV_ORG}');`);
 
     // Aqui a recusa pode vir do gatilho da reserva (42501 `service_writer_required`)
     // ou da FK (23503): as duas barram e nenhuma apaga. O que NÃO pode acontecer é

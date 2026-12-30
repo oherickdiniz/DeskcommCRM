@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { KanbanCardActions } from "@/components/kanban/KanbanCardActions";
 import type { Lead } from "@/lib/types/leads";
@@ -240,5 +240,24 @@ describe("menu do card — Excluir", () => {
     // No desktop quem navega por teclado tabula até aqui: sem isto o foco
     // pousa num botão invisível, que só aparece depois que o menu abre.
     expect(botao.className).toContain("focus-visible:opacity-100");
+  });
+});
+
+describe("menu do card com os três níveis de acesso", () => {
+  beforeEach(() => vi.stubEnv("NIVEIS_DE_ACESSO", ""));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("a atendente move, mas não vê Excluir; o dono vê", async () => {
+    const user = userEvent.setup();
+    const tela = renderMenu();
+    await user.click(screen.getByRole("button", { name: "Ações do negócio" }));
+    expect((await screen.findAllByRole("menuitem")).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("menuitem", { name: "Excluir" })).toBeNull();
+    tela.unmount();
+
+    permissao.mockImplementation((chave) => ["pipeline.move_card", "lead.delete"].includes(chave));
+    renderMenu();
+    await user.click(screen.getByRole("button", { name: "Ações do negócio" }));
+    expect(await screen.findByRole("menuitem", { name: "Excluir" })).toBeTruthy();
   });
 });

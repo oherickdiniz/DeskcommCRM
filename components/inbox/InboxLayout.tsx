@@ -24,6 +24,7 @@ import {
 } from "@/hooks/inbox/useConversationsRealtime";
 import { useConversation, isNotFound } from "@/hooks/inbox/useConversation";
 import { useParticipantesDaConversa } from "@/hooks/inbox/useParticipantesDaConversa";
+import { esquecerRascunhos, guardarRascunho, lerRascunho } from "@/lib/inbox/rascunho-da-aba";
 import { filtrarListaProtegida, useRecuperacaoDaConversa } from "@/hooks/inbox/useRecuperacaoDaConversa";
 import { useTrocaDeOrganizacaoDaConversa } from "@/hooks/inbox/useTrocaDeOrganizacaoDaConversa";
 import { ConversationList } from "./ConversationList";
@@ -356,6 +357,16 @@ interface InboxLayoutProps {
   agoraInicial?: string | null;
 }
 
+/** O texto guardado na aba, no formato que o campo sabe reabrir. */
+function rascunhoDaAba(dono: string, conversa: string | null): RascunhoDoComposer | null {
+  const guardado = conversa ? lerRascunho(dono, conversa) : null;
+  if (!guardado) return null;
+  return {
+    texto: guardado.texto, modo: guardado.modo, cursor: guardado.texto.length,
+    arquivos: [], legenda: null, modoDosArquivos: "reply", mencoes: [], sugestaoUsada: false,
+  };
+}
+
 export function InboxLayout(props: InboxLayoutProps = {}) {
   const { user, activeOrg } = useAuth();
   return <InboxNoEscopo key={JSON.stringify([user.id, activeOrg?.orgId, user.support?.id, user.support?.access_mode])} {...props} />;
@@ -580,9 +591,18 @@ function InboxNoEscopo({
   const respostaComFoco = useRef<string | null>(null);
   // Só a Inbox desta identidade pode manter rascunhos separados por conversa.
   const rascunhosPorConversa = useRef(new Map<string, RascunhoDoComposer>());
+  const donoDoRascunho = `${user.id}:${orgId}`;
   const [editor, setEditor] = useState<{ versao: number; id: string | null; rascunho: RascunhoDoComposer | null }>({
     versao: 0, id: null, rascunho: null,
   });
+  // Ao recarregar a página, o texto que estava no campo volta. Quem chega por um link
+  // com texto sugerido vê o sugerido. Efeito de LAYOUT, e só na montagem: lê antes de
+  // o campo recém-montado, ainda vazio, avisar que está vazio e apagar o que há guardado.
+  useLayoutEffect(() => {
+    const guardado = rascunho ? null : rascunhoDaAba(donoDoRascunho, selectedId);
+    if (guardado) setEditor((atual) => ({ versao: atual.versao + 1, id: selectedId, rascunho: guardado }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a troca de conversa é de `trocarSelecao`
+  }, []);
 
   const filters: ConversationsFilters = useMemo(
     () => ({
@@ -745,9 +765,26 @@ function InboxNoEscopo({
   // aí `inList` já a tem no primeiro render.
   const needsFetch = !!selectedId && !recuperando && !acessoEncerrado && (!inList || estado === "confirmada");
   const single = useConversation(selectedId, needsFetch, orgId ?? undefined);
-  const selectedConversation: ConversationWithContact | null = recuperando || acessoEncerrado
+  const lida: ConversationWithContact | null = recuperando || acessoEncerrado
     ? null
     : estado === "confirmada" ? single.data ?? null : inList ?? single.data ?? null;
+  /**
+   * A CONVERSA ABERTA NÃO SOME PORQUE SAIU DA LISTA.
+   *
+   * Com o filtro "não lidas", abrir a conversa a marca como lida 1,5s depois e a
+   * lista relida já não a traz. Até a busca única responder não havia objeto, a
+   * tela voltava para "Selecione uma conversa" e o campo desmontava com o texto
+   * dentro. Enquanto a busca não responde vale a última cópia DESTA conversa; a
+   * recusa (404) encerra, como antes.
+   */
+  const [ultimaLida, setUltimaLida] = useState<ConversationWithContact | null>(null);
+  useEffect(() => {
+    if (lida) setUltimaLida(lida);
+  }, [lida]);
+  const selectedConversation: ConversationWithContact | null =
+    lida ?? (estado === "normal" && needsFetch && ultimaLida?.id === selectedId && !isNotFound(single.error)
+      ? ultimaLida
+      : null);
   useEffect(() => {
     if (estado === "confirmada" && single.error) registrarFalha(single.error);
   }, [estado, single.error, registrarFalha]);
@@ -764,14 +801,19 @@ function InboxNoEscopo({
       (rascunho.texto || rascunho.arquivos.length || rascunho.modo === "note" || rascunho.sugestaoUsada)) {
       rascunhosPorConversa.current.set(selectedId, rascunho);
     }
-    const guardado = proxima ? rascunhosPorConversa.current.get(proxima) ?? null : null;
+    const guardado = proxima
+      ? rascunhosPorConversa.current.get(proxima) ?? rascunhoDaAba(donoDoRascunho, proxima)
+      : null;
     // O editor passa a ser dono do rascunho restaurado.
     if (proxima) rascunhosPorConversa.current.delete(proxima);
     setEditor((anterior) => ({ versao: anterior.versao + 1, id: proxima, rascunho: guardado }));
     setSelectedId(proxima);
     setRespondendo(null);
     setEncaminhando(null);
-  }, [selectedId, acessoEncerrado]);
+  }, [selectedId, acessoEncerrado, donoDoRascunho]);
+  const aoMudarRascunho = useCallback((texto: string, modo: "reply" | "note") => {
+    if (conversaDoComposer) guardarRascunho(donoDoRascunho, conversaDoComposer, { texto, modo });
+  }, [conversaDoComposer, donoDoRascunho]);
 
   /**
    * O GESTO DO SISTEMA NÃO ESPERA O SERVIDOR (#5619, medido no e2e A-5).
@@ -818,9 +860,14 @@ function InboxNoEscopo({
   }, [idNaUrl]);
 
   useLayoutEffect(() => {
-    if (estado === "sessao-expirada") rascunhosPorConversa.current.clear();
-    else if (estado === "sem-acesso" && selectedId) rascunhosPorConversa.current.delete(selectedId);
-  }, [estado, selectedId]);
+    if (estado === "sessao-expirada") {
+      rascunhosPorConversa.current.clear();
+      esquecerRascunhos();
+    } else if (estado === "sem-acesso" && selectedId) {
+      rascunhosPorConversa.current.delete(selectedId);
+      guardarRascunho(donoDoRascunho, selectedId, { texto: "", modo: "reply" });
+    }
+  }, [estado, selectedId, donoDoRascunho]);
   useEffect(() => {
     if (!editor.rascunho || (editor.id !== conversaDoComposer && !acessoEncerrado)) return;
     setEditor((atual) => atual === editor ? { ...atual, rascunho: null } : atual);
@@ -1675,6 +1722,8 @@ function InboxNoEscopo({
               // O aviso é DA conversa da URL: trocar de conversa dentro da inbox
               // não pode deixar um texto sugerido no campo de outra pessoa.
               rascunho={rascunhoVivo}
+              // O texto sugerido por integração não vira rascunho da pessoa.
+              onDraftChange={rascunhoVivo ? undefined : aoMudarRascunho}
               initialDraft={
                 rascunhoVivo?.leitura.estado === "sugerido" ? rascunhoVivo.leitura.texto : ""
               }

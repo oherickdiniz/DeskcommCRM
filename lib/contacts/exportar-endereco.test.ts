@@ -63,10 +63,10 @@ describe("o CSV leva o endereço, e o import o devolve", () => {
   it("as sete colunas de endereço saem no cabeçalho, com o nome da coluna do banco", () => {
     for (const coluna of SETE_COLUNAS) {
       expect(COLUNAS_DO_CSV).toContain(coluna);
-      expect(CABECALHO_DO_CSV.split(",")).toContain(coluna);
+      expect(CABECALHO_DO_CSV.split(";")).toContain(coluna);
     }
     // O cabeçalho não ganhou NENHUMA coluna que o importer não leia.
-    const mapeado = mapHeader(CABECALHO_DO_CSV.split(","));
+    const mapeado = mapHeader(CABECALHO_DO_CSV.split(";"));
     expect(Object.keys(mapeado.indices).sort()).toEqual([...COLUNAS_DO_CSV].sort());
   });
 

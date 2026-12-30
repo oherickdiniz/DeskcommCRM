@@ -112,3 +112,18 @@ it("com a narração gravada, toca o áudio de cada fala e só ele; desligar a v
   passar();
   expect(legenda()).toBe("Clique no botão.");
 });
+
+it("tela cheia abre a aula na tela toda e o Esc volta, sem perder o ponto da aula", () => {
+  render(<AulaNarrada aula={aula} />);
+  const caixaDaAula = screen.getByTestId("aula");
+  fireEvent.click(botao("Começar em tela cheia"));
+  expect(caixaDaAula.className).toContain("fixed inset-0");
+  passar();
+  expect(legenda()).toBe("Segunda fala.");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(caixaDaAula.className).not.toContain("fixed");
+  expect(legenda()).toBe("Segunda fala.");
+  fireEvent.click(botao("Tela cheia"));
+  fireEvent.click(botao("Sair da tela cheia"));
+  expect(caixaDaAula.className).not.toContain("fixed");
+});

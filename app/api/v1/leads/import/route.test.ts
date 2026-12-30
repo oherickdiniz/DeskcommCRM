@@ -26,6 +26,7 @@ import { NextRequest } from "next/server";
 import { createLeadHandler } from "@/app/api/v1/leads/_handler";
 import { ApiError } from "@/lib/api/types";
 import { requireRole } from "@/lib/auth/require-role";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
@@ -34,6 +35,7 @@ vi.mock("@/lib/impersonate/support", async (importOriginal) => ({
   requireSupportWrite: vi.fn(async () => null),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => undefined) }));
 vi.mock("@/app/api/v1/leads/_handler", () => ({ createLeadHandler: vi.fn() }));
 
@@ -137,7 +139,17 @@ async function importar(entrada: {
     user: { id: USER, idioma: "pt-BR" },
   } as never);
   const fake = supabaseFake({ contatosComNegocio: entrada.contatosComNegocio ?? [] });
-  vi.mocked(createClient).mockResolvedValue(fake.cliente as never);
+  vi.mocked(createAdminClient).mockReturnValue(fake.cliente as never);
+  // A sessão de quem importa pode ser de atendente, e o banco não a deixa excluir (9952).
+  const { from } = fake.cliente as { from: (tabela: string) => Record<string, unknown> };
+  vi.mocked(createClient).mockResolvedValue({
+    from: (tabela: string) => ({
+      ...from(tabela),
+      delete: () => {
+        throw new Error("exclusão pela sessão");
+      },
+    }),
+  } as never);
   let chamada = 0;
   vi.mocked(createLeadHandler).mockImplementation(async () => {
     chamada += 1;

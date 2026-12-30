@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { CHAVES_DE_COOKIES_DA_META } from "@/lib/plataformas-de-anuncio/meta/fbc";
 
-import { GOV_ADMIN, GOV_AGENT_A, GOV_ORG, seedGov, sql } from "./gov-helpers";
+import { GOV_ADMIN, GOV_ORG, seedGov, sql } from "./gov-helpers";
 import { motivoDoErro } from "./psql-transporte";
 
 /**
@@ -1060,10 +1060,10 @@ describe("exclusão do contato: a identidade sai ANTES de a FK soltar o vínculo
     ).toBe(intacto(7, { contato: null }));
   }
 
-  it("excluir sob authenticated (agente da organização): a exclusão não dá 42501 e o clique fica sem identidade", () => {
+  it("excluir sob authenticated (dono da organização): a exclusão não dá 42501 e o clique fica sem identidade", () => {
     const out = sql(`begin; ${titularEVizinhos}
       ${retratos("antes")}
-      ${comoMembro(GOV_AGENT_A, EXCLUIR)}
+      ${comoMembro(GOV_ADMIN, EXCLUIR)}
       select 'ficha=' || count(*) from public.contacts where id = '${CONTATO}';
       ${retratos("depois")}
       rollback;`);
@@ -1110,7 +1110,7 @@ describe("exclusão do contato: a identidade sai ANTES de a FK soltar o vínculo
       ${inserir({ n: 1, idade: "2 days", navegador: null, queryRaw: ESCALAR })}
       ${inserir({ n: 2, idade: "2 days", ip: null, navegador: null, queryRaw: ESCALAR })}
       ${inserir({ n: 3, idade: "2 days" })}
-      ${comoMembro(GOV_AGENT_A, EXCLUIR)}
+      ${comoMembro(GOV_ADMIN, EXCLUIR)}
       select 'ficha=' || count(*) from public.contacts where id = '${CONTATO}';
       ${bruto("depois1", 1)}
       ${bruto("depois2", 2)}

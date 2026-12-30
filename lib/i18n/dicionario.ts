@@ -7949,6 +7949,7 @@ export const DICIONARIO: Traducoes = {
   },
   "Uso por tenant": { es: "Uso por tenant" },
   "Exportar CSV": { es: "Exportar CSV" },
+  "Exportar para Excel": { es: "Exportar a Excel" },
   "Exportar": { es: "Exportar" },
   "Exportar vCard": { es: "Exportar vCard" },
   // Exportar conversa em PDF (#1982): o item do menu ⋯ do cabeçalho da conversa.
@@ -24275,6 +24276,9 @@ export const DICIONARIO: Traducoes = {
   "Cerca de {n} min": { es: "Cerca de {n} min" },
   "Aula concluída": { es: "Clase completada" },
   "Começar a aula": { es: "Comenzar la clase" },
+  "Começar em tela cheia": { es: "Comenzar en pantalla completa" },
+  "Tela cheia": { es: "Pantalla completa" },
+  "Sair da tela cheia": { es: "Salir de la pantalla completa" },
   "Ver de novo": { es: "Ver de nuevo" },
   "Quase! Clique no lugar que está piscando.": { es: "¡Casi! Haz clic en el lugar que parpadea." },
   "Avançar": { es: "Avanzar" },

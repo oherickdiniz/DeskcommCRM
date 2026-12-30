@@ -19,6 +19,8 @@ import type { Aula } from "@/lib/tutoriais/catalogo";
 import { aoMudarAsVozes, falar, tocar, vozDoNavegador } from "@/lib/tutoriais/narracao";
 import {
   ArrowsClockwise,
+  ArrowsInSimple,
+  ArrowsOutSimple,
   CaretLeft,
   CaretRight,
   CheckCircle,
@@ -49,6 +51,7 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
   const [errou, setErrou] = useState(false);
   const [palco, medirPalco] = useTamanho();
   const alvoRef = useRef<HTMLButtonElement>(null);
+  const { cheia, caixaRef, abrirCheia, fecharCheia } = useTelaCheia();
   const voz = useSyncExternalStore(aoMudarAsVozes, vozDoNavegador, () => null);
 
   const passo = aula.passos[indice.passo]!;
@@ -111,11 +114,19 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
   const tocando = momento === "tocando";
   const emAula = momento !== "capa" && momento !== "fim";
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      ref={caixaRef}
+      data-testid="aula"
+      data-tela-cheia={cheia || undefined}
+      className={cn("flex flex-col gap-3", cheia && "fixed inset-0 z-[60] overflow-y-auto bg-background p-3 sm:px-6")}
+    >
       <div
         ref={medirPalco}
         data-testid="palco-da-aula"
-        className="relative aspect-square w-full overflow-hidden rounded-lg border bg-muted sm:aspect-[16/10]"
+        className={cn(
+          "relative w-full overflow-hidden rounded-lg border bg-muted",
+          cheia ? "min-h-40 flex-1" : "aspect-square sm:aspect-[16/10]",
+        )}
         onClick={() => suaVez && setErrou(true)}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- foto local, a câmera precisa do tamanho original */}
@@ -164,9 +175,22 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
                 </div>
               </>
             ) : (
-              <Button size="lg" onClick={() => irPara(0)}>
-                <Play size={20} weight="fill" aria-hidden /> {t("Começar a aula")}
-              </Button>
+              <>
+                <Button size="lg" onClick={() => irPara(0)}>
+                  <Play size={20} weight="fill" aria-hidden /> {t("Começar a aula")}
+                </Button>
+                {!cheia && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      abrirCheia();
+                      irPara(0);
+                    }}
+                  >
+                    <ArrowsOutSimple size={16} aria-hidden /> {t("Começar em tela cheia")}
+                  </Button>
+                )}
+              </>
             )}
           </div>
         )}
@@ -191,6 +215,7 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
         aria-live={audio || vozUsada ? "off" : "polite"}
         className={cn(
           "min-h-20 text-base leading-relaxed sm:min-h-8 sm:text-lg",
+          cheia && "lg:text-2xl",
           suaVez && "font-semibold",
         )}
       >
@@ -219,7 +244,11 @@ export function AulaNarrada({ aula }: { aula: Aula }) {
         <Button variant="outline" disabled={!emAula} onClick={() => irPara(indice.passo)}>
           <ArrowsClockwise size={16} aria-hidden /> {t("Repetir")}
         </Button>
-        <span className="flex items-center gap-2 sm:ml-auto">
+        <span className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <Button variant="outline" onClick={cheia ? fecharCheia : abrirCheia}>
+            {cheia ? <ArrowsInSimple size={16} aria-hidden /> : <ArrowsOutSimple size={16} aria-hidden />}
+            {cheia ? t("Sair da tela cheia") : t("Tela cheia")}
+          </Button>
           <Button variant="ghost" aria-pressed={comVoz} onClick={() => setComVoz((v) => !v)}>
             {comVoz ? <SpeakerHigh size={16} aria-hidden /> : <SpeakerSlash size={16} aria-hidden />}
             {comVoz ? t("Com voz") : t("Sem voz")}
@@ -295,6 +324,40 @@ function Destaque({
       {children}
     </div>
   );
+}
+
+/**
+ * A aula ocupando a tela toda. Onde o navegador não tem tela cheia (iPhone), a aula
+ * cobre a página mesmo assim: o tamanho vem do CSS, a tela cheia só tira as barras.
+ */
+function useTelaCheia() {
+  const caixaRef = useRef<HTMLDivElement>(null);
+  const [cheia, setCheia] = useState(false);
+  const abrirCheia = useCallback(() => {
+    setCheia(true);
+    void caixaRef.current?.requestFullscreen?.().catch(() => undefined);
+  }, []);
+  const fecharCheia = useCallback(() => {
+    setCheia(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    if (!cheia) return;
+    // O Esc da tela cheia de verdade não chega como tecla: chega como esta mudança.
+    const aoMudar = () => {
+      if (!document.fullscreenElement) setCheia(false);
+    };
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") fecharCheia();
+    };
+    document.addEventListener("fullscreenchange", aoMudar);
+    document.addEventListener("keydown", aoTeclar);
+    return () => {
+      document.removeEventListener("fullscreenchange", aoMudar);
+      document.removeEventListener("keydown", aoTeclar);
+    };
+  }, [cheia, fecharCheia]);
+  return { cheia, caixaRef, abrirCheia, fecharCheia };
 }
 
 /** O tamanho do palco na tela, que muda com a janela e com o celular virado. */

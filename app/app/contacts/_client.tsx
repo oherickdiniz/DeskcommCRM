@@ -331,8 +331,8 @@ export function ContactsListClient() {
           {/*
             A porta de VOLTA do mesmo dado: importar sem exportar deixava o CRM
             como saída única (SSH + psql), e o celular nem importa CSV — importa
-            vCard. Os dois formatos moram num menu porque são dois arquivos
-            diferentes para dois destinos diferentes, e um botão por formato
+            vCard. Os formatos moram num menu porque são arquivos diferentes
+            para destinos diferentes, e um botão por formato
             dobraria a largura do header numa tela de 390px.
           */}
           {podeExportar && (
@@ -344,6 +344,9 @@ export function ContactsListClient() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => exportar("xlsx")}>
+                  {t("Exportar para Excel")}
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => exportar("csv")}>
                   {t("Exportar CSV")}
                 </DropdownMenuItem>

@@ -117,6 +117,9 @@ describe("a câmera", () => {
     const canto = enquadrar({ w: 720, h: 450 }, foto, { x: 1400, y: 870, w: 40, h: 30 });
     expect(canto).toEqual({ escala: 1, x: -720, y: -450 });
   });
+  it("em tela cheia a letra passa do tamanho real", () => {
+    expect(enquadrar({ w: 1920, h: 900 }, foto, { x: 600, y: 400, w: 40, h: 30 }).escala).toBeGreaterThan(1.4);
+  });
   it("alvo largo cabe inteiro no celular", () => {
     const palco = { w: 311, h: 311 };
     const alvo = { x: 548, y: 800, w: 560, h: 26 };
