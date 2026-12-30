@@ -195,6 +195,8 @@ export interface ResultadoDaSincronizacao {
      * da #917 com outro nome.
      */
     | "campos_obrigatorios"
+    /** O chamador só move a partir de um passo (`somenteDe`) e o card já não está nele. */
+    | "fora_do_ponto_de_partida"
     | "falha_de_escrita"
     | "indisponivel";
   leadId?: string;
@@ -233,6 +235,18 @@ export async function sincronizaEstagioDoAgente(
     escopoDeFunis?: readonly string[];
     /** Ausente/automático preserva o caminho legado; assistido segura as saídas. */
     operationMode?: "automatic" | "assisted";
+    /**
+     * Só move se a etapa ATUAL do card tiver este passo. É o que impede uma
+     * resposta de puxar para trás um negócio que já avançou. Ausente = de
+     * qualquer etapa, como o assistente sempre fez.
+     */
+    somenteDe?: string;
+    /**
+     * Movimento que NÃO é decisão do assistente (ex.: alguém respondeu o
+     * cliente). Muda só o rastro: ator, motivo na linha do tempo e metadata do
+     * evento. Ausente = foi o assistente.
+     */
+    origem?: { fonte: string; actor: Actor; explicacao: string };
   },
 ): Promise<ResultadoDaSincronizacao> {
   // ⚠️ O erro do SELECT É LIDO, e isso não é zelo: o supabase-js NÃO LANÇA em
@@ -313,6 +327,13 @@ export async function sincronizaEstagioDoAgente(
     return { moveu: false, motivo: "indisponivel", leadId: lead.id, detalhe: erroStages.message };
   }
 
+  if (input.somenteDe !== undefined) {
+    const atual = ((stageRows ?? []) as EstagioCandidato[]).find((e) => e.id === lead.stage_id);
+    if (atual?.agent_stage_hint !== input.somenteDe) {
+      return { moveu: false, motivo: "fora_do_ponto_de_partida", leadId: lead.id };
+    }
+  }
+
   const destino = resolveDestinoDoAgente(
     (stageRows ?? []) as EstagioCandidato[],
     input.passo,
@@ -386,7 +407,7 @@ export async function sincronizaEstagioDoAgente(
 
   const serviceOrigin = await observeServiceOrigin(admin, input.organizationId, input.contactId);
   const posicao = await lerPosicaoDeEntrada(admin, input.organizationId, destino.stageId);
-  const actor: Actor = {
+  const actor: Actor = input.origem?.actor ?? {
     type: "webhook_source",
     id: "agent-stage-sync",
     ...(input.operationMode === "assisted" ? { operation_mode: "assisted" as const } : {}),
@@ -435,6 +456,10 @@ export async function sincronizaEstagioDoAgente(
   // A atividade usa o MESMO `stageChangeReason` do arrasto humano — a timeline
   // não deve ter duas gramáticas para o mesmo acontecimento. Quem moveu está no
   // ATOR, que é onde essa informação pertence.
+  const motivoLegivel = stageChangeReason(
+    (origem as { name: string } | null)?.name ?? null,
+    destino.stageName,
+  );
   const atividade = await emitLeadActivity(admin, {
     organizationId: input.organizationId,
     leadId: lead.id,
@@ -443,11 +468,12 @@ export async function sincronizaEstagioDoAgente(
     sourceModule: "crm",
     sourceId: lead.id,
     actor,
-    reason: stageChangeReason(
-      (origem as { name: string } | null)?.name ?? null,
-      destino.stageName,
-    ),
-    payload: { passo_do_agente: input.passo, de: lead.stage_id, para: destino.stageId },
+    reason: input.origem ? `${motivoLegivel} ${input.origem.explicacao}` : motivoLegivel,
+    payload: {
+      ...(input.origem ? { fonte: input.origem.fonte } : { passo_do_agente: input.passo }),
+      de: lead.stage_id,
+      para: destino.stageId,
+    },
   });
   if (!atividade.ok) {
     await registraFalhaDeAtividade(admin, {
@@ -496,10 +522,17 @@ export async function sincronizaEstagioDoAgente(
     // Quem moveu vai no metadata, como nas rotas — lá é `actor_user_id`, aqui é
     // o assistente. Sem isto, um evento sem ator nenhum se parece com um bug de
     // quem for depurar a regra que ele disparou.
-    p_metadata: {
-      actor_kind: "ai", source: "agent-stage-sync", passo_do_agente: input.passo,
-      ...marcaDoAssistido(actor),
-    },
+    p_metadata: input.origem
+      ? {
+          actor_kind: actor.type === "user" ? "user" : actor.type === "ai_agent" ? "ai" : "system",
+          ...(actor.type === "user" ? { actor_user_id: actor.id } : {}),
+          source: input.origem.fonte,
+          ...marcaDoAssistido(actor),
+        }
+      : {
+          actor_kind: "ai", source: "agent-stage-sync", passo_do_agente: input.passo,
+          ...marcaDoAssistido(actor),
+        },
     p_organization_id: input.organizationId,
   });
   if (erroEvento) {

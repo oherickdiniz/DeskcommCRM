@@ -49,6 +49,7 @@ import { followupGatilhoRetornoHandler } from "@/lib/followup/gatilho-retorno.ha
 import { followupReactivityHandler } from "@/lib/followup/reactivity.handler";
 import { followupSaidaDaEtapaHandler } from "@/lib/followup/saida-da-etapa.handler";
 import { avisoDeEtapaHandler } from "@/lib/leads/aviso-de-etapa.handler";
+import { respostaAvancaOCartaoHandler } from "@/lib/leads/resposta-avanca-o-cartao.handler";
 import { avisoAoDonoDaCarteira } from "@/lib/carteira/aviso-ao-dono";
 import { comandaDoGanhoHandler } from "@/lib/financeiro/comanda-do-ganho.handler";
 import { webPushInboundHandler } from "@/lib/notifications/push.handler";
@@ -69,6 +70,8 @@ const RODA: EventHandler[] = [
   followupReactivityHandler,
   campanhaRespostaHandler,
   avisoDeEtapaHandler,
+  // Respondeu, o cartão anda: escrita interna, sem rede e sem falar com o cliente.
+  respostaAvancaOCartaoHandler,
   casoNaCentralHandler,
   comandaDoGanhoHandler,
   mediaPersistHandler,

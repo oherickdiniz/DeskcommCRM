@@ -2592,7 +2592,14 @@ export async function sendMessageHandler(
       p_event_type: "message.sent",
       p_entity_kind: "message",
       p_entity_id: message.id,
-      p_payload: { status: message.status, conversation_id: c.id, ...modoInstitucionalAudit },
+      p_payload: {
+        status: message.status,
+        conversation_id: c.id,
+        // Toque de follow-up: saiu porque chegou a hora, não porque alguém
+        // respondeu. `lib/leads/resposta-avanca-o-cartao.handler.ts` lê isto.
+        ...(ctx.proactiveContext ? { proativa: true } : {}),
+        ...modoInstitucionalAudit,
+      },
       p_metadata: {
         request_id: ctx.requestId,
         ...a.metadataActor,
