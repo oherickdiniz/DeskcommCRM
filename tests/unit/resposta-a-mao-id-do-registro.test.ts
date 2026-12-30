@@ -129,6 +129,6 @@ describe("export — GET /api/v1/contacts/export", () => {
     });
     // O arquivo continua sendo o CSV de sempre.
     expect(res.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
-    expect(await res.text()).toContain("name,display_name,email,phone_number,cpf,birthdate,tags");
+    expect(await res.text()).toContain("name;display_name;email;phone_number;cpf;birthdate;tags");
   });
 });

@@ -6,6 +6,7 @@ import { apiClient } from "@/lib/api/client";
 export interface MembroDoTenant {
   user_id: string;
   email: string | null;
+  full_name: string | null;
   role: string;
   accepted_at: string | null;
   revoked_at: string | null;

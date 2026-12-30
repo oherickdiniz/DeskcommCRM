@@ -132,6 +132,19 @@ describe("MessageBubble — ações sobre mensagem própria", () => {
     }
   });
 
+  it("[DISCRIMINA] a mensagem digitada no celular da empresa também se edita", async () => {
+    const user = userEvent.setup();
+    const onEditar = vi.fn(async () => undefined);
+    render(<MessageBubble message={msg({
+      external_id: "ABC", sent_via: "external_device", sent_by_user_id: null, sent_at: new Date().toISOString(),
+    })} viewerUserId="usuario-1" onEditar={onEditar} />);
+    await user.click(screen.getByRole("button", { name: "Opções da mensagem" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Editar mensagem" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Editar mensagem" }), { target: { value: "corrigida" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(onEditar).toHaveBeenCalledWith("corrigida"));
+  });
+
   it("não oferece editar mensagem antiga nem apagar mensagem recebida", async () => {
     const user = userEvent.setup();
     const onEditar = vi.fn(async () => undefined);

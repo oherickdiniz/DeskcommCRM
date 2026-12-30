@@ -31,6 +31,7 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+import { lerCreds, loginComoAdmin } from "./helpers/login-admin";
 import { expect, test, type Locator, type Page } from "./helpers/test";
 import { createClient } from "@supabase/supabase-js";
 
@@ -550,7 +551,8 @@ test.describe("Quadro do funil — agir em vários cards de uma vez", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
     test("o botão de ações é visível sem hover e o menu oferece Excluir", async ({ page }) => {
-      await login(page, creds.users.manager!.email, creds.password);
+      // Excluir é do dono (admin): para o gestor o item não aparece.
+      await loginComoAdmin(page, lerCreds());
       await page.goto(`/app/pipelines/${pipelineId}`);
       await expect(page.getByText(TITULO(1), { exact: true })).toBeVisible({ timeout: 30_000 });
 

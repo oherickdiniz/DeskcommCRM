@@ -1,4 +1,10 @@
-/** Edição e revogação de mensagens de texto enviadas pelo próprio atendente. */
+/**
+ * Edição e revogação de mensagens enviadas.
+ *
+ * Apagar é só da própria mensagem. Editar alcança também o que saiu pelo número
+ * da empresa sem ser digitado aqui (celular, IA, automação) e, para o gestor, o
+ * texto de um colega: a régua é `lib/messaging/edicao.ts`, a mesma da tela.
+ */
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -6,6 +12,7 @@ import { z } from "zod";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
+import { roleAtLeast } from "@/lib/auth/types";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import {
   CHANNEL_SESSION_REF_COLUMNS,
@@ -23,8 +30,15 @@ import {
   enviadaSemAssinatura,
   linhaDeAssinatura,
 } from "@/lib/messaging/assinatura";
+import {
+  dentroDaJanelaDeEdicao,
+  ehPropria,
+  podeEditarTextoDe,
+  textoEnviadoEditavel,
+} from "@/lib/messaging/edicao";
 import { lerMencoesDeGrupo, textoComMencoesResolvidas } from "@/lib/messaging/mencoes-de-grupo";
 import { previaDaMensagem } from "@/lib/messaging/previa-da-mensagem";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { nomesDosAtendentes } from "@/lib/users/nome-do-atendente";
 import { enderecoDaUltimaRecebida } from "@/lib/channels/endereco-da-ultima-recebida";
@@ -33,7 +47,6 @@ export const dynamic = "force-dynamic";
 
 interface Ctx { params: Promise<{ id: string }> }
 const textoSchema = z.object({ text: z.string().trim().min(1).max(4096) });
-const JANELA_EDICAO_MS = 15 * 60 * 1000;
 
 async function alterar(req: NextRequest, ctx: Ctx, acao: "edit" | "revoke"): Promise<Response> {
   const requestId = randomUUID();
@@ -63,15 +76,20 @@ async function alterar(req: NextRequest, ctx: Ctx, acao: "edit" | "revoke"): Pro
   if (messageError) return fail("internal_error", t("Erro ao buscar mensagem."), 500, { requestId });
   if (!message) return fail("not_found", t("Mensagem não encontrada."), 404, { requestId });
 
-  // O WhatsApp só deixa o autor alterar uma mensagem própria. A UI esconde o
-  // gesto dos demais, mas esta guarda no servidor impede chamar a rota à mão.
-  if (message.direction !== "outbound" || !["user", "crm"].includes(message.sent_via)
-    || message.sent_by_user_id !== authz.user.id || !message.external_id
-    || message.revoked_at || !["sent", "delivered", "read"].includes(message.status)
-    || (acao === "edit" && message.type !== "text")) {
+  // O WhatsApp aceita alterar o que saiu do próprio número; quem da equipe pode
+  // é regra nossa. A UI esconde o gesto dos demais, mas esta guarda no servidor
+  // impede chamar a rota à mão.
+  const propria = ehPropria(message, authz.user.id);
+  const permitida = acao === "edit"
+    ? textoEnviadoEditavel(message) && podeEditarTextoDe(message, {
+        userId: authz.user.id, gestor: roleAtLeast(authz.org.role, "manager"),
+      })
+    : message.direction === "outbound" && propria && Boolean(message.external_id)
+      && !message.revoked_at && ["sent", "delivered", "read"].includes(message.status);
+  if (!permitida) {
     return fail("forbidden", t("Esta mensagem não pode ser alterada."), 403, { requestId });
   }
-  if (acao === "edit" && Date.now() - new Date(message.sent_at).getTime() > JANELA_EDICAO_MS) {
+  if (acao === "edit" && !dentroDaJanelaDeEdicao(message, Date.now())) {
     return fail("edit_window_closed", t("O prazo para editar esta mensagem terminou."), 409, { requestId });
   }
   if (acao === "edit" && parsed?.success && parsed.data.text === message.body) {
@@ -132,18 +150,26 @@ async function alterar(req: NextRequest, ctx: Ctx, acao: "edit" | "revoke"): Pro
   // que sai ao canal (opt-in da organização, `assinatura_mensagens`) e grava em
   // `messages.body` só o que o atendente escreveu. A edição troca o texto
   // INTEIRO no WhatsApp: mandar só o novo apagava o nome de quem escreveu —
-  // em grupo, a única pista de quem da equipe falou. Só a mensagem digitada
-  // por um humano no CRM (`sent_via='user'`) foi assinada como humano; a
+  // em grupo, a única pista de quem da equipe falou. O nome é o de QUEM
+  // ESCREVEU, não o de quem corrige: a digitada no CRM (`sent_via='user'`) leva
+  // o do atendente, a da IA leva o dela, e a do celular nunca foi assinada. A
   // configuração lida é a de agora, como no envio. A exceção é a mensagem que
   // o atendente mandou SEM assinatura (#6541, marca no `metadata`): corrigida,
   // ela continua sem — o cupom editado não ganha o nome na frente.
   const textoDoCanal = async (texto: string): Promise<string> => {
-    if (message.sent_via !== "user" || enviadaSemAssinatura(message.metadata)) return texto;
+    const origem = message.sent_via;
+    if ((origem !== "user" && origem !== "ai") || enviadaSemAssinatura(message.metadata)) return texto;
     const { data: org } = await supabase.from("organizations").select("settings")
       .eq("id", authz.org.orgId).maybeSingle();
     const config = configAssinatura(org?.settings);
-    if (!config.humanos) return texto;
-    const nome = (await nomesDosAtendentes(authz.org.orgId, [authz.user.id])).get(authz.user.id) ?? null;
+    if (origem === "ai") {
+      const agente = (message.metadata as Record<string, unknown> | null)?.ai_actor_name;
+      const nomeDoAgente = typeof agente === "string" ? agente : null;
+      return aplicarAssinatura(linhaDeAssinatura(config, "ai", null, nomeDoAgente), texto) ?? texto;
+    }
+    const autor = message.sent_by_user_id;
+    if (!config.humanos || !autor) return texto;
+    const nome = (await nomesDosAtendentes(authz.org.orgId, [autor])).get(autor) ?? null;
     return aplicarAssinatura(linhaDeAssinatura(config, "user", nome), texto) ?? texto;
   };
   try {
@@ -162,7 +188,12 @@ async function alterar(req: NextRequest, ctx: Ctx, acao: "edit" | "revoke"): Pro
   const update = acao === "edit" && parsed?.success
     ? { body: parsed.data.text, edited_at: new Date().toISOString() }
     : { revoked_at: new Date().toISOString() };
-  const { data: updated, error: updateError } = await supabase.from("messages")
+  // O banco só deixa a sessão mudar o texto de quem o escreveu
+  // (`fn_messages_sessao_so_altera_o_que_e_seu`), e isso continua: fora daqui
+  // ninguém reescreve a fala alheia no histórico. Quando não é a própria, quem
+  // grava é o servidor, DEPOIS de o canal ter aceitado a mesma correção.
+  const escrita = propria ? supabase : createAdminClient();
+  const { data: updated, error: updateError } = await escrita.from("messages")
     .update(update).eq("id", id).eq("organization_id", authz.org.orgId)
     .select("id, body, edited_at, revoked_at").maybeSingle();
   if (updateError || !updated) {
@@ -195,6 +226,9 @@ async function alterar(req: NextRequest, ctx: Ctx, acao: "edit" | "revoke"): Pro
       conversation_id: message.conversation_id,
       direction: message.direction,
       external_id: message.external_id,
+      // Quem corrigiu é o ator; aqui fica de quem era o texto.
+      sent_via: message.sent_via,
+      autor_original: message.sent_by_user_id,
       // O CORPO NÃO ENTRA AQUI, de propósito: `api_audit_log` é append-only, com
       // retenção de 5 anos, e sobrevive ao apagamento da organização — copiar o
       // texto criaria dado pessoal fora do alcance da cascata de anonimização. A

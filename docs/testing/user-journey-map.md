@@ -5113,3 +5113,12 @@ abre sem login. Régua, suspensão e hub são os da J43.
 foto são os do Mercado Pago de verdade, com uma Public Key fictícia; o envio foi feito com o código do cartão simulado. A Conexão foi vista
 fora do painel, sem login.
 **Não provado:** uma conta real do Mercado Pago, nem de teste, e o caminho com banco de verdade (sem spec de e2e).
+
+## J85 — Correções de rotina: aula, conversa, exclusão e planilha `[P1]` (2026-12-29)
+
+| Caso | O quê | Prioridade | Prova | Onde |
+|---|---|---|---|---|
+| J85.1 | Assistir à aula em tamanho grande | P1 | A aula ocupa a tela | `evidence/cinco-correcoes/01-aula-em-tela-cheia.png` |
+| J85.2 | Responder enquanto a lista se reorganiza | P0 | O texto digitado continua na caixa quando a conversa sai da lista | `evidence/cinco-correcoes/02-texto-segue-com-a-conversa-fora-da-lista.png` |
+| J85.3 | O atendente não exclui contato nem negócio | P0 | O botão Excluir não aparece para ele | `evidence/cinco-correcoes/03-atendente-sem-excluir.png` |
+| J85.4 | Exportar contatos para o Excel | P1 | Cada dado sai na sua coluna | `evidence/cinco-correcoes/04-exportar-para-excel.png` |
