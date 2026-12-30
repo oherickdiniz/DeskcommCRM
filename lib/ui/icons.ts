@@ -176,6 +176,7 @@ export {
   CalendarCheck,
   GoogleLogo,
   MapPin,
+  ArrowsInSimple,
   ArrowsOutSimple,
   // Construtor de cadências — mesma família da interface.
   Hourglass, Lightning, Minus, StopCircle, CheckSquare, ArrowLeft,

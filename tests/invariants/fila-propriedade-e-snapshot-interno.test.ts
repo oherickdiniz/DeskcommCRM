@@ -248,7 +248,7 @@ describe("comandos humanos e LGPD conservados", () => {
   it("DELETE do contato por sessão mantém CASCADE da fila, com o controle vizinho", async () => {
     const t=await createTenant(), job=randomUUID();
     await pool.query("insert into job_queue(id,organization_id,contact_id,kind,payload) values($1,$2,$3,'followup_turn','{}')",[job,t.org,t.contact]);
-    await asRole("authenticated",t.users.manager,"select fn_apagar_contato_com_historico($1,$2)",[t.contact,t.org],true);
+    await asRole("authenticated",t.users.admin,"select fn_apagar_contato_com_historico($1,$2)",[t.contact,t.org],true);
     expect((await pool.query("select id from contacts where id=$1",[t.contact])).rows).toEqual([]);
     expect((await pool.query("select id from job_queue where id=$1",[job])).rows).toEqual([]);
     expect((await pool.query("select id from job_queue where id=$1",[tenants[1]!.job])).rows).toHaveLength(1);

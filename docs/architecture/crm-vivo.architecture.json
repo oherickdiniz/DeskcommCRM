@@ -39,6 +39,7 @@
     { "id": "traces", "lane": "agente", "col": 0, "type": "database", "label": "before_send_traces", "sublabel": "os portões — e os vetos" },
     { "id": "ritual", "lane": "agente", "col": 1, "type": "service", "label": "inbound-turn (ritual)", "sublabel": "abre lendo checkpoint + lead_state" },
     { "id": "espelho", "lane": "agente", "col": 5, "type": "service", "label": "mirrorLeadStageToCrm", "sublabel": "propõe quando há conflito" },
+    { "id": "respostacartao", "lane": "agente", "col": 4, "type": "service", "label": "Resposta avança o cartão", "sublabel": "message.sent de pessoa ou IA → da etapa new para contacted, nunca para trás" },
     { "id": "pontemcp", "lane": "agente", "col": 2, "type": "service", "label": "pickToolsFromMcp", "sublabel": "papel · contato · funil · auditoria" },
     { "id": "filanegocio", "lane": "agente", "col": 3, "type": "service", "label": "Fila de escritas por negócio", "sublabel": "ordem no turno · prazo com resultado incerto · pendência em processo até desfecho" },
     { "id": "promocaocliente", "lane": "negocio", "col": 2, "type": "trigger", "label": "trg_agendamento_marca_cliente", "sublabel": "agendamento inserido/alterado/apagado (regra ligada) → first_service_at + etiqueta com dono" },
@@ -113,7 +114,10 @@
     { "id": "e52", "from": "telaauditoria", "to": "interruptorcliente", "label": "LAÇO DE RETORNO: quem vê o que a regra fez desliga se estiver errado" },
     { "id": "e53", "from": "interruptorvenda", "to": "leads", "label": "lerRegrasDeCliente + lerVendaAnterior decidem o funil de clientes e o pós-venda" },
     { "id": "e54", "from": "interruptorvenda", "to": "auditoria", "label": "crm.cliente_pela_venda_alterado com ligado e pos_venda_dias" },
-    { "id": "e55", "from": "telaauditoria", "to": "interruptorvenda", "label": "LAÇO DE RETORNO: quem vê a recompra cair no funil errado desliga ou ajusta a janela" }
+    { "id": "e55", "from": "telaauditoria", "to": "interruptorvenda", "label": "LAÇO DE RETORNO: quem vê a recompra cair no funil errado desliga ou ajusta a janela" },
+    { "id": "e56", "from": "eventlog", "to": "respostacartao", "label": "message.sent — CRM e aparelho" },
+    { "id": "e57", "from": "respostacartao", "to": "leads", "label": "move só quem ainda está na etapa new" },
+    { "id": "e58", "from": "respostacartao", "to": "atividades", "label": "LAÇO DE RETORNO: a linha do tempo diz por que moveu; quem discorda arrasta de volta" }
   ],
   "cards": [
     {

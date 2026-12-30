@@ -125,9 +125,6 @@ import vozesDeMarca from "./aulas/marca-da-empresa.vozes.json";
 import seguranca from "./aulas/seguranca-da-conta.json";
 import medidasDeSeguranca from "./aulas/seguranca-da-conta.medidas.json";
 import vozesDeSeguranca from "./aulas/seguranca-da-conta.vozes.json";
-import apagar from "./aulas/apagar-dados-do-cliente.json";
-import medidasDeApagar from "./aulas/apagar-dados-do-cliente.medidas.json";
-import vozesDeApagar from "./aulas/apagar-dados-do-cliente.vozes.json";
 import type { Caixa, Tamanho } from "./camera";
 import { Medidas, Roteiro, Vozes } from "./roteiro";
 import { tempoDeLeitura } from "./narracao";
@@ -238,7 +235,6 @@ export const AULAS: readonly Aula[] = [
   montarAula(dia, medidasDeDia, vozesDeDia),
   montarAula(marca, medidasDeMarca, vozesDeMarca),
   montarAula(seguranca, medidasDeSeguranca, vozesDeSeguranca),
-  montarAula(apagar, medidasDeApagar, vozesDeApagar),
   montarAula(assumir, medidasDeAssumir, vozesDeAssumir),
   montarAula(achar, medidasDeAchar, vozesDeAchar),
   montarAula(ficha, medidasDeFicha, vozesDeFicha),

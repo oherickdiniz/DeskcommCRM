@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { GOV_AGENT_A, GOV_MANAGER, GOV_ORG, GOV_SESSION, lastLine, seedGov, sql } from "./gov-helpers";
+import { GOV_ADMIN, GOV_AGENT_A, GOV_MANAGER, GOV_ORG, GOV_SESSION, lastLine, seedGov, sql } from "./gov-helpers";
 
 /**
  * #1862 — excluir um contato que já passou por retorno automático apaga a ficha INTEIRA.
@@ -195,7 +195,7 @@ delete from public.job_queue where id = '${TURNO_A}';`);
     // É a mesma chamada que deleteContactHandler faz (uma função, uma transação).
     const fora = lastLine(
       comoUsuario(
-        GOV_AGENT_A,
+        GOV_ADMIN,
         `select public.${FUNCAO}('${CONTATO_B}', '${GOV_ORG}');`,
       ),
     );
@@ -217,7 +217,7 @@ delete from public.job_queue where id = '${TURNO_A}';`);
     // O RESTRICT de calendar_appointments recusa a ficha; a transação inteira
     // desfaz — o histórico que saiu junto com a recusa era o defeito da #1862.
     const erro = stderrDe(
-      GOV_AGENT_A,
+      GOV_ADMIN,
       `select public.${FUNCAO}('${CONTATO_C}', '${GOV_ORG}');`,
     );
     expect(erro).toContain("calendar_appointments");
@@ -233,7 +233,7 @@ delete from public.job_queue where id = '${TURNO_A}';`);
     // a linha nos dois lados.
     const fora = lastLine(
       comoUsuario(
-        GOV_AGENT_A,
+        GOV_ADMIN,
         `select public.${FUNCAO}('${CONTATO_A}', 'eeeeeeee-0000-4000-8000-000000000099');`,
       ),
     );

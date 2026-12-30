@@ -2071,6 +2071,7 @@
   "Não há dados de uso no período selecionado.": "所选时间段内没有使用数据。",
   "Uso por tenant": "按租户使用情况",
   "Exportar CSV": "导出 CSV",
+  "Exportar para Excel": "导出到 Excel",
   "Invoc. AI": "AI 调用",
   "Custo AI": "AI 成本",
   "O nome e a cor que este sistema mostra para todo mundo que usa esta instalação.": "此系统向所有使用此安装实例的人显示的名称和颜色。",

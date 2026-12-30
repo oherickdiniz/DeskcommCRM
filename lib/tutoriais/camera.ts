@@ -8,14 +8,16 @@ const OCUPACAO = 0.7;
 
 /**
  * Onde pôr a foto dentro do palco. Sem foco, a tela inteira. Com foco, aproxima
- * até o tamanho real da tela, nunca além: ampliar mais só borra a foto.
+ * até o tamanho real da tela: ampliar mais só borra a foto. Em tela cheia o palco
+ * passa da largura da foto, e aí o limite cresce junto para a letra crescer também.
  */
 export function enquadrar(palco: Tamanho, foto: Tamanho, foco?: Caixa | null): Camera {
   const inteira = Math.min(palco.w / foto.w, palco.h / foto.h);
+  const limite = Math.max(1, palco.w / (foto.w * 0.9));
   const escala = foco
     ? Math.max(
         inteira,
-        Math.min(1, (palco.w * OCUPACAO) / foco.w, (palco.h * OCUPACAO) / foco.h),
+        Math.min(limite, (palco.w * OCUPACAO) / foco.w, (palco.h * OCUPACAO) / foco.h),
       )
     : inteira;
   const eixo = (tamanho: number, daFoto: number, centro: number) => {

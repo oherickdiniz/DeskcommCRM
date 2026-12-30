@@ -17462,6 +17462,7 @@ export type Database = {
         Args: { p_limite?: number; p_retencao_dias?: number };
         Returns: number;
       };
+      fn_pode_excluir_contato_ou_negocio: { Args: { p_org: string }; Returns: boolean };
       fn_proposta_aloca_numero: { Args: { p_ano: number; p_org: string }; Returns: number };
       fn_proposta_substitui_itens: {
         Args: {

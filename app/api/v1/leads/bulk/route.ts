@@ -14,6 +14,8 @@ import { type NextRequest } from "next/server";
 import { audit, isServiceRoleConfigured } from "@/lib/audit";
 import { ApiError } from "@/lib/api/types";
 import { ok, fail } from "@/lib/api/wrappers";
+import { minimoParaExcluir } from "@/lib/auth/niveis";
+import { roleAtLeast } from "@/lib/auth/types";
 import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { resolveOwnerPatch } from "@/lib/leads/owner-patch";
 import { emitLeadActivity, stageChangeReason } from "@/lib/leads/activity-emitter";
@@ -63,7 +65,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   // ANTES de chamar resolveAuthDual (o token não passa por requireRole interno).
   const actionDoBody = await req.clone().json().catch(() => null);
   const acaoDoLote = (actionDoBody as { action?: unknown } | null)?.action;
-  const roleDoLote = acaoDoLote === "assign" ? "manager" : ("agent" as const);
+  const roleDoLote =
+    acaoDoLote === "assign" ? "manager" : acaoDoLote === "delete" ? minimoParaExcluir() : ("agent" as const);
 
   // spec 13 §4: escrita é agent+ (viewer é read-only). assign exige manager.
   // O token não tem a RLS de visibilidade do `agent` (alcança a organização
@@ -74,7 +77,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     resource: "crm_leads",
     role: roleDoLote,
     scope: "mcp:write",
-    ...(acaoDoLote === "delete" ? { tokenRole: "manager" as const } : {}),
+    ...(acaoDoLote === "delete" ? { tokenRole: roleAtLeast(roleDoLote, "manager") ? roleDoLote : ("manager" as const) } : {}),
     leituraSemPessoal: true,
   });
   if (!authz.ok) return authz.response;

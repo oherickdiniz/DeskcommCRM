@@ -99,6 +99,12 @@ const excluir = (contato: string, org = ORG_A) =>
    select 'R:' || :'saiu' || '|' || count(*) from public.contacts where id = '${contato}';`;
 
 const RECUSA_DO_VINCULO = "contato_e_canal_da_organizacao_da_linha";
+/**
+ * Os casos de exclusão abaixo medem o que cada pessoa VÊ, com atendente e gerente. Eles só
+ * excluem na régua de origem; quem pode excluir na régua de fábrica (9952) é provado em
+ * so-o-dono-exclui-contato-e-negocio.test.ts.
+ */
+const REGUA_DE_ORIGEM = `insert into public.platform_config (chave, valor) values ('NIVEIS_DE_ACESSO', 'original');`;
 const COM_OPCAO_DE_ESCONDER = `update public.organizations
   set settings = settings || '{"crm":{"esconder_contatos_de_outros_vendedores":true}}'::jsonb where id = '${ORG_A}';`;
 
@@ -251,11 +257,11 @@ describe("o histórico é apagado pelo servidor", () => {
   it.each([["agent", ANA], ["manager", GERENTE], ["administrador da instalação", PLATAFORMA]])(
     "%s exclui o contato, e o histórico sai junto",
     (_papel, quem) => {
-      expect(rodar(pessoa(quem), excluir(CONTATO_ANA))).toBe("t|0");
+      expect(rodar(pessoa(quem), excluir(CONTATO_ANA), REGUA_DE_ORIGEM)).toBe("t|0");
       expect(rodar(pessoa(quem), `select public.fn_apagar_contato_com_historico('${CONTATO_ANA}', '${ORG_A}');
         reset role;
         select 'R:' || (select count(*) from public.messages where contact_id = '${CONTATO_ANA}')
-          || '|' || (select count(*) from public.conversations where contact_id = '${CONTATO_ANA}');`)).toBe("0|0");
+          || '|' || (select count(*) from public.conversations where contact_id = '${CONTATO_ANA}');`, REGUA_DE_ORIGEM)).toBe("0|0");
     },
   );
 
@@ -264,15 +270,15 @@ describe("o histórico é apagado pelo servidor", () => {
   });
 
   it("contato com conversa que a pessoa não vê é recusado inteiro; quem vê exclui", () => {
-    expect(rodar(pessoa(ANA), excluir(CONTATO_BETO))).toContain("violates foreign key constraint");
+    expect(rodar(pessoa(ANA), excluir(CONTATO_BETO), REGUA_DE_ORIGEM)).toContain("violates foreign key constraint");
     // A participação dá leitura e resposta, não a exclusão do histórico do colega.
-    expect(rodar(pessoa(CONVIDADA), excluir(CONTATO_BETO))).toContain("violates foreign key constraint");
-    expect(rodar(pessoa(BETO), excluir(CONTATO_BETO))).toBe("t|0");
+    expect(rodar(pessoa(CONVIDADA), excluir(CONTATO_BETO), REGUA_DE_ORIGEM)).toContain("violates foreign key constraint");
+    expect(rodar(pessoa(BETO), excluir(CONTATO_BETO), REGUA_DE_ORIGEM)).toBe("t|0");
   });
 
   it("ficha escondida pela opção da empresa não é alcançada", () => {
-    expect(rodar(pessoa(ANA), excluir(CONTATO_BETO), COM_OPCAO_DE_ESCONDER)).toBe("f|0");
-    expect(rodar(pessoa(BETO), excluir(CONTATO_BETO), COM_OPCAO_DE_ESCONDER)).toBe("t|0");
+    expect(rodar(pessoa(ANA), excluir(CONTATO_BETO), REGUA_DE_ORIGEM + COM_OPCAO_DE_ESCONDER)).toBe("f|0");
+    expect(rodar(pessoa(BETO), excluir(CONTATO_BETO), REGUA_DE_ORIGEM + COM_OPCAO_DE_ESCONDER)).toBe("t|0");
   });
 
   it("compromisso cancelado do colega: a exclusão segue a opção da agenda", () => {
@@ -281,15 +287,15 @@ describe("o histórico é apagado pelo servidor", () => {
       values ('${ORG_A}', '${CONTATO_ANA}', '${BETO}', 'Cancelado', now() + interval '1 day', now() + interval '25 hours', 'cancelled', now());`;
     const agendaFechada = `update public.organizations
       set settings = settings || '{"colegas_podem_mexer_na_agenda":false}'::jsonb where id = '${ORG_A}';`;
-    expect(rodar(pessoa(ANA), excluir(CONTATO_ANA), doColega)).toBe("t|0");
-    expect(rodar(pessoa(ANA), excluir(CONTATO_ANA), doColega + agendaFechada)).toContain("calendar_appointments");
-    expect(rodar(pessoa(GERENTE), excluir(CONTATO_ANA), doColega + agendaFechada)).toBe("t|0");
+    expect(rodar(pessoa(ANA), excluir(CONTATO_ANA), REGUA_DE_ORIGEM + doColega)).toBe("t|0");
+    expect(rodar(pessoa(ANA), excluir(CONTATO_ANA), REGUA_DE_ORIGEM + doColega + agendaFechada)).toContain("calendar_appointments");
+    expect(rodar(pessoa(GERENTE), excluir(CONTATO_ANA), REGUA_DE_ORIGEM + doColega + agendaFechada)).toBe("t|0");
   });
 
   it("viewer e quem é de outra organização não excluem", () => {
-    expect(rodar(pessoa(LEITOR), excluir(CONTATO_ANA))).toBe("f|1");
-    expect(rodar(pessoa(DE_FORA), excluir(CONTATO_ANA))).toBe("f|0");
-    expect(rodar(pessoa(ANA), excluir(CONTATO_ANA, ORG_B))).toBe("f|1");
+    expect(rodar(pessoa(LEITOR), excluir(CONTATO_ANA), REGUA_DE_ORIGEM)).toBe("f|1");
+    expect(rodar(pessoa(DE_FORA), excluir(CONTATO_ANA), REGUA_DE_ORIGEM)).toBe("f|0");
+    expect(rodar(pessoa(ANA), excluir(CONTATO_ANA, ORG_B), REGUA_DE_ORIGEM)).toBe("f|1");
   });
 
   it("o suporte exclui com acesso completo, e não no somente leitura", () => {
@@ -297,15 +303,15 @@ describe("o histórico é apagado pelo servidor", () => {
       insert into auth.sessions (id, user_id, aal) values ('${SESSAO_DE_LOGIN}', '${PLATAFORMA}', 'aal1');
       select public.fn_start_support('${PLATAFORMA}', '${SESSAO_DE_LOGIN}', '${ORG_A}', null, '${modo}', 3600);`;
     const quem = { sub: PLATAFORMA, session_id: SESSAO_DE_LOGIN, aal: "aal1" };
-    expect(rodar(quem, excluir(CONTATO_ANA), suporte("full"))).toBe("t|0");
-    expect(rodar(quem, excluir(CONTATO_ANA), suporte("support_readonly"))).toBe("f|1");
+    expect(rodar(quem, excluir(CONTATO_ANA), REGUA_DE_ORIGEM + suporte("full"))).toBe("t|0");
+    expect(rodar(quem, excluir(CONTATO_ANA), REGUA_DE_ORIGEM + suporte("support_readonly"))).toBe("f|1");
   });
 
   it("quem tem segundo fator exclui com a sessão provada", () => {
     const fator = `insert into auth.mfa_factors (id, user_id, status, factor_type)
       values ('${N}-1113-4000-8000-000000000001', '${ANA}', 'verified', 'totp');`;
-    expect(rodar({ sub: ANA, aal: "aal1" }, excluir(CONTATO_ANA), fator)).toContain("contact_delete_mfa_required");
-    expect(rodar({ sub: ANA, aal: "aal2" }, excluir(CONTATO_ANA), fator)).toBe("t|0");
+    expect(rodar({ sub: ANA, aal: "aal1" }, excluir(CONTATO_ANA), REGUA_DE_ORIGEM + fator)).toContain("contact_delete_mfa_required");
+    expect(rodar({ sub: ANA, aal: "aal2" }, excluir(CONTATO_ANA), REGUA_DE_ORIGEM + fator)).toBe("t|0");
   });
 });
 

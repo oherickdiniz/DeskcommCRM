@@ -1,4 +1,4 @@
-import { minimoParaExcluirContato } from "@/lib/auth/niveis";
+import { minimoParaExcluir } from "@/lib/auth/niveis";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * GET    /api/v1/contacts/[id] — fetch single (handler em ../_handler.ts)
@@ -254,7 +254,7 @@ export async function DELETE(
   const requestId = randomUUID();
   const { id } = await ctx.params;
 
-  const authz = await requireRole(minimoParaExcluirContato(), { requestId, resource: "contacts" });
+  const authz = await requireRole(minimoParaExcluir(), { requestId, resource: "contacts" });
   if (!authz.ok) return authz.response;
   const user = authz.user;
   const activeOrg = authz.org;

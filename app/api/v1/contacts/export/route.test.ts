@@ -13,6 +13,8 @@ import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import type { AuthUser } from "@/lib/auth/types";
 import { mapHeader, mapLinha, parseCsv } from "@/lib/contacts/csv";
+import { TIPO_XLSX } from "@/lib/planilha/escrever-xlsx";
+import { parseImportFile } from "@/lib/planilha/ler-arquivo";
 import { createClient } from "@/lib/supabase/server";
 import type { Contact } from "@/lib/types/contacts";
 
@@ -171,6 +173,16 @@ describe("o CSV de contatos", () => {
     });
   });
 
+  it("⭐ o arquivo do Excel sai com o tipo e o nome certos, e o importador o lê", async () => {
+    devolvePaginas([contato(1), contato(2)]);
+    const res = await chamar("?formato=xlsx");
+    expect(res.headers.get("Content-Type")).toBe(TIPO_XLSX);
+    expect(res.headers.get("Content-Disposition")).toMatch(/filename="contatos-[\d-]+\.xlsx"$/);
+    const lido = await parseImportFile(await res.arrayBuffer(), "contatos.xlsx");
+    expect(lido.ok && lido.sheet.headers.slice(0, 4)).toEqual(["Nome", "Apelido", "E-mail", "Telefone"]);
+    expect(lido.ok && lido.sheet.rows).toHaveLength(2);
+  });
+
   it("⭐ sai com o envelope do export que já existe: Content-Type próprio + attachment datado", async () => {
     devolvePaginas([contato(1), contato(2)]);
 
@@ -192,7 +204,7 @@ describe("o CSV de contatos", () => {
 
     const linhas = new TextDecoder().decode(bytes).replace(/^\uFEFF/, "").split("\n");
     expect(linhas[0]).toBe(
-      "name,display_name,email,phone_number,cpf,birthdate,tags,zip_code,street,number,complement,district,city,state",
+      "name;display_name;email;phone_number;cpf;birthdate;tags;zip_code;street;number;complement;district;city;state",
     );
     expect(linhas).toHaveLength(4); // cabeçalho + 2 dados + quebra final
     expect(linhas[1]).toContain("Contato 000001");
@@ -304,7 +316,7 @@ describe("o vCard", () => {
 });
 
 describe("contact export download filenames", () => {
-  it.each(["csv", "vcf"])("marks a %s file as partial only if a contact was omitted", async (format) => {
+  it.each(["xlsx", "csv", "vcf"])("marks a %s file as partial only if a contact was omitted", async (format) => {
     const contacts = Array.from({ length: TETO_DO_EXPORT + 1 }, (_, i) => contato(i + 1));
     const datedName = String.raw`^attachment; filename="contatos-\d{4}-\d{2}-\d{2}`;
 
@@ -324,7 +336,7 @@ describe("contact export download filenames", () => {
 
 describe("bordas", () => {
   it("formato desconhecido é 422 com a frase que ensina o certo", async () => {
-    const res = await chamar("?formato=xlsx");
+    const res = await chamar("?formato=pdf");
 
     expect(res.status).toBe(422);
     const corpo = (await res.json()) as { error: { code: string; message: string } };

@@ -89,10 +89,12 @@ vi.mock("@/components/inbox/ConversationHeader", () => ({
 }));
 vi.mock("@/components/inbox/ChatThread", () => ({ ChatThread: () => <p>Fio da conversa aberta</p> }));
 vi.mock("@/components/inbox/Composer", () => ({
-  Composer: ({ suspenso, ref, rascunhoGuardado }: {
+  Composer: ({ suspenso, ref, rascunhoGuardado, onDraftChange }: {
     suspenso?: boolean; ref?: Ref<ComposerHandle>; rascunhoGuardado?: RascunhoDoComposer | null;
+    onDraftChange?: (texto: string, modo: "reply" | "note") => void;
   }) => {
     const [texto, setTexto] = useState(rascunhoGuardado?.texto ?? "");
+    useEffect(() => onDraftChange?.(texto, "reply"), [texto, onDraftChange]);
     const campo = useRef<HTMLTextAreaElement | null>(null);
     useImperativeHandle(ref, () => ({
       focus: () => campo.current?.focus(),
@@ -127,6 +129,7 @@ beforeEach(() => {
     if (url === "/api/v1/ai/automatico-ativo") return { data: { ativo: false } };
     return { data: [] };
   });
+  window.sessionStorage.clear();
   window.history.replaceState(null, "", "/app/inbox?filter=all");
 });
 
@@ -258,6 +261,7 @@ describe("Inbox depois de reassinar as participações (#4508)", () => {
     expect(await screen.findByRole("link", { name: "Entrar" })).toHaveAttribute("href", expect.stringContaining("/login?next="));
     expect(screen.queryByRole("textbox", { name: "Resposta" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Abrir/ })).toBeNull();
+    expect(window.sessionStorage).toHaveLength(0);
   });
 
 
@@ -353,6 +357,75 @@ describe("Inbox depois de reassinar as participações (#4508)", () => {
     expect(screen.getByRole("textbox", { name: "Resposta" })).toHaveValue("Rascunho de B");
   });
 
+});
+
+/**
+ * Com o filtro "não lidas", ler a conversa a tira da lista enquanto a pessoa já
+ * está respondendo. O campo desmontava e o texto ia junto.
+ */
+describe("a conversa sai da lista enquanto a pessoa escreve", () => {
+  const escrever = (texto: string) =>
+    fireEvent.change(screen.getByRole("textbox", { name: "Resposta" }), { target: { value: texto } });
+
+  async function lerESairDaLista(tela: ReturnType<typeof montar>) {
+    lista.data = { ...lista.data, pages: [{ ...lista.data.pages[0]!, data: [] }] };
+    await act(async () => tela.rerender(<QueryClientProvider client={qc}><InboxLayout /></QueryClientProvider>));
+  }
+
+  it("o mesmo campo segue na tela, com texto e foco, antes e depois da busca responder", async () => {
+    const antes = get.getMockImplementation()!;
+    let responder!: () => void;
+    const espera = new Promise<void>((resolve) => { responder = resolve; });
+    get.mockImplementation(async (url, opts) => {
+      if (url === detalhe) await espera;
+      return antes(url, opts);
+    });
+    const tela = montar();
+    await abrirDaLista();
+    const campo = screen.getByRole("textbox", { name: "Resposta" });
+    campo.focus();
+    escrever("Bom dia, o seu pedido");
+    await lerESairDaLista(tela);
+    expect(get.mock.calls.some(([url]) => url === detalhe)).toBe(true);
+    expect(screen.getByRole("textbox", { name: "Resposta" })).toBe(campo);
+    expect(campo).toHaveFocus();
+    escrever("Bom dia, o seu pedido chegou");
+    await act(async () => responder());
+    expect(screen.getByRole("textbox", { name: "Resposta" })).toBe(campo);
+    expect(campo).toHaveValue("Bom dia, o seu pedido chegou");
+  });
+
+  it("se a pessoa perdeu o acesso, a conversa fecha", async () => {
+    const antes = get.getMockImplementation()!;
+    get.mockImplementation(async (url, opts) => {
+      if (url === detalhe) throw new ApiError(404, "not_found", undefined, "teste");
+      return antes(url, opts);
+    });
+    const tela = montar();
+    await abrirDaLista();
+    await lerESairDaLista(tela);
+    expect(await screen.findByText(semAcesso)).toBeVisible();
+    expect(screen.queryByRole("textbox", { name: "Resposta" })).toBeNull();
+  });
+
+  it("recarregar a página devolve o texto, só nesta conversa, e o que foi enviado não volta", async () => {
+    montar();
+    await abrirDaLista();
+    escrever("Texto pela metade");
+    cleanup();
+    window.history.replaceState(null, "", `/app/inbox?filter=all&id=${id}`);
+    montar();
+    expect(await screen.findByRole("textbox", { name: "Resposta" })).toHaveValue("Texto pela metade");
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Outra conversa" }));
+    await screen.findByRole("heading", { name: "Outra conversa" });
+    expect(screen.getByRole("textbox", { name: "Resposta" })).toHaveValue("");
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Nome da lista antiga" }));
+    await screen.findByRole("heading", { name: "Nome da lista antiga" });
+    escrever("");
+    cleanup();
+    montar();
+    expect(await screen.findByRole("textbox", { name: "Resposta" })).toHaveValue("");
+  });
 });
 
 /**

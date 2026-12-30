@@ -23,7 +23,6 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  * um insert em lote com a regra reescrita aqui — criaria a segunda verdade sobre
  * "como um negócio nasce", e é ela que envelhece sozinha.
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -39,6 +38,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { lerPlanilhaDeLeads, type ErroDaLinha } from "@/lib/leads/planilha";
 import { createLeadHandler } from "@/app/api/v1/leads/_handler";
 import { logger } from "@/lib/logger";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { buscaEmLotes } from "@/lib/supabase/em-lotes";
 import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 
@@ -302,7 +302,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         // ninguém pediu e que nenhum negócio aponta. Só os contatos DESTA
         // requisição, e só os que ficaram sem negócio: o de linha que já virou
         // card é do cliente e fica.
-        await desfazContatosCriados(supabase, orgId, contatosCriados);
+        await desfazContatosCriados(orgId, contatosCriados);
         return fail(err.code, err.message, err.status, { requestId });
       }
       resumo.erros.push({
@@ -349,21 +349,24 @@ export async function POST(req: NextRequest): Promise<Response> {
  *     passou antes daquela que derrubou já nasceu com card, e o contato dela é
  *     dado de verdade.
  *
+ * Pelo servidor, e não pela sessão: quem importa pode ser atendente, e o banco só
+ * deixa o dono excluir contato (9952). A organização é a da sessão já validada.
+ *
  * Nunca lança e nunca mascara o erro original: falhou, loga com os ids e a rota
  * devolve o 404/422 que a pessoa precisa ver. Um desfazimento que virasse 500
  * trocaria um resto rastreável por uma importação sem diagnóstico.
  */
 async function desfazContatosCriados(
-  supabase: SupabaseClient,
   orgId: string,
   ids: string[],
 ): Promise<void> {
   if (ids.length === 0) return;
   try {
+    const admin = createAdminClient();
     // Em lotes: a recusa na linha 300 traz ~300 ids, ~11 KB num `.in()` só — o
     // gateway recusava a URL e o desfazimento morria no `catch` com os órfãos lá.
     const { data: usados, error: erroDaLeitura } = await buscaEmLotes(ids, (lote) =>
-      supabase.from("crm_leads").select("contact_id").eq("organization_id", orgId).in("contact_id", lote),
+      admin.from("crm_leads").select("contact_id").eq("organization_id", orgId).in("contact_id", lote),
     );
     if (erroDaLeitura) throw new Error(erroDaLeitura.message);
 
@@ -374,7 +377,7 @@ async function desfazContatosCriados(
     if (orfaos.length === 0) return;
 
     const { error: erroDoDelete } = await buscaEmLotes(orfaos, async (lote) => {
-      const { error } = await supabase.from("contacts").delete().eq("organization_id", orgId).in("id", lote);
+      const { error } = await admin.from("contacts").delete().eq("organization_id", orgId).in("id", lote);
       return { data: [], error };
     });
     if (erroDoDelete) throw new Error(erroDoDelete.message);

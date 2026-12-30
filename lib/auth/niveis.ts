@@ -5,7 +5,7 @@
  *
  * Os papéis do banco não mudam. Este arquivo só APERTA o que eles já davam:
  *   1. o que é TÉCNICO (chaves, integrações) sai da mão do dono;
- *   2. relatórios, financeiro e exclusão de contato saem da mão da secretária.
+ *   2. relatórios, financeiro e exclusão de contato ou negócio saem da mão da secretária.
  *
  * Quem aplica: `requireRole` (rotas), `podeMexerNoTecnico` (server actions),
  * `exigirTela` (páginas) e `canSee` (menu). Para mudar o que cada nível pode,
@@ -95,8 +95,9 @@ export function minimoDoRecurso(resource: string | undefined, min: Role): Role {
   return roleAtLeast(min, "manager") ? min : "manager";
 }
 
-export function minimoParaExcluirContato(): Role {
-  return tresNiveisLigados() ? "manager" : "agent";
+/** Contato e negócio só saem pela mão do dono ou da plataforma: exclusão não volta. */
+export function minimoParaExcluir(): Role {
+  return tresNiveisLigados() ? "admin" : "agent";
 }
 
 export function telaSoDaPlataforma(href: string): boolean {
