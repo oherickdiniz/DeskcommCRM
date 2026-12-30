@@ -287,7 +287,7 @@ describe("editar o que saiu pelo número da empresa sem ser digitado aqui por mi
 
   it("não grava nada quando o WhatsApp recusa a do celular", async () => {
     state.message = { ...state.message, sent_via: "external_device", sent_by_user_id: null };
-    state.edit.mockRejectedValueOnce(new Error("waha_500"));
+    state.edit.mockRejectedValueOnce(new Error("canal_500"));
     expect((await editar()).status).toBe(502);
     expect(state.servidor).toEqual([]);
     expect(state.audit).not.toHaveBeenCalled();
