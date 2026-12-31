@@ -9,7 +9,7 @@
  * vigia aqui é o que o pedido promete na tela: vem DEPOIS do resumo do que foi
  * montado e ANTES dos botões de ação, só com o atendente no ar, e some quando
  * a página não passa o endereço. A regra de QUEM recebe o endereço está em
- * `pedido-de-estrela.test.tsx`; a prova pela tela de Atualização, na spec e2e.
+ * `pedido-de-estrela.test.tsx`. A tela de Atualização não mostra mais o pedido.
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
