@@ -128,7 +128,7 @@
   ],
   "edges": [
     { "id": "estrela1", "from": "saida", "to": "pedidoestrela", "label": "enderecoDaEstrelaPara: marcaDaSaida(null) e marcaDaSaida(org) passam por marcaEhADoProduto; o endereço só sai de lib/branding.ts" },
-    { "id": "estrela2", "from": "pedidoestrela", "to": "interface", "label": "fim do onboarding (Tudo pronto!) e Atualização do sistema (É a mais recente); dispensado ou clicado, não volta" },
+    { "id": "estrela2", "from": "pedidoestrela", "to": "interface", "label": "fim do onboarding (Tudo pronto!); dispensado ou clicado, não volta" },
     { "id": "emailorg1", "from": "orgmarca", "to": "orgresendconfig", "label": "conecta/desconecta a conta da empresa sem mudar o envio de sistema" },
     { "id": "emailorg2", "from": "orgresendconfig", "to": "orgresendconta", "label": "upsert/delete com organization_id resolvido da sessão; cifra/IV/tag antes da escrita" },
     { "id": "emailorg3", "from": "orgresendconta", "to": "orgemailauto", "label": "leitura e decifragem no envio da própria organização" },
