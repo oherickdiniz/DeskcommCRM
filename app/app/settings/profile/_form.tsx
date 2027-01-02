@@ -246,7 +246,7 @@ export function ProfileForm({
           <Label htmlFor="email">{t("Email")}</Label>
           <Input id="email" value={email} disabled />
           <p className="text-xs text-muted-foreground">
-            {t("Trocar email — em breve.")}
+            {t("Para trocar o e-mail de acesso, fale com quem administra este sistema.")}
           </p>
         </div>
         <div className="space-y-2">

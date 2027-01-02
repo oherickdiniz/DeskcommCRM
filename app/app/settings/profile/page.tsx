@@ -31,7 +31,7 @@ export default async function ProfilePage() {
     <div className="flex h-full flex-col gap-6 p-6">
       <CabecalhoDaSubTela titulo={traduzir("Perfil", idioma)} idioma={idioma}>
         <p className="text-sm text-muted-foreground">
-          {traduzir("Informações pessoais. Email só pode ser trocado em breve.", idioma)}
+          {traduzir("Seu nome, sua foto, seu idioma e seu fuso horário.", idioma)}
         </p>
       </CabecalhoDaSubTela>
       <ProfileForm

@@ -312,7 +312,7 @@ export function SecurityClient({
       <Card className="space-y-3 p-6">
         <h2 className="text-sm font-semibold">{t("Sessões ativas")}</h2>
         <p className="text-xs text-muted-foreground">
-          {t("Listagem de sessões — em breve. Por enquanto, deslogue todos os dispositivos:")}
+          {t("Sua conta ficou aberta em outro aparelho? Saia de todos de uma vez:")}
         </p>
         <Button
           variant="outline"

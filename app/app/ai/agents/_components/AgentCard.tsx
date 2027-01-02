@@ -90,7 +90,7 @@ export function AgentCard({ agent, canWrite }: Props) {
       <dl className="grid grid-cols-2 gap-2 pt-1 text-xs">
         <div>
           <dt className="text-muted-foreground">{t("Tipo")}</dt>
-          <dd className="font-mono">{agent.kind ?? "rag_bot"}</dd>
+          <dd>{agent.kind === "mcp_agent" ? t("Conversa e usa o CRM") : t("Formato antigo")}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">{t("Prioridade")}</dt>

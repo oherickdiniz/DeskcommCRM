@@ -132,7 +132,7 @@ export default async function ProdutosPage({
     }
   }
 
-  const capacidadeLigada = (await capacidadesDaOrganizacao(supabase, activeOrg.orgId)).includes(
+  const capacidadeLigada = (await capacidadesDaOrganizacao(createAdminClient(), activeOrg.orgId)).includes(
     "capacidade_do_produto",
   );
 

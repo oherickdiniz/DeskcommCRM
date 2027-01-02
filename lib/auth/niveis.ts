@@ -67,6 +67,7 @@ const TELAS_DO_DONO: readonly string[] = [
   "/app/vendas",
   "/app/metrics",
   "/app/activities",
+  "/app/campaigns",
 ];
 
 /**

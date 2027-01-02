@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useImportContacts } from "@/hooks/contacts/useImportContacts";
+import { useTelefoneExemplo } from "@/hooks/contacts/useTelefoneExemplo";
 import { useT } from "@/hooks/i18n/useT";
 import { lerNumerosColados } from "@/lib/campanhas/leva-da-planilha";
 import { CSV_MAX_DATA_ROWS } from "@/lib/csv/texto";
@@ -27,6 +28,7 @@ export function ColarNumeros({
   aoAdicionar: (entraram: number, etiqueta: string) => void;
 }) {
   const t = useT();
+  const telefoneExemplo = useTelefoneExemplo();
   const { enviarLote, aoTerminar } = useImportContacts();
   const [bruto, setBruto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -69,7 +71,7 @@ export function ColarNumeros({
         rows={5}
         inputMode="tel"
         className="font-mono"
-        placeholder={"5521999999999\n11988887777"}
+        placeholder={telefoneExemplo}
         aria-describedby="numeros-ajuda"
         value={bruto}
         disabled={enviando}

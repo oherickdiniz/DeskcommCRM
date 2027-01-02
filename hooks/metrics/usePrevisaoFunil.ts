@@ -21,7 +21,7 @@ export function usePrevisaoFunil() {
   const funil = useDefaultPipeline(true);
   const pipelineId = funil.data?.pipeline.id;
 
-  return useQuery({
+  const previsao = useQuery({
     queryKey: ["previsao", "funil-padrao", pipelineId],
     enabled: !!pipelineId,
     staleTime: 60_000,
@@ -32,4 +32,12 @@ export function usePrevisaoFunil() {
       return res.data;
     },
   });
+
+  // Enquanto o funil não chega, a previsão está desligada: sem dado e sem
+  // "carregando". Quem só olhasse para ela mostraria erro antes de pedir.
+  return {
+    data: previsao.data,
+    isLoading: funil.isPending || (!!pipelineId && previsao.isPending),
+    isError: funil.isError || previsao.isError,
+  };
 }

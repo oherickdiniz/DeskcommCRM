@@ -353,6 +353,13 @@ export interface LinhaDaPassagem {
  * completa mora — NÃO passa por ela, então a fala literal sobrevive lá; quem
  * renderiza o cartão é que não pode transformar texto em link.
  */
+/** O código gravado, em palavras. Código que esta versão não conhece sai como está. */
+export function fraseDoMotivo(codigo: string): string {
+  return Object.hasOwn(FRASE_DO_MOTIVO, codigo)
+    ? FRASE_DO_MOTIVO[codigo as keyof typeof FRASE_DO_MOTIVO]
+    : codigo;
+}
+
 export function prepararLinhaDaPassagem(p: PassagemNova): LinhaDaPassagem {
   const tentativas = tentativasDaPassagemSchema.parse(p.briefing.tentativas ?? []);
   const corpo = p.briefing.body.trim();

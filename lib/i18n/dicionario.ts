@@ -3292,7 +3292,7 @@ export const DICIONARIO: Traducoes = {
   "Organização atualizada.": { es: "Organización actualizada." },
   "Salvando…": { es: "Guardando…" },
   "Nome completo": { es: "Nombre completo" },
-  "Trocar email — em breve.": { es: "Cambiar email — próximamente." },
+  "Para trocar o e-mail de acesso, fale com quem administra este sistema.": { es: "Para cambiar el correo de acceso, habla con quien administra este sistema." },
   "Fuso horário": { es: "Zona horaria" },
   "Avatar URL": { es: "URL de avatar" },
   // ─── A foto por ARQUIVO (issue #6002) ───
@@ -3349,9 +3349,7 @@ export const DICIONARIO: Traducoes = {
   },
   "Ao ligar, a mídia de mensagem e o anexo de nota interna com mais de {n} dias começarão a ser apagados.": { es: "Al activarlo, la multimedia de mensajes y los archivos adjuntos de notas internas con más de {n} días comenzarán a eliminarse." },
   "URL política de privacidade": { es: "URL de la política de privacidad" },
-  "Informações pessoais. Email só pode ser trocado em breve.": {
-    es: "Información personal. Pronto podrás cambiar el email.",
-  },
+  "Seu nome, sua foto, seu idioma e seu fuso horário.": { es: "Tu nombre, tu foto, tu idioma y tu zona horaria." },
   "Dados da empresa, retenção de mídia, DPO. Admin only.": {
     es: "Datos de la empresa, retención de archivos multimedia, DPO. Solo administradores.",
   },
@@ -7909,19 +7907,10 @@ export const DICIONARIO: Traducoes = {
   "Erro ao carregar platform admins. Tente recarregar.": {
     es: "Error al cargar los platform admins. Intenta recargar.",
   },
-  "Gerenciamento de Platform Admins é restrito ao DBA": {
-    es: "Solo el DBA puede gestionar Platform Admins",
-  },
-  "Conforme Spec 01 §3.4 T-04: adição, remoção ou alteração de": {
-    es: "Según la Spec 01 §3.4 T-04: la adición, eliminación o modificación de",
-  },
-  "é feita exclusivamente via SQL pelo DBA, com nota explicativa em": {
-    es: "se hace exclusivamente vía SQL por el DBA, con una nota explicativa en",
-  },
-  ". Esta página é informativa e read-only — nenhum botão de modificação está disponível por design.": {
-    es: ". Esta página es informativa y de solo lectura: por diseño, no incluye botones para modificar nada.",
-  },
-  "Ver runbook →": { es: "Ver runbook →" },
+  "Esta lista é só para consulta": { es: "Esta lista es solo de consulta" },
+  "Por segurança, incluir ou remover um administrador da plataforma só é possível direto no servidor.": { es: "Por seguridad, solo es posible agregar o quitar un administrador de la plataforma directamente en el servidor." },
+  "Conversa e usa o CRM": { es: "Conversa y usa el CRM" },
+  "Formato antigo": { es: "Formato anterior" },
   "Usuário": { es: "Usuario" },
   "Concedido em": { es: "Concedido el" },
   "Concedido por": { es: "Concedido por" },
@@ -10145,8 +10134,8 @@ export const DICIONARIO: Traducoes = {
   Copiado: { es: "Copiado" },
   // ─── Configurações: Billing ───
   "Planos, faturas e cobrança.": { es: "Planes, facturas y cobros." },
-  "Em breve — Fase 2": { es: "Próximamente — Fase 2" },
-  "Billing entra na Fase 2 do roadmap.": { es: "Billing entra en la Fase 2 del roadmap." },
+  "Nenhuma cobrança por aqui": { es: "No hay cobros aquí" },
+  "Esta empresa não tem mensalidade a pagar por esta tela.": { es: "Esta empresa no tiene una mensualidad que pagar en esta pantalla." },
   "Para questões de pagamento, contate": { es: "Para temas de pago, contacta a" },
   "Para questões de pagamento, fale com quem administra este sistema.": {
     es: "Para temas de pago, habla con quien administra este sistema.",
@@ -10468,9 +10457,7 @@ export const DICIONARIO: Traducoes = {
     {
       es: "Las llamadas de voz no están disponibles en este servidor. Sin ellas, el dispositivo no se puede desconectar.",
     },
-  "Listagem de sessões — em breve. Por enquanto, deslogue todos os dispositivos:": {
-    es: "Listado de sesiones — próximamente. Por ahora, cierra sesión en todos los dispositivos:",
-  },
+  "Sua conta ficou aberta em outro aparelho? Saia de todos de uma vez:": { es: "¿Tu cuenta quedó abierta en otro dispositivo? Cierra sesión en todos a la vez:" },
   "Saindo…": { es: "Cerrando sesión…" },
   "Sair de todos os dispositivos": { es: "Cerrar sesión en todos los dispositivos" },
   "A verificação em duas etapas da sua conta, os códigos de recuperação e as sessões abertas.": {
@@ -10765,9 +10752,7 @@ export const DICIONARIO: Traducoes = {
   "Falha ao carregar conversa.": { es: "No se pudo cargar la conversación." },
   "Sem mensagens nesta conversa.": { es: "No hay mensajes en esta conversación." },
   "Modo somente-leitura.": { es: "Modo de solo lectura." },
-  "Use “Impersonate” (em breve, S-11.07) para responder.": {
-    es: "Usa “Impersonate” (próximamente, S-11.07) para responder.",
-  },
+  "Para responder, abra a empresa em Tenants e use “Acompanhar organização”.": { es: "Para responder, abre la empresa en Tenants y usa “Dar seguimiento a la organización”." },
   "Contato anonimizado": { es: "Contacto anonimizado" },
   "Sem contato vinculado.": { es: "Sin contacto vinculado." },
   "Abrir tenant": { es: "Abrir tenant" },

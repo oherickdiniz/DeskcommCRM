@@ -38,15 +38,15 @@ export async function guardarSemResposta(
 export async function listarSemResposta(admin: SupabaseClient): Promise<PerguntaSemResposta[]> {
   const { data, error } = await admin
     .from(TABELA)
-    .select("id, nivel, pergunta, created_at, organizations(name)")
+    .select("id, nivel, pergunta, created_at, organizations(display_name)")
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw new Error(error.message);
   return (data ?? []).map((linha) => {
-    const org = linha.organizations as unknown as { name: string } | null;
+    const org = linha.organizations as unknown as { display_name: string } | null;
     return {
       id: linha.id as string,
-      empresa: org?.name ?? "",
+      empresa: org?.display_name ?? "",
       nivel: linha.nivel as Trilha,
       pergunta: linha.pergunta as string,
       created_at: linha.created_at as string,

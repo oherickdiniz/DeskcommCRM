@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
 import { kindLabel } from "@/lib/ai/agent-inbox-copy";
 import { rotuloDoEstadoDoCanal } from "@/lib/channels/estado";
+import { fraseDoMotivo } from "@/lib/escalacao/passagem";
 import { ROTULO_DO_COMANDO } from "@/lib/inbox/comando-da-conversa";
 import { useIdioma } from "@/lib/i18n/IdiomaProvider";
 import { corteDoDia, duracaoCurta, horaCurtaNoFuso, minutosDeEspera } from "@/lib/operacao/regras";
@@ -144,7 +145,7 @@ function TabelaDeConversas({
                 {l.comando && l.comando in ROTULO_DO_COMANDO
                   ? t(ROTULO_DO_COMANDO[l.comando as keyof typeof ROTULO_DO_COMANDO])
                   : (l.status ?? nr)}
-                {l.motivo_codigo && <div className="text-text-muted">{l.motivo_codigo}</div>}
+                {l.motivo_codigo && <div className="text-text-muted">{t(fraseDoMotivo(l.motivo_codigo))}</div>}
               </td>
               <td className="px-3 py-2 text-xs">
                 {l.proxima_acao ? (

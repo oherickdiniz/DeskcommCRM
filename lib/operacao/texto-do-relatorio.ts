@@ -11,6 +11,7 @@
  */
 import { kindLabel } from "@/lib/ai/agent-inbox-copy";
 import { rotuloDoEstadoDoCanal } from "@/lib/channels/estado";
+import { fraseDoMotivo } from "@/lib/escalacao/passagem";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
@@ -94,7 +95,7 @@ export function textoDoRelatorio(
       espera !== null ? `${t("esperando há")} ${duracaoCurta(espera)}` : null,
       `${t("responsável")}: ${l.responsavel_tipo === "ia" ? t("IA") : pessoal(l.responsavel)}`,
       `${t("próxima ação")}: ${l.proxima_acao ? pessoal(l.proxima_acao.titulo) + (l.proxima_acao.vence_em ? ` (${t("vence")} ${l.proxima_acao.vence_em.slice(0, 10)})` : "") : nr}`,
-      l.motivo_codigo ? `${t("motivo da passagem")}: ${l.motivo_codigo}` : null,
+      l.motivo_codigo ? `${t("motivo da passagem")}: ${t(fraseDoMotivo(l.motivo_codigo))}` : null,
       l.ultima_atividade_em ? `${t("última atividade")} ${horaCurtaNoFuso(l.ultima_atividade_em, fuso)}` : null,
     ].filter((p): p is string => !!p);
     const out = [`- ${cabeca.join(" · ")}`];
